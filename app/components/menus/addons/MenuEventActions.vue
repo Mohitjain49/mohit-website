@@ -93,6 +93,9 @@ onAfterMounted(() => {
     menuDimensionsRaf.resume();
     signal.addEventListener("abort", () => { menuDimensionsRaf.pause(); }, { once: true });
 
+    // Does not set event listeners if pointer events do not exist.
+    if(!checkPointerEventsExist()) { return; }
+
     // This sets a group of event listeners that can close the website menu on a swipe.
     webMenu.addEventListener("pointerdown", (event) => { onMenuPointerEvent(event); }, { signal });
     window.addEventListener("pointerup", (event) => { onMenuPointerEvent(event); }, { signal });

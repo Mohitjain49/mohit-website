@@ -53,7 +53,13 @@ export function getColorStyles(color = "var(--website-text)") {
 /** This function returns a boolean on whether the website "touch end" event exists. */
 export function checkTouchEndExists() {
     if(!import.meta.client || !window) { return false; }
-    return (('ontouchend' in window) || (window.TouchEvent !== undefined));
+    return (('ontouchend' in window) && Boolean(window.TouchEvent));
+}
+
+/** This function returns a boolean on whether the website's pointer events exists. */
+export function checkPointerEventsExist() {
+    if(!import.meta.client || !window) { return false; }
+    return (Boolean(window.PointerEvent) && ('onpointerdown' in window));
 }
 
 /** This returns the css inner width. */

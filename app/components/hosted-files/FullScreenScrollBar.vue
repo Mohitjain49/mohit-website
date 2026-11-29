@@ -102,6 +102,9 @@ onAfterMounted(() => {
     fsElementDimensionsRaf.resume();
     signal.addEventListener("abort", () => { fsElementDimensionsRaf.pause(); }, { once: true });
 
+    // Does not set event listeners if pointer events do not exist.
+    if(!checkPointerEventsExist()) { return; }
+
     // This section sets up the event listeners so that users can use the scroll bar like a normal website scroll bar.
     const thumbElement = document.getElementById(SCROLLBAR_THUMB_ID);
     const arrowDownElement = document.getElementById(SCROLLBAR_BOTTOM_BUTTON_ID);

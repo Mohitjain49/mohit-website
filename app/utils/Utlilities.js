@@ -1,8 +1,9 @@
 /**
  * This function awaits the Next Tick after the component is mounted before running a callback.
- * @param {Function} callback The callback function that is triggered.
+ * @param {() => void} callback The callback function that is triggered.
  */
 export function onAfterMounted(callback = () => {}) {
+    if(!Boolean(callback) || typeof callback !== "function") { throw new Error("Callback is Not a Valid Function."); }
     onMounted(() => { nextTick(() => { callback(); }); });
 }
 

@@ -56,7 +56,7 @@ const progressRingInnerFill = computed(() => {
 // This sets the necessary event listeners for this component.
 onAfterMounted(() => {
     // If Pointer Events do not exist, the "unique" functionality behind this cover will not be initialized.
-    if(!Boolean(coverRef.value) || !('PointerEvent' in window)) { return; }
+    if(!Boolean(coverRef.value) || !checkPointerEventsExist()) { return; }
 
     hasTouchEvents.value = checkTouchEndExists();
     eventsAbortController = new AbortController();
@@ -66,6 +66,7 @@ onAfterMounted(() => {
     window.addEventListener("mohit-mouse-leave", () => { resetCounter(); }, { signal, passive: true });
     window.addEventListener("pointerup", () => { resetCounter(); }, { signal, passive: true });
     window.addEventListener("dragstart", () => { resetCounter(); }, { signal, passive: true });
+    window.addEventListener("blur", () => { resetCounter(); }, { signal, passive: true });
 
     if(hasTouchEvents.value) {
         window.addEventListener("touchend", () => { resetCounter(); }, { signal, passive: true });
