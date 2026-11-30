@@ -167,14 +167,15 @@ export const useScrollStore = defineStore("scroll-store", () => {
      * @param {KeyboardEvent} event The keyboard event to use.
      */
     function trackScrollKey(event = null) {
-        if(!event || !event.type || !event.key || event.repeat) { return; }
+        if(!event || !event.type || !event.key) { return; }
         const key = event.key.toLowerCase();
         const keyIndexInArray = scrollKeys.value.findIndex((item) => { return (key === item.name.toLowerCase()); });
 
-        if(keyIndexInArray == -1) { return; }
-        const isKeydownEvent = (event.type.toLowerCase() === "keydown");
-        scrollKeys.value[keyIndexInArray].pressed = isKeydownEvent;
-        if(isKeydownEvent) { preventScrollOnEvent(event); }
+        if(keyIndexInArray != -1) {
+            const isKeydownEvent = (event.type.toLowerCase() === "keydown");
+            if(!event.repeat) { scrollKeys.value[keyIndexInArray].pressed = isKeydownEvent; }
+            if(isKeydownEvent) { preventScrollOnEvent(event); }
+        }
     }
 
     /**

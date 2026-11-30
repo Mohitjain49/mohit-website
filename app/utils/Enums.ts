@@ -21,6 +21,8 @@ export enum DisableUserSelect {
 
 export enum LockScroll {
     LOADING_DOCUMENT,
+    FS_SCROLL_BAR,
+    WEBSITE_MENU_SCROLL_BAR,
     LENGTH
 }
 

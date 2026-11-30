@@ -84,7 +84,7 @@ onAfterMounted(() => {
     removeOverflowClass();
     fsElement.value = getFsElement();
 
-    if(!checkRecordedFsElement()) { throw new Error("Full Screen Element Not Detected."); }
+    if(checkFsElementNotRecorded()) { throw new Error("Full Screen Element Not Detected."); }
     fsElement.value.scrollTo({ top: 0, left: 0, behavior: "instant" });
     fsElement.value.tabIndex = -1;
 
@@ -131,11 +131,11 @@ onBeforeUnmount(() => {
 function getFsElement() { return document.getElementById(props.fsElementId); }
 
 /** This returns a boolean on whether the Full Screen Element is Present and Connected. */
-function checkRecordedFsElement() { return (Boolean(fsElement.value) && Boolean(fsElement.value.isConnected)); }
+function checkFsElementNotRecorded() { return !(Boolean(fsElement.value) && Boolean(fsElement.value.isConnected)); }
 
 /** This function scrolls the FS Element when the mouse moves. */
 function scrollFsElementOnMouseMove() {
-    if(!checkRecordedFsElement() || !mousePressedOnThumb.value || scrollProgress.value.show || scrollStore.scrollKeyPressed) { return; }
+    if(checkFsElementNotRecorded() || !mousePressedOnThumb.value || scrollProgress.value.show) { return; }
     const element = fsElement.value;
     element.scrollTop = styleStore.calculateNewScrollTop(startY.value, element.scrollHeight, element.clientHeight, startScrollTop.value);
 }
@@ -147,6 +147,7 @@ function scrollFsElementOnMouseMove() {
  */
 function setEventLocks(disable = true) {
     styleStore.setDisableUserSelectArray(DisableUserSelect.FS_SCROLL_BAR, disable);
+    scrollStore.setScrollLockArray(LockScroll.WEBSITE_MENU_SCROLL_BAR, disable);
 }
 
 /**
@@ -154,8 +155,8 @@ function setEventLocks(disable = true) {
  * @param {Boolean} firstRun This marks the function as its first time being run for the component.
  */
 function onFsElementDimensionsChange(firstRun = false) {
-    if(!checkRecordedFsElement()) { fsElement.value = getFsElement(); }
-    if(!checkRecordedFsElement()) { return; }
+    if(checkFsElementNotRecorded()) { fsElement.value = getFsElement(); }
+    if(checkFsElementNotRecorded()) { return; }
 
     const fsElementRaw = fsElement.value;
     const clientHeight = fsElementRaw.clientHeight;
@@ -202,7 +203,7 @@ function scrollRepeatedly() {
     const deltaTime = (currentTime - lastTime);
     lastTime = currentTime;
 
-    if(!scrollStore.scrollKeyPressed) { scrollStore.scrollByIncrement(mousePressedOnArrow.value * deltaTime * 0.8); }
+    scrollStore.scrollByIncrement(mousePressedOnArrow.value * deltaTime * 0.8);
     scrollAnimationFrame = requestAnimationFrame(() => { scrollRepeatedly(); });
 }
 
@@ -211,7 +212,7 @@ function scrollRepeatedly() {
  * @param {PointerEvent} event The event on holding the button down.
  */
 function onFsThumbDown(event) {
-    if(!checkRecordedFsElement() || !event || event.pointerType !== "mouse" || mousePressedOnArrow.value != 0) { return; }
+    if(checkFsElementNotRecorded() || !event || event.pointerType !== "mouse" || mousePressedOnArrow.value != 0) { return; }
     mousePressedOnThumb.value = true;
     startY.value = (event.clientY || mouseY.value);
     startScrollTop.value = fsElement.value.scrollTop;
@@ -245,6 +246,8 @@ function onArrowButtonPointerDown(event, type = "up") {
 function cancelScrollbarAction() {
     mousePressedOnThumb.value = false;
     mousePressedOnArrow.value = 0;
+    startY.value = 0;
+    startScrollTop.value = 0;
 
     if(scrollAnimationFrame != null) { cancelAnimationFrame(scrollAnimationFrame); }
     if(pointerHoldTimeout != null) { clearTimeout(pointerHoldTimeout); }

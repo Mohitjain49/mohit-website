@@ -7,8 +7,8 @@ const textWidth = computed(() => { return { width: (String(parseInt(13 + (numDig
 const barWidth = computed(() => { return { width: (String(parseInt(200 - (numDigits.value * 10))) + "px") }});
 
 const barBallPosition = computed(() => {
-    const leftStr = (volumeInputAsNum.value * (0.95 + (volumeInputAsNum.value * 0.00075)));
-    return { left: "calc(" + String(leftStr) + "% - 10px)" }
+    const volumeNum = volumeInputAsNum.value;
+    return { left: "calc(" + String(volumeNum * (0.95 + (volumeNum * 0.00075))) + "% - 10px)" }
 });
 </script>
 
@@ -17,7 +17,7 @@ const barBallPosition = computed(() => {
     <div class="mohit-volume-widget" v-if="audioStore.showVolumeWidget">
         <div class="left-icon"> <FontAwesomeIcon :icon="audioStore.volumeInputIcon" /> </div>
         <div class="mohit-volume-input-section" :style="barWidth">
-            <div class="inner-ball" :style="barBallPosition"></div>
+            <div :class="['inner-ball', ((volumeInputAsNum >= 100) ? 'max' : '')]" :style="barBallPosition"></div>
             <div class="inner" :style="{ width: (volumeInput + '%') }"></div>
         </div>
         <span :style="textWidth"> {{ (volumeInput + '%') }} </span>
@@ -47,7 +47,6 @@ const barBallPosition = computed(() => {
     align-items: center;
     flex-direction: row;
 }
-
 .mohit-volume-input-section {
     position: relative;
     width: 170px;
@@ -59,6 +58,7 @@ const barBallPosition = computed(() => {
     align-items: center;
     flex-direction: row;
 }
+
 .mohit-volume-input-section .inner {
     position: relative;
     top: 0px;
@@ -77,6 +77,8 @@ const barBallPosition = computed(() => {
     width: 16px;
     border-radius: 50%;
     background-color: white;
+    transition: box-shadow 0.1s;
+    &.max { box-shadow: 0px 0px 7px 1px white; }
 }
 
 .mohit-volume-widget .left-icon {

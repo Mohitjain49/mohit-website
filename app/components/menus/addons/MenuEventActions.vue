@@ -71,12 +71,12 @@ onAfterMounted(() => {
     if(!Boolean(websiteMenuElementChild.value)) { throw new Error("Website Menu Reference Not Found.") }
     websiteMenuElement.value = websiteMenuElementChild.value.closest(".mohit-navMenu");
 
-    if(!Boolean(websiteMenuElement.value)) { throw new Error("Website Menu Element Not Found."); }
+    if(checkMenuElementNotRecorded()) { throw new Error("Website Menu Element Not Found."); }
     const webMenu = websiteMenuElement.value;
     setWebsiteMenuTransitionStyles();
 
     websiteMenuContents.value = webMenu.querySelector(".mohit-navMenu-contents");
-    if(!Boolean(websiteMenuContents.value)) { throw new Error("Website Menu Contents Element Not Found."); }
+    if(checkContentsNotRecorded()) { throw new Error("Website Menu Contents Element Not Found."); }
 
     websiteMenuContents.value.tabIndex = -1;
     websiteMenuContents.value.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -131,12 +131,18 @@ watch(websiteMenuMode, () => { undoMenuSwipe(false); });
 // This scrolls the website menu when the mouse moves and the user is holding the custom scrollbar.
 watch(mouseY, () => { scrollWebMenuOnMouseMove(); });
 
+/** This function returns true if the main website menu element is not recorded. */
+function checkMenuElementNotRecorded() { return !(Boolean(websiteMenuElement.value)); }
+
+/** This function returns true if the website menu contents element is not recorded. */
+function checkContentsNotRecorded() { return !(Boolean(websiteMenuContents.value)); }
+
 /**
  * This function changes elements in this component based on menu dimensions.
  * @param {Boolean} firstRun This marks the function as its first time being run for the component.
  */
 function changeElementsOnMenuDimensions(firstRun = false) {
-    if(!Boolean(websiteMenuElement.value) || !Boolean(websiteMenuContents.value)) { return; }
+    if(checkMenuElementNotRecorded() || checkContentsNotRecorded()) { return; }
     const webMenuContents = websiteMenuContents.value;
 
     const scrollHeight = webMenuContents.scrollHeight;
@@ -164,7 +170,7 @@ function changeElementsOnMenuDimensions(firstRun = false) {
  * @param {PointerEvent | TouchEvent} event The Pointer Event. 
  */
 function onMenuPointerEvent(event = null) {
-    if(!event || !event.type || !websiteMenuElement.value || !websiteMenuContents.value) { return; }
+    if(!event || !event.type || checkMenuElementNotRecorded() || checkContentsNotRecorded()) { return; }
     const eType = event.type;
 
     if(eType === "pointerdown" && !webMenuTouched.value) {
@@ -281,6 +287,7 @@ function cancelMenuTransitionStyleUpdate() {
  * @param {Number} transform The translate Y value for the transform attribute.
  */
 function setWebsiteMenuTransitionStyles(opacity = 1, transform = 0) {
+    if(!import.meta.client || checkMenuElementNotRecorded()) { return; }
     websiteMenuElement.value.style.setProperty("--nav-menu-opacity", String(opacity));
     websiteMenuElement.value.style.setProperty("--nav-menu-transform", "translateY(" + String(transform) + "px)");
     transitionRafId = null;
@@ -291,7 +298,7 @@ function setWebsiteMenuTransitionStyles(opacity = 1, transform = 0) {
  * @param {Boolean} addTransitionToReset If true, this adds a transition to the reset.
  */
 function resetWebsiteMenuTransitionStyles(addTransitionToReset = false) {
-    if(!import.meta.client || !Boolean(websiteMenuElement.value)) { return; }
+    if(!import.meta.client || checkMenuElementNotRecorded()) { return; }
     websiteMenuElement.value.style.setProperty("--nav-menu-transition-seconds", (addTransitionToReset ? "0.25s" : "0s"));
     cancelMenuTransitionStyleUpdate();
     setWebsiteMenuTransitionStyles();
@@ -310,11 +317,12 @@ function undoMenuSwipe(addTransitionToReset = false) {
 }
 
 /**
- * This function enables and disables vistors from selecting text on a website menu.
- * @param {Boolean} disable Whether to disable user text selection or not.
+ * This function enables and disables certain window event actions for other actions here to work.
+ * @param {Boolean} disable Whether to disable the window actions or not.
  */
-function setUserSelect(disable = true) {
+function setEventLocks(disable = true) {
     styleStore.setDisableUserSelectArray(DisableUserSelect.WEBSITE_MENU_SCROLL_BAR, disable);
+    scrollStore.setScrollLockArray(LockScroll.WEBSITE_MENU_SCROLL_BAR, disable);
 }
 
 /**
@@ -322,12 +330,12 @@ function setUserSelect(disable = true) {
  * @param {PointerEvent} event The pointer event.
  */
 function onWebsiteMenuScrollbarPointerDown(event = null) {
-    if(!event || event.pointerType !== "mouse" || !Boolean(websiteMenuContents.value)) { return; }
+    if(!event || event.pointerType !== "mouse" || checkContentsNotRecorded()) { return; }
     scrollbarThumbPressed.value = true;
     startY.value = (event.clientY || mouseY.value);
     startScrollTop.value = websiteMenuContents.value.scrollTop;
 
-    setUserSelect(true);
+    setEventLocks(true);
     webData.bypassBodyClick();
 
     websiteMenuContents.value.focus();
@@ -340,12 +348,12 @@ function cancelWebsiteMenuScrollbarActions() {
     scrollbarThumbPressed.value = false;
     startY.value = 0;
     startScrollTop.value = 0;
-    setUserSelect(false);
+    setEventLocks(false);
 }
 
 /** This function scrolls the Website Menu when the mouse moves. */
 function scrollWebMenuOnMouseMove() {
-    if(!scrollbarThumbPressed.value || !Boolean(websiteMenuContents.value) || scrollStore.scrollKeyPressed) { return; }
+    if(!scrollbarThumbPressed.value || checkContentsNotRecorded()) { return; }
     const webMenuContents = websiteMenuContents.value;
 
     webMenuContents.scrollTop = styleStore.calculateNewScrollTop(
