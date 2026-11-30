@@ -195,36 +195,33 @@ export const useScriptsStore = defineStore("scripts-store", () => {
                     copyLineAttribute(event.altKey ? "link" : "text");
                 } else {
                     copyScript();
-                    waitForAutoScroll().then(() => {
-                        if(!scriptTopBarVisible.value) {
-                            webData.setMenuOpen(SCRIPTS_MENU, false);
-                        }
-                    });
+                    openScriptsMenuOnKeydown(false);
                 }
             } else if(keyLetter === "s") {
                 if(webData.saveAsSupported && (event.shiftKey || event.altKey)) {
                     event.preventDefault();
                     saveScript();
-
-                    waitForAutoScroll().then(() => {
-                        if(!scriptTopBarVisible.value && !fullScreenStore.fullScreenSet) {
-                            webData.setMenuOpen(SCRIPTS_MENU, false);
-                        }
-                    });
+                    openScriptsMenuOnKeydown(true);
                 } else {
                     event.preventDefault();
                     downloadScript();
-
-                    waitForAutoScroll().then(() => {
-                        if(!scriptTopBarVisible.value) {
-                            webData.setMenuOpen(SCRIPTS_MENU, false);
-                        }
-                    });
+                    openScriptsMenuOnKeydown(false);
                 }
             }
         } catch(e) {
             if(import.meta.dev) { console.error(e); }
         }
+    }
+
+    /**
+     * This function opens the scripts menu on a keydown file command like "CTRL + S".
+     * @param {Boolean} checkFullScreen If true, the menu will not open if if the website is in full screen mode.
+     */
+    function openScriptsMenuOnKeydown(checkFullScreen = false) {
+        scrollStore.waitForAutoScroll().then(() => {
+            if(scriptTopBarVisible.value || (checkFullScreen && fullScreenStore.fullScreenSet)) { return; }
+            webData.setMenuOpen(SCRIPTS_MENU, false);
+        }).catch((e) => {  });
     }
 
     /** This function returns the script the website is currently using. */
@@ -384,11 +381,11 @@ export const useScriptsStore = defineStore("scripts-store", () => {
             event.preventDefault();
             closeLineOptions();
 
-            waitForAutoScroll().then(() => {
+            scrollStore.waitForAutoScroll().then(() => {
                 setLineOptions(lineNum);
                 copyLineAttribute(event.altKey ? "link" : "text");
                 triggerClickSound();
-            });
+            }).catch((e) => {  });
         }
     }
 

@@ -26,6 +26,7 @@ const NO_OVERFLOW_CLASS = "fullscreen-noOverflow";
 
 const styleStore = useStyleStore();
 const scrollStore = useScrollStore();
+const webData = useWebsiteDataStore();
 
 const { scrollProgress, isScrolling } = storeToRefs(scrollStore);
 const { mouseY, onTouchScreen } = storeToRefs(styleStore);
@@ -61,7 +62,7 @@ const scrollbarThumbStyle = computed(() => {
 });
 
 const mainScrollbarClasses = computed(() => {
-    return ['mohit-scrollBar', (onTouchScreen.value ? 'touch' : '')];
+    return ['mohit-scrollBar', (onTouchScreen.value ? 'touch' : ''), (scrollProgress.value.show ? 'is-autoscrolling' : '')];
 });
 const thumbClasses = computed(() => {
     return ['inner', (mousePressedOnThumb.value ? 'active' : ''), (isScrolling.value ? 'is-scrolling' : '')];
@@ -80,7 +81,10 @@ const fsElementDimensionsRaf = useRafFn(() => { onFsElementDimensionsChange(fals
 watch(mouseY, (newY, oldY) => { scrollFsElementOnMouseMove(newY, oldY); });
 
 // This sets a few variables after the component is mounted.
-onAfterMounted(() => {
+onMounted(async () => {
+    await webData.waitForFullyMounted();
+    await nextTick();
+
     removeOverflowClass();
     fsElement.value = getFsElement();
 
@@ -97,7 +101,7 @@ onAfterMounted(() => {
     signal.addEventListener("abort", () => { fsElementDimensionsRaf.pause(); }, { once: true });
 
     // Does not set event listeners if pointer events do not exist.
-    if(!checkPointerEventsExist()) { return; }
+    if(!webData.pointerEventsSupported) { return; }
 
     // This section sets up the event listeners so that users can use the scroll bar like a normal website scroll bar.
     const thumbElement = document.getElementById(SCROLLBAR_THUMB_ID);
@@ -294,8 +298,13 @@ function onScrollBarContextMenu(event) {
 .mohit-scrollBar.touch {
     background-color: #1C1C1C00;
     width: 10px;
-    height: calc(100% - 8px);
-    top: 4px;
+    height: 100%;
+    top: 0px;
+
+    &.is-autoscrolling {
+        height: calc(100% - 8px);
+        top: 4px;
+    }
 }
 
 .mohit-scrollBar-body {
@@ -305,7 +314,13 @@ function onScrollBarContextMenu(event) {
     position: relative;
 }
 .mohit-scrollBar.touch .mohit-scrollBar-body {
-    height: calc(100% - 10px);
+    height: calc(100% - 6px);
+    padding: 3px 0px;
+
+    &.is-autoscrolling {
+        height: calc(100% - 8px);
+        padding: 4px 0px;
+    }
 }
 
 .mohit-scrollBar-body .inner {

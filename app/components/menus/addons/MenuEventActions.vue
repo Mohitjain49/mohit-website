@@ -21,7 +21,7 @@ const webData = useWebsiteDataStore();
 const styleStore = useStyleStore();
 const scrollStore = useScrollStore();
 
-const { websiteMenuMode } = storeToRefs(webData);
+const { websiteMenuMode, touchEndSupported, pointerEventsSupported } = storeToRefs(webData);
 const { mouseY, cssToWindowHeightRatio } = storeToRefs(styleStore);
 
 const websiteMenuElementChild = useTemplateRef('addon-reference');
@@ -42,9 +42,9 @@ const startY = ref(0);
 const closeSwipePercent = ref(0);
 const startScrollTop = ref(0);
 
+const mounting = ref(false);
 const webMenuTouched = ref(false);
 const scrollbarThumbPressed = ref(false);
-const hasTouchEvents = ref(false);
 
 const webMenuScrollable = ref(false);
 const verticalScrollPercent = ref(0);
@@ -66,70 +66,101 @@ const scrollbarThumbStyle = computed(() => {
 /** This manages a Raf Loop that sets certain elements in this component given the Website Menu's Properties. */
 const menuDimensionsRaf = useRafFn(() => { changeElementsOnMenuDimensions(false); }, { immediate: false, fpsLimit: 20 });
 
-// This sets up the component so that it can find its website menu and set its actions based on website and browser events.
-onAfterMounted(() => {
-    if(!Boolean(websiteMenuElementChild.value)) { throw new Error("Website Menu Reference Not Found.") }
-    websiteMenuElement.value = websiteMenuElementChild.value.closest(".mohit-navMenu");
-
-    if(checkMenuElementNotRecorded()) { throw new Error("Website Menu Element Not Found."); }
-    const webMenu = websiteMenuElement.value;
-    setWebsiteMenuTransitionStyles();
-
-    websiteMenuContents.value = webMenu.querySelector(".mohit-navMenu-contents");
-    if(checkContentsNotRecorded()) { throw new Error("Website Menu Contents Element Not Found."); }
-
-    websiteMenuContents.value.tabIndex = -1;
-    websiteMenuContents.value.scrollTo({ top: 0, left: 0, behavior: "instant" });
-
-    hasTouchEvents.value = checkTouchEndExists();
-    eventsAbortController = new AbortController();
-    const signal = eventsAbortController.signal;
-
-    // This starts an Raf Loop that sets certain elements in this component given the Website Menu's Properties.
-    changeElementsOnMenuDimensions(true);
-    menuDimensionsRaf.resume();
-    signal.addEventListener("abort", () => { menuDimensionsRaf.pause(); }, { once: true });
-
-    // Does not set event listeners if pointer events do not exist.
-    if(!checkPointerEventsExist()) { return; }
-
-    // This sets a group of event listeners that can close the website menu on a swipe.
-    webMenu.addEventListener("pointerdown", (event) => { onMenuPointerEvent(event); }, { signal });
-    window.addEventListener("pointerup", (event) => { onMenuPointerEvent(event); }, { signal });
-    window.addEventListener("pointermove", (event) => { onMenuPointerMove(event); }, { signal, passive: false });
-
-    if(hasTouchEvents.value) {
-        window.addEventListener("touchend", (event) => { onMenuPointerEvent(event); }, { signal });
-        window.addEventListener("touchmove", (event) => { onMenuPointerMove(event); }, { signal, passive: false });
-    } else {
-        window.addEventListener("pointercancel", (event) => { onMenuPointerEvent(event); }, { signal });
-    }
-
-    window.addEventListener("dragstart", (event) => { onMenuPointerEvent(event); }, { signal });
-    window.addEventListener("blur", (event) => { onMenuPointerEvent(event); }, { signal });
-
-    // This sets a group of event listeners that can let the user interact with the menu's custom scrollbar.
-    if(!Boolean(websiteMenuScrollbarThumb.value)) { throw new Error("Website Menu Scrollbar Thumb Element Not Found."); }
-    websiteMenuScrollbarThumb.value.addEventListener("pointerdown", (event) => { onWebsiteMenuScrollbarPointerDown(event); }, { signal });
-
-    window.addEventListener("pointerup", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
-    window.addEventListener("pointercancel", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
-    window.addEventListener("dragstart", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
-    window.addEventListener("blur", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
-});
-
-// This aborts all event listeners and stops the Raf Loop when the component unmounts.
-onBeforeUnmount(() => {
-    cancelWebsiteMenuScrollbarActions();
-    cancelMenuTransitionStyleUpdate();
-    if(eventsAbortController != null) { eventsAbortController.abort(); }
-});
-
 // This watches the website menu mode so it can reset the styles if necessary.
 watch(websiteMenuMode, () => { undoMenuSwipe(false); });
 
 // This scrolls the website menu when the mouse moves and the user is holding the custom scrollbar.
 watch(mouseY, () => { scrollWebMenuOnMouseMove(); });
+
+// This sets up the component so that it can find its website menu and set its actions based on website and browser events.
+onMounted(async () => { mountWebsiteMenuEventActions(); });
+
+// This aborts all event listeners and stops the Raf Loop when the component unmounts.
+onBeforeUnmount(() => { unmountWebsiteMenuEventActions(); });
+
+/** This function sets all the website menu event listeners for this component. */
+async function mountWebsiteMenuEventActions() {
+    try {
+        if(mounting.value) { return; }
+        mounting.value = true;
+
+        await webData.waitForFullyMounted();
+        await nextTick();
+
+        if(!Boolean(websiteMenuElementChild.value)) { throw new Error("Website Menu Reference Not Found.") }
+        websiteMenuElement.value = websiteMenuElementChild.value.closest(".mohit-navMenu");
+
+        if(checkMenuElementNotRecorded()) { throw new Error("Website Menu Element Not Found."); }
+        const webMenu = websiteMenuElement.value;
+        setWebsiteMenuTransitionStyles();
+
+        websiteMenuContents.value = webMenu.querySelector(".mohit-navMenu-contents");
+        if(checkContentsNotRecorded()) { throw new Error("Website Menu Contents Element Not Found."); }
+        websiteMenuContents.value.tabIndex = -1;
+        websiteMenuContents.value.scrollTo({ top: 0, left: 0, behavior: "instant" });
+
+        if(eventsAbortController != null) { eventsAbortController.abort(); }
+        eventsAbortController = new AbortController();
+        const signal = eventsAbortController.signal;
+
+        // This starts an Raf Loop that sets certain elements in this component given the Website Menu's Properties.
+        changeElementsOnMenuDimensions(true);
+        menuDimensionsRaf.resume();
+        signal.addEventListener("abort", () => { menuDimensionsRaf.pause(); }, { once: true });
+
+        if(pointerEventsSupported.value) {
+            // This sets a group of event listeners that can close the website menu on a swipe.
+            webMenu.addEventListener("pointerdown", (event) => { onMenuPointerEvent(event); }, { signal });
+            window.addEventListener("pointerup", (event) => { onMenuPointerEvent(event); }, { signal });
+            window.addEventListener("pointermove", (event) => { onMenuPointerMove(event); }, { signal, passive: false });
+
+            if(touchEndSupported.value) {
+                window.addEventListener("touchend", (event) => { onMenuPointerEvent(event); }, { signal });
+                window.addEventListener("touchmove", (event) => { onMenuPointerMove(event); }, { signal, passive: false });
+            } else {
+                window.addEventListener("pointercancel", (event) => { onMenuPointerEvent(event); }, { signal });
+                window.addEventListener("touchend", () => { resetWebsiteMenuEventActions(); }, { signal, capture: false });
+            }
+
+            window.addEventListener("dragstart", (event) => { onMenuPointerEvent(event); }, { signal });
+            window.addEventListener("blur", (event) => { onMenuPointerEvent(event); }, { signal });
+
+            // This sets a group of event listeners that can let the user interact with the menu's custom scrollbar.
+            if(!Boolean(websiteMenuScrollbarThumb.value)) { throw new Error("Website Menu Scrollbar Thumb Element Not Found."); }
+            websiteMenuScrollbarThumb.value.addEventListener("pointerdown", (event) => { onWebsiteMenuScrollbarPointerDown(event); }, { signal });
+
+            window.addEventListener("pointerup", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
+            window.addEventListener("pointercancel", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
+            window.addEventListener("dragstart", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
+            window.addEventListener("blur", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
+        } else {
+            // This sets one event listener to reset the component's event listeners if a pointer event is detected.
+            window.addEventListener("pointerdown", () => { resetWebsiteMenuEventActions(); }, { signal, capture: false });
+        }
+    } catch(e) {
+        if(import.meta.dev) { console.error(e); }
+    } finally {
+        mounting.value = false;
+    }
+}
+
+/** This function unmounts this component's event listeners. */
+async function unmountWebsiteMenuEventActions() {
+    try {
+        await waitForBoolean(() => { return !(mounting.value); }, 25, 7000);
+        await sleep(5);
+
+        cancelWebsiteMenuScrollbarActions();
+        cancelMenuTransitionStyleUpdate();
+        if(eventsAbortController != null) { eventsAbortController.abort(); }
+    } catch(e) {}
+}
+
+/** This function resets this component's event listeners. */
+async function resetWebsiteMenuEventActions() {
+    await unmountWebsiteMenuEventActions();
+    await mountWebsiteMenuEventActions();
+}
 
 /** This function returns true if the main website menu element is not recorded. */
 function checkMenuElementNotRecorded() { return !(Boolean(websiteMenuElement.value)); }
@@ -175,7 +206,7 @@ function onMenuPointerEvent(event = null) {
 
     if(eType === "pointerdown" && !webMenuTouched.value) {
         const webMenuSwipeWithTouch = (event.pointerType !== "mouse");
-        if(!event.target || (webMenuSwipeWithTouch && !hasTouchEvents.value)) { return; }
+        if(!event.target || (webMenuSwipeWithTouch && !touchEndSupported.value)) { return; }
 
         /** @type {Element} This is the exact element the user pressed down on for this event. */
         const elementPressed = event.target;

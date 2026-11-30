@@ -271,36 +271,32 @@ export const useDocumentStore = defineStore("document-store", () => {
             if(keyLetter === "p" && !event.shiftKey) {
                 event.preventDefault();
                 printDoc(!event.altKey);
-
-                waitForAutoScroll().then(() => {
-                    if(!documentTopBarVisible.value && !fullScreenStore.fullScreenSet) {
-                        webData.setMenuOpen(DOCUMENT_MENU, false);
-                    }
-                });
+                openHostedDocumentMenuOnKeydown(true);
             } else if(keyLetter === "s") {
                 if(webData.saveAsSupported && (event.shiftKey || event.altKey)) {
                     event.preventDefault();
                     saveDoc();
-
-                    waitForAutoScroll().then(() => {
-                        if(!documentTopBarVisible.value && !fullScreenStore.fullScreenSet) {
-                            webData.setMenuOpen(DOCUMENT_MENU, false);
-                        }
-                    });
+                    openHostedDocumentMenuOnKeydown(true);
                 } else {
                     event.preventDefault();
                     downloadDoc();
-
-                    waitForAutoScroll().then(() => {
-                        if(!documentTopBarVisible.value) {
-                            webData.setMenuOpen(DOCUMENT_MENU, false);
-                        }
-                    });
+                    openHostedDocumentMenuOnKeydown(false);
                 }
             }
         } catch(e) {
             if(import.meta.dev) { console.error(e); }
         }
+    }
+
+    /**
+     * This function opens the hosted document menu on a keydown file command like "CTRL + S".
+     * @param {Boolean} checkFullScreen If true, the menu will not open if if the website is in full screen mode.
+     */
+    function openHostedDocumentMenuOnKeydown(checkFullScreen = false) {
+        scrollStore.waitForAutoScroll().then(() => {
+            if(documentTopBarVisible.value || (checkFullScreen && fullScreenStore.fullScreenSet)) { return; }
+            webData.setMenuOpen(DOCUMENT_MENU, false);
+        }).catch((e) => {  });
     }
 
     /** This function returns the PDF Object the website is currently using. */

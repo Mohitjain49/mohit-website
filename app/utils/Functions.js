@@ -26,6 +26,27 @@ export async function waitTwoFrames() {
 }
 
 /**
+ * This function allows another function to wait for a statement to be true before performing its tasks.
+ * @param {() => Boolean} callback A function that returns a boolean upon being called.
+ * @param {Number} precision The number of milliseconds that the promise between each check.
+ * @param {Number} timeout The number of millseconds to wait before returning a timeout error.
+ */
+export async function waitForBoolean(callback = () => { return false; }, precision = 50, timeout = 7000) {
+    const checkBoolean = () => { return Boolean(callback()); }
+    var statementTrue = checkBoolean();
+    var msPassed = 0;
+
+    while(msPassed < timeout && !statementTrue) {
+        await sleep(precision);
+        msPassed = (msPassed + precision);
+        statementTrue = checkBoolean();
+    }
+
+    if(statementTrue) { return; }
+    throw new Error("Timeout Error");
+}
+
+/**
  * This function converts a decmial value to a percentage value.
  * @param {Number} number The number to convert.
  */
@@ -48,18 +69,6 @@ export function validateLink(str = "") {
  */
 export function getColorStyles(color = "var(--website-text)") {
     return { color, borderColor: color }
-}
-
-/** This function returns a boolean on whether the website "touch end" event exists. */
-export function checkTouchEndExists() {
-    if(!import.meta.client || !window) { return false; }
-    return (('ontouchend' in window) && Boolean(window.TouchEvent));
-}
-
-/** This function returns a boolean on whether the website's pointer events exists. */
-export function checkPointerEventsExist() {
-    if(!import.meta.client || !window) { return false; }
-    return (Boolean(window.PointerEvent) && ('onpointerdown' in window));
 }
 
 /** This returns the css inner width. */

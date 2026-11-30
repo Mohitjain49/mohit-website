@@ -138,7 +138,7 @@ export const useAudioStore = defineStore("audio-store", () => {
      */
     function confirmClickSound(event = null) {
         if(!event || !event.type || !event.target) { return; }
-        if(event.type !== "click" || ((event.pointerId || -1) == -1) || !Boolean(event.isTrusted)) { return; }
+        if(event.type !== "click" || ((event.pointerId ?? -1) == -1) || !Boolean(event.isTrusted)) { return; }
 
         /** @type {HTMLElement} The Element that the user clicked on. */
         const foundElement = event.target;

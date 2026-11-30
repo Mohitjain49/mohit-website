@@ -30,27 +30,12 @@ const styleStore = useStyleStore();
 const battery = useBattery();
 
 const preliminaryChecksPassed = ref(false);
-const particlesLoadedOnce = ref(false);
 const particlesLoaded = ref(false);
 const batteryLow = ref(false);
 const particlesHalved = ref(false);
 
 /** This function can have a function wait till the particles are loaded before executing its capabilities. */
-async function waitForParticles() {
-    await new Promise(async(resolve, reject) => {
-        var msPassed = 0;
-        while(msPassed < 10000 && !particlesLoaded.value) {
-            await sleep(50);
-            msPassed += 50;
-        }
-
-        if(particlesLoaded.value) {
-            resolve("Wait Time: " + msPassed + " milliseconds");
-        } else {
-            reject(new Error("Timeout Error"));
-        }
-    });
-}
+async function waitForParticles() { await waitForBoolean(() => { return particlesLoaded.value; }, 50, 10000); }
 
 /**
  * This function runs when the particles are fully loaded on the webpage.
@@ -60,12 +45,6 @@ async function onParticlesLoaded(container) {
     tsparticlesContainer.value = container;
     setParticlesBackgroundColor();
     particlesLoaded.value = true;
-
-    if(!particlesLoadedOnce.value) {
-        await styleStore.waitForFirstViewportCalculation();
-        await sleep(500);
-        particlesLoadedOnce.value = true;
-    }
 }
 
 /** This function triggers a particle reset on a viewport resize. */

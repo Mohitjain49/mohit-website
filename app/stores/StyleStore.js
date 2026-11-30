@@ -179,21 +179,7 @@ export const useStyleStore = defineStore("style-store", () => {
      * @param {Number} timeout The amount of time in milliseconds to wait before throwing out a timeout error.
      */
     async function waitForStyleMounting(timeout = 7000) {
-        await new Promise(async (resolve, reject) => {
-            if(!mounting.value) { resolve(null); }
-            var msPassed = 0;
-
-            while(msPassed < timeout && mounting.value) {
-                await sleep(50);
-                msPassed += 50;
-            }
-
-            if(!mounting.value) {
-                resolve(null);
-            } else {
-                reject(new Error("Timeout Error"));
-            }
-        });
+        await waitForBoolean(() => { return !(mounting.value); }, 25, timeout);
     }
 
     /**
@@ -517,19 +503,7 @@ export const useStyleStore = defineStore("style-store", () => {
 
     /** This function can be used to let the viewport run its first calculations before before doing other tasks. */
     async function waitForFirstViewportCalculation() {
-        await new Promise(async(resolve, reject) => {
-            var msPassed = 0;
-            while(msPassed < 10000 && !viewportRafRanOnce.value) {
-                await sleep(50);
-                msPassed += 50;
-            }
-
-            if(viewportRafRanOnce.value) {
-                resolve("Wait Time: " + msPassed + " milliseconds");
-            } else {
-                reject(new Error("Timeout Error"));
-            }
-        });
+        await waitForBoolean(() => { return viewportRafRanOnce.value; }, 25, 10000);
     }
 
     /**

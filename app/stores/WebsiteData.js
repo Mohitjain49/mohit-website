@@ -40,12 +40,15 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     const navFooterPresent = ref(false);
     const compassMenuAvailable = ref(false);
     const wakeLockChangeFresh = ref(false);
-    const copyImageSupported = ref(false);
-    const copySvgSupported = ref(false);
-    const nullifyBodyClick = ref(false);
-    const saveAsSupported = ref(false);
     const showSharePopup = ref(false);
     const sharePopupClosing = ref(false);
+    const nullifyBodyClick = ref(false);
+
+    const copyImageSupported = ref(false);
+    const copySvgSupported = ref(false);
+    const saveAsSupported = ref(false);
+    const touchEndSupported = ref(false);
+    const pointerEventsSupported = ref(false);
 
     const noMenuOpen = computed(() => { return (menuOpen.value == NO_MENU); });
     const navMenuOpen = computed(() => { return (menuOpen.value == NAVIGATION_MENU); });
@@ -152,12 +155,17 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         documentStore.mountDocumentStore();
         scriptsStore.mountScriptsStore();
 
+        touchEndSupported.value = (('ontouchend' in window) && Boolean(window.TouchEvent));
+        pointerEventsSupported.value = (Boolean(window.PointerEvent) && ('onpointerdown' in window));
+
         onWebResize();
         window.addEventListener("animation-resize", () => { onWebResize(); }, { signal });
         window.addEventListener("unhandledrejection", (event) => { onUnhandledRejection(event); }, { signal });
         window.addEventListener("keydown", (event) => { onKeyDown(event); }, { signal, capture: true });
 
         window.addEventListener("click", (event) => { onDocumentBodyClick(event); }, { signal });
+        window.addEventListener("touchend", (event) => { onTouchEnd(event); }, { signal, capture: true });
+        window.addEventListener("pointerdown", (event) => { onPointerDown(event); }, { signal, capture: true });
         document.addEventListener("fullscreenchange", () => { onFullScreenModeChange(); }, { signal });
 
         mounted.value = 1.75;
@@ -308,25 +316,29 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     }
 
     /**
+     * This function runs when a touch end event fires and confirms that touch end events exist.
+     * @param {TouchEvent} event The event fired by the event listener.
+     */
+    function onTouchEnd(event = null) {
+        if(!event || !event.isTrusted || !(event instanceof TouchEvent)) { return; }
+        touchEndSupported.value = true;
+    }
+
+    /**
+     * This function runs when a pointer event fires and confirms that pointer events exist.
+     * @param {PointerEvent} event The event fired by the event listener.
+     */
+    function onPointerDown(event = null) {
+        if(!event || !event.isTrusted || !(event instanceof PointerEvent)) { return; }
+        pointerEventsSupported.value = true;
+    }
+
+    /**
      * This function lets another function wait for the website to mount its main functionality before performing its tasks.
      * @param {Number} timeout The amount of time in milliseconds to wait before throwing out a timeout error.
      */
     async function waitForFullyMounted(timeout = 7000) {
-        await new Promise(async (resolve, reject) => {
-            if(fullyMounted.value) { resolve(null); }
-            var msPassed = 0;
-
-            while(msPassed < timeout && !fullyMounted.value) {
-                await sleep(50);
-                msPassed += 50;
-            }
-
-            if(fullyMounted.value) {
-                resolve(null);
-            } else {
-                reject(new Error("Timeout Error"));
-            }
-        });
+        await waitForBoolean(() => { return fullyMounted.value; }, 25, timeout);
     }
 
     /**
@@ -446,10 +458,10 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     }
 
     return { mounted, fullyMounted, websiteMenuMode, websiteMenuTransition, navFooterPresent,
-        copyImageSupported, copySvgSupported, saveAsSupported, compassMenuMounted, compassMenuAvailable,
+        copyImageSupported, copySvgSupported, saveAsSupported, touchEndSupported, pointerEventsSupported,
         menuOpen, noMenuOpen, navMenuOpen, compassMenuOpen, documentMenuOpen, scriptsMenuOpen, resumeMenuOpen, documentMetadataMenuOpen,
         shareSupported, showSharePopup, showSharePopupImmediate, sharePopupClosing, webFooter, webFooterVisibility,
-        wakeLock, wakeLockIcon, wakeLockStatement, wakeLockTitle, wakeLockChangeFresh,
+        wakeLock, wakeLockIcon, wakeLockStatement, wakeLockTitle, wakeLockChangeFresh, compassMenuMounted, compassMenuAvailable,
         setMenuOpen, closeNavMenu, toggleWakeLock, onWakeLockButtonClick,
         setQRCodePopup, openQRCodePopup, getWebsiteMenuElement, bypassBodyClick,
         shareText, shareLink, shareFile, mountStore, unmountStore, waitForFullyMounted

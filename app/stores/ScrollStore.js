@@ -9,7 +9,7 @@ import dayjs from "dayjs";
 export const useScrollStore = defineStore("scroll-store", () => {
     const AUTOSCROLL_DURATION_MINIMUM = 0.75;
     const AUTOSCROLL_DURATION_MAXIMUM = 3.00;
-    const SLEEP_MS_BEFORE_SCROLL_CALL = 20;
+    const SLEEP_MS_BEFORE_SCROLL_CALL = 10;
 
     const webData = useWebsiteDataStore();
     const scriptsStore = useScriptsStore();
@@ -192,21 +192,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
      * @param {Number} timeout The amount of time in milliseconds to wait before throwing out a timeout error.
      */
     async function waitForMounted(timeout = 10000) {
-        await new Promise(async (resolve, reject) => {
-            if(lenis && mounted.value) { resolve(null); }
-            var msPassed = 0;
-
-            while(msPassed < timeout && !(mounted.value && lenis)) {
-                await sleep(50);
-                msPassed += 50;
-            }
-
-            if(mounted.value && lenis) {
-                resolve(null);
-            } else {
-                reject(new Error("Timeout Error"));
-            }
-        });
+        await waitForBoolean(() => { return (lenis && mounted.value); }, 50, timeout);
     }
 
     /**
@@ -334,20 +320,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
     }
 
     /** This function returns a promise that resolves when the auto scroll is finished. */
-    async function waitForAutoScroll() {
-        return new Promise(async (resolve, reject) => {
-            if(!isAutoScrolling.value) { resolve(0); }
-            var secondsPassed = 0;
-
-            while(isAutoScrolling.value) {
-                await sleep(50);
-                secondsPassed += 0.05;
-            }
-
-            // This resolves how long the promise needed to wait before resolving.
-            resolve(secondsPassed);
-        });
-    }
+    async function waitForAutoScroll() { await waitForBoolean(() => { return !(isAutoScrolling.value); }, 50, 5000); }
 
     /**
      * This function sets whether or not a specific element needs to lock scroll actions.
@@ -412,6 +385,3 @@ export const useScrollStore = defineStore("scroll-store", () => {
         scrollToId, scrollToTop, scrollToTarget, scrollByIncrement
     }
 });
-
-/** This function returns a promise that resolves when the auto scroll is finished. */
-export async function waitForAutoScroll() { return useScrollStore().waitForAutoScroll(); }

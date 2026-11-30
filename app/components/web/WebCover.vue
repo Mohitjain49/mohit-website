@@ -36,12 +36,14 @@ const props = defineProps({
     closeWebCover: { type: [Object, Function], default: null }
 });
 
+const mounting = ref(false);
 const coverPressed = ref(false);
 const counter = ref(0);
-const hasTouchEvents = ref(false);
 
+const { touchEndSupported, pointerEventsSupported } = storeToRefs(webData);
 const { mouseX: x, mouseY: y, cssToWindowHeightRatio, cssToWindowWidthRatio } = storeToRefs(styleStore);
-const webpageCoverStyle = computed(() => { return { zIndex: props.zIndex, touchAction: (hasTouchEvents.value ? '' : 'none') }});
+
+const webpageCoverStyle = computed(() => { return { zIndex: props.zIndex, touchAction: (touchEndSupported.value ? '' : 'none') }});
 const animateProgressRing = computed(() => { return (counter.value > (FINAL_COUNT / 4)); });
 
 const progressRingPosition = computed(() => {
@@ -54,37 +56,70 @@ const progressRingInnerFill = computed(() => {
 });
 
 // This sets the necessary event listeners for this component.
-onAfterMounted(() => {
-    // If Pointer Events do not exist, the "unique" functionality behind this cover will not be initialized.
-    if(!Boolean(coverRef.value) || !checkPointerEventsExist()) { return; }
-
-    hasTouchEvents.value = checkTouchEndExists();
-    eventsAbortController = new AbortController();
-    const signal = eventsAbortController.signal;
-
-    document.addEventListener("visibilitychange", () => { resetCounter(); }, { signal, passive: true });
-    window.addEventListener("mohit-mouse-leave", () => { resetCounter(); }, { signal, passive: true });
-    window.addEventListener("pointerup", () => { resetCounter(); }, { signal, passive: true });
-    window.addEventListener("dragstart", () => { resetCounter(); }, { signal, passive: true });
-    window.addEventListener("blur", () => { resetCounter(); }, { signal, passive: true });
-
-    if(hasTouchEvents.value) {
-        window.addEventListener("touchend", () => { resetCounter(); }, { signal, passive: true });
-        window.addEventListener("touchcancel", () => { resetCounter(); }, { signal, passive: true });
-    } else {
-        window.addEventListener("pointercancel", () => { resetCounter(); }, { signal, passive: true });
-    }
-
-    // This adds the event listener used to start the counter to close the popup.
-    coverRef.value.addEventListener("pointerdown", () => { onWebpageCoverPointerDown(); }, { signal, passive: true });
-});
+onMounted(async () => { await mountWebpageCover(); });
 
 // This aborts all the event listeners before the component is unmounted.
-onBeforeUnmount(() => {
-    setStyles(false);
-    resetCounter();
-    if(eventsAbortController != null) { eventsAbortController.abort(); }
-});
+onBeforeUnmount(() => { unmountWebpageCover(); });
+
+/** This function mounts the webpage cover. */
+async function mountWebpageCover() {
+    try {
+        if(mounting.value) { return; }
+        mounting.value = true;
+
+        await webData.waitForFullyMounted();
+        await nextTick();
+        if(!Boolean(coverRef.value)) { throw new Error("Webpage Cover Element Not Found."); }
+
+        if(eventsAbortController != null) { eventsAbortController.abort(); }
+        eventsAbortController = new AbortController();
+        const signal = eventsAbortController.signal;
+
+        if(pointerEventsSupported.value) {
+            document.addEventListener("visibilitychange", () => { resetCounter(); }, { signal, passive: true });
+            window.addEventListener("mohit-mouse-leave", () => { resetCounter(); }, { signal, passive: true });
+            window.addEventListener("pointerup", () => { resetCounter(); }, { signal, passive: true });
+            window.addEventListener("dragstart", () => { resetCounter(); }, { signal, passive: true });
+            window.addEventListener("blur", () => { resetCounter(); }, { signal, passive: true });
+
+            if(touchEndSupported.value) {
+                window.addEventListener("touchend", () => { resetCounter(); }, { signal, passive: true });
+                window.addEventListener("touchcancel", () => { resetCounter(); }, { signal, passive: true });
+            } else {
+                window.addEventListener("pointercancel", () => { resetCounter(); }, { signal, passive: true });
+                window.addEventListener("touchend", () => { resetWebpageCover(); }, { signal, capture: false });
+            }
+
+            // This adds the event listener used to start the counter to close the popup.
+            coverRef.value.addEventListener("pointerdown", () => { onWebpageCoverPointerDown(); }, { signal, passive: true });
+        } else {
+            // This sets one event listener to reset the component's event listeners on a pointer down event.
+            window.addEventListener("pointerdown", () => { resetWebpageCover(); }, { signal, capture: false });
+        }
+    } catch(e) {
+        if(import.meta.dev) { console.error(e); }
+    } finally {
+        mounting.value = false;
+    }
+}
+
+/** This function unmounts the webpage cover. */
+async function unmountWebpageCover() {
+    try {
+        await waitForBoolean(() => { return !(mounting.value); }, 25, 7000);
+        await sleep(5);
+
+        setStyles(false);
+        resetCounter();
+        if(eventsAbortController != null) { eventsAbortController.abort(); }
+    } catch(e) {}
+}
+
+/** This function resets the component's event listeners. */
+async function resetWebpageCover() {
+    await unmountWebpageCover();
+    await mountWebpageCover();
+}
 
 /** This closes any active popup that is on the screen at the moment. */
 function closePopup() {

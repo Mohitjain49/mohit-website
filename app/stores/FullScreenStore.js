@@ -62,21 +62,7 @@ export const useFullScreenStore = defineStore("screen-store", () => {
      * @param {Number} timeout The amount of time in milliseconds to wait before throwing out a timeout error.
      */
     async function waitForFullScreenChange(timeout = 10000) {
-        await new Promise(async (resolve, reject) => {
-            if(!fsChanging.value) { resolve(null); }
-            var msPassed = 0;
-
-            while(msPassed < timeout && fsChanging.value) {
-                await sleep(50);
-                msPassed += 50;
-            }
-
-            if(!fsChanging.value) {
-                resolve(null);
-            } else {
-                reject(new Error("Timeout Error"));
-            }
-        });
+        await waitForBoolean(() => { return !(fsChanging.value); }, 50, timeout);
     }
 
     return { fullScreenSet, fsChanging, faIcon, elementTitle, element, oldElement,
