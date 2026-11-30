@@ -33,9 +33,6 @@ const websiteMenuElement = shallowRef(null);
 /** @type {ShallowRef<HTMLDivElement>} This is the website menu element that stores its contents. */
 const websiteMenuContents = shallowRef(null);
 
-/** @type {ShallowRef<DOMRect>} This is the DOM Rect of the website menu element that stores its contents. */
-const websiteMenuContentsRect = shallowRef(null);
-
 /**
  * @type {Ref<"any" | "up" | "down" | "any-restrict" | "up-restrict" | "down-restrict">}
  * The swipe direction that the menu is allowed to use.
@@ -43,6 +40,7 @@ const websiteMenuContentsRect = shallowRef(null);
 const swipeDirectionAllowed = ref("any");
 const startY = ref(0);
 const closeSwipePercent = ref(0);
+const startScrollTop = ref(0);
 
 const webMenuTouched = ref(false);
 const scrollbarThumbPressed = ref(false);
@@ -82,7 +80,6 @@ onAfterMounted(() => {
 
     websiteMenuContents.value.tabIndex = -1;
     websiteMenuContents.value.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    websiteMenuContentsRect.value = websiteMenuContents.value.getBoundingClientRect();
 
     hasTouchEvents.value = checkTouchEndExists();
     eventsAbortController = new AbortController();
@@ -132,7 +129,7 @@ onBeforeUnmount(() => {
 watch(websiteMenuMode, () => { undoMenuSwipe(false); });
 
 // This scrolls the website menu when the mouse moves and the user is holding the custom scrollbar.
-watch(mouseY, (newY, oldY) => { scrollWebMenuOnMouseMove(newY, oldY); });
+watch(mouseY, () => { scrollWebMenuOnMouseMove(); });
 
 /**
  * This function changes elements in this component based on menu dimensions.
@@ -141,11 +138,6 @@ watch(mouseY, (newY, oldY) => { scrollWebMenuOnMouseMove(newY, oldY); });
 function changeElementsOnMenuDimensions(firstRun = false) {
     if(!Boolean(websiteMenuElement.value) || !Boolean(websiteMenuContents.value)) { return; }
     const webMenuContents = websiteMenuContents.value;
-
-    // If the custom scrollbar is active, this records the website menu contents client rect.
-    if(scrollbarThumbPressed.value) {
-        websiteMenuContentsRect.value = websiteMenuContents.value.getBoundingClientRect();
-    }
 
     const scrollHeight = webMenuContents.scrollHeight;
     const clientHeight = webMenuContents.clientHeight;
@@ -312,6 +304,7 @@ function resetWebsiteMenuTransitionStyles(addTransitionToReset = false) {
 function undoMenuSwipe(addTransitionToReset = false) {
     swipeDirectionAllowed.value = "any";
     closeSwipePercent.value = 0;
+    startY.value = 0;
     webMenuTouched.value = false;
     resetWebsiteMenuTransitionStyles(addTransitionToReset);
 }
@@ -329,12 +322,15 @@ function setUserSelect(disable = true) {
  * @param {PointerEvent} event The pointer event.
  */
 function onWebsiteMenuScrollbarPointerDown(event = null) {
-    if(!event || event.pointerType !== "mouse") { return; }
+    if(!event || event.pointerType !== "mouse" || !Boolean(websiteMenuContents.value)) { return; }
     scrollbarThumbPressed.value = true;
+    startY.value = (event.clientY || mouseY.value);
+    startScrollTop.value = websiteMenuContents.value.scrollTop;
+
     setUserSelect(true);
     webData.bypassBodyClick();
 
-    if(Boolean(websiteMenuContents.value)) { websiteMenuContents.value.focus(); }
+    websiteMenuContents.value.focus();
     event.preventDefault();
     event.stopPropagation();
 }
@@ -342,28 +338,22 @@ function onWebsiteMenuScrollbarPointerDown(event = null) {
 /** This cancels the website menu's scrollbar actions. */
 function cancelWebsiteMenuScrollbarActions() {
     scrollbarThumbPressed.value = false;
+    startY.value = 0;
+    startScrollTop.value = 0;
     setUserSelect(false);
 }
 
-/**
- * This function scrolls the Website Menu when the mouse moves.
- * @param {Number} newY The new Y position of the mouse.
- * @param {Number} oldY The old Y position of the mouse.
- */
-function scrollWebMenuOnMouseMove(newY = 0, oldY = 0) {
+/** This function scrolls the Website Menu when the mouse moves. */
+function scrollWebMenuOnMouseMove() {
     if(!scrollbarThumbPressed.value || !Boolean(websiteMenuContents.value) || scrollStore.scrollKeyPressed) { return; }
     const webMenuContents = websiteMenuContents.value;
-    const contentsRect = websiteMenuContentsRect.value;
 
-    if(newY <= (contentsRect.top + 2)) {
-        webMenuContents.scrollTop = 0;
-    } else if(newY >= (contentsRect.bottom - 2)) {
-        webMenuContents.scrollTop = (webMenuContents.scrollHeight - webMenuContents.clientHeight);
-    } else {
-        const divisor = ((styleStore.viewportHeight - (26 / styleStore.cssToWindowHeightRatio)) / (newY - oldY));
-        const newValue = roundNumber(webMenuContents.scrollTop + (webMenuContents.scrollHeight / divisor));
-        webMenuContents.scrollTop = clampNumber(newValue, 0, (webMenuContents.scrollHeight - webMenuContents.clientHeight));
-    }
+    webMenuContents.scrollTop = styleStore.calculateNewScrollTop(
+        startY.value,
+        webMenuContents.scrollHeight,
+        webMenuContents.clientHeight,
+        startScrollTop.value
+    );
 }
 
 /**

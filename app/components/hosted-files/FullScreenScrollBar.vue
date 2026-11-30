@@ -41,6 +41,9 @@ const fsElement = shallowRef(null);
 const mousePressedOnThumb = ref(false);
 const mousePressedOnArrow = ref(0);
 
+const startY = ref(0);
+const startScrollTop = ref(0);
+
 const fsScrollable = ref(false);
 const fsAtTop = ref(false);
 const fsAtBottom = ref(false);
@@ -55,15 +58,6 @@ const scrollbarThumbStyle = computed(() => {
     const inView = fsClientInView.value;
     const topNum = String(fsScrollable.value ? ((verticalScrollPercent.value / inView) * (100 - inView)) : 0);
     return { height: (inView + "%"), transform: ("translateY(" + topNum + "%)") }
-});
-
-/**
- * This is roughly how far away the scrollbar body is from either vertical edge.
- * Make sure it is aligned with the necessary CSS attribute.
- */
-const scrollbarBodyFromVerticalEdge = computed(() => {
-    const buttonHeight = Math.max(15, (15 / styleStore.zoomFactor / styleStore.recordedDevicePixelRatio));
-    return roundNumber((buttonHeight * (1.33 / styleStore.cssToWindowHeightRatio)), 2);
 });
 
 const mainScrollbarClasses = computed(() => {
@@ -139,27 +133,11 @@ function getFsElement() { return document.getElementById(props.fsElementId); }
 /** This returns a boolean on whether the Full Screen Element is Present and Connected. */
 function checkRecordedFsElement() { return (Boolean(fsElement.value) && Boolean(fsElement.value.isConnected)); }
 
-/**
- * This function scrolls the FS Element when the mouse moves.
- * @param {Number} newY The new Y position of the mouse.
- * @param {Number} oldY The old Y position of the mouse.
- */
-function scrollFsElementOnMouseMove(newY = 0, oldY = 0) {
-    if(!mousePressedOnThumb.value || scrollProgress.value.show || scrollStore.scrollKeyPressed) { return; }
-    if(!checkRecordedFsElement()) { return; }
-
+/** This function scrolls the FS Element when the mouse moves. */
+function scrollFsElementOnMouseMove() {
+    if(!checkRecordedFsElement() || !mousePressedOnThumb.value || scrollProgress.value.show || scrollStore.scrollKeyPressed) { return; }
     const element = fsElement.value;
-    const distanceFromVerticalEdge = scrollbarBodyFromVerticalEdge.value;
-
-    if(mouseY.value <= distanceFromVerticalEdge) {
-        element.scrollTop = 0;
-    } else if(mouseY.value >= (styleStore.viewportHeight - distanceFromVerticalEdge)) {
-        element.scrollTop = (element.scrollHeight - element.clientHeight);
-    } else {
-        const divisor = ((styleStore.viewportHeight - (26 / styleStore.cssToWindowHeightRatio)) / (newY - oldY));
-        const newValue = roundNumber(element.scrollTop + (element.scrollHeight / divisor));
-        element.scrollTop = clampNumber(newValue, 0, (element.scrollHeight - element.clientHeight));
-    }
+    element.scrollTop = styleStore.calculateNewScrollTop(startY.value, element.scrollHeight, element.clientHeight, startScrollTop.value);
 }
 
 /**
@@ -233,8 +211,11 @@ function scrollRepeatedly() {
  * @param {PointerEvent} event The event on holding the button down.
  */
 function onFsThumbDown(event) {
-    if(!event || event.pointerType !== "mouse" || mousePressedOnArrow.value != 0) { return; }
+    if(!checkRecordedFsElement() || !event || event.pointerType !== "mouse" || mousePressedOnArrow.value != 0) { return; }
     mousePressedOnThumb.value = true;
+    startY.value = (event.clientY || mouseY.value);
+    startScrollTop.value = fsElement.value.scrollTop;
+
     setEventLocks(true);
     focusOnFsElement(event);
 }

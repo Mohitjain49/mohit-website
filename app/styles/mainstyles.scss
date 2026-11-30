@@ -92,6 +92,7 @@ body {
     overflow-x: hidden !important;
     overflow-y: hidden !important;
     overflow: hidden !important;
+    overscroll-behavior: none !important;
 }
 .hide-cursor {
     cursor: none !important;

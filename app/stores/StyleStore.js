@@ -77,9 +77,9 @@ export const useStyleStore = defineStore("style-store", () => {
     const trueViewportVariablesEnabled = ref(false);
     const mousePositionRecorderEnabled = ref(false);
 
-    const hideOverflowArray = ref(Array.from({ length: HideOverflow.LENGTH }, () => { return false }));
-    const hideCursorArray = ref(Array.from({ length: HideCursor.LENGTH }, () => { return false }));
-    const disableUserSelectArray = ref(Array.from({ length: DisableUserSelect.LENGTH }, () => { return false }));
+    const hideOverflowArray = ref(Array.from({ length: HideOverflow.LENGTH }, () => { return false; }));
+    const hideCursorArray = ref(Array.from({ length: HideCursor.LENGTH }, () => { return false; }));
+    const disableUserSelectArray = ref(Array.from({ length: DisableUserSelect.LENGTH }, () => { return false; }));
 
     const hideOverflow = computed(() => { return (-1 != hideOverflowArray.value.findIndex((item) => { return item; })); });
     const hideCursor = computed(() => { return (-1 != hideCursorArray.value.findIndex((item) => { return item; })); });
@@ -94,6 +94,12 @@ export const useStyleStore = defineStore("style-store", () => {
     // This watcher manages disabling and enabling user select across the website if a component needs it.
     watch(disableUserSelect, (newValue) => { setDisableUserSelectClass(newValue); });
     watch(fullScreenSet, () => { setDisableUserSelectClass(disableUserSelect.value); });
+
+    /**
+     * ----------------------------------------------------------------------------------------------------------
+     * These are the primary functions in this store used within the store and in external components and stores.
+     * ----------------------------------------------------------------------------------------------------------
+     */
 
     /** This function mounts the style store to ensure it is ready to use. */
     async function mountStyleStore() {
@@ -188,6 +194,25 @@ export const useStyleStore = defineStore("style-store", () => {
                 reject(new Error("Timeout Error"));
             }
         });
+    }
+
+    /**
+     * This function can be used by custom scrollbars to calculate a new "scrollTop" for their element when it moves their scrollbar thumb.
+     * @param {Number} startY The starting Y value where the user held down their scrollbar.
+     * @param {Number} scrollHeight The scroll height of the element that needs to be scrolled.
+     * @param {Number} clientHeight The client height of the element that needs to be scrolled.
+     * @param {Number} startScrollTop The starting "scrollTop" value of the element that needs to be scrolled.
+     * @returns The value to set the element's "scrollTop" to.
+     */
+    function calculateNewScrollTop(startY = 0, scrollHeight = 0, clientHeight = 0, startScrollTop = 0) {
+        const maxScroll = (scrollHeight - clientHeight);
+        if(maxScroll <= 0) { return 0; }
+
+        const thumbOffset = (mouseY.value - startY);
+        const maxThumbTravel = ((clientHeight * maxScroll) / scrollHeight);
+
+        const newValue = ((maxScroll * (thumbOffset / maxThumbTravel)) * cssToWindowHeightRatio.value);
+        return roundNumber(clampNumber((newValue + startScrollTop), 0, maxScroll));
     }
 
     /**
@@ -877,11 +902,11 @@ export const useStyleStore = defineStore("style-store", () => {
         onTouchScreen, viewportRafRanOnce, breakpointsEnabled, trueViewportVariablesEnabled, touchScreenWatcherEnabled,
         mousePositionRecorderEnabled, viewportRafEnabled, cssLayoutObserverEnabled, viewportWidth, viewportHeight,
         recordedDevicePixelRatio, cssViewportWidth, cssViewportHeight, cssToWindowWidthRatio, cssToWindowHeightRatio, 
-        mountStyleStore, unmountStyleStore, setHideOverflowArray, setHideCursorArray, setDisableUserSelectArray, waitForFirstViewportCalculation,
+        mountStyleStore, unmountStyleStore, setHideOverflowArray, setHideCursorArray, setDisableUserSelectArray,
         enableTrueViewportVariables, disableTrueViewportVariables, resetTrueViewportVariables,
         enableDynamicZoomFactor, disableDynamicZoomFactor, resetDynamicZoomFactor,
-        enableMousePositionRecorder, disableMousePositionRecorder, resetMousePositionRecorder,
+        enableMousePositionRecorder, disableMousePositionRecorder, resetMousePositionRecorder, calculateNewScrollTop,
         enableCssLayoutObserver, disableCssLayoutObserver, resetCssLayoutObserver,
-        enableBreakpoints, disableBreakpoints, resetBreakpoints, startViewportRaf, stopViewportRaf
+        enableBreakpoints, disableBreakpoints, resetBreakpoints, startViewportRaf, stopViewportRaf, waitForFirstViewportCalculation
     }
 });

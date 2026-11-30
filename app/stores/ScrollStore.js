@@ -22,6 +22,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
 
     const webpageHeight = ref(0);
     const scrollProgress = ref({ show: false, pct: 0, duration: 0 });
+    const lockScrollArray = ref(Array.from({ length: LockScroll.LENGTH }, () => { return false; }));
 
     /** This tracks keys that can trigger a scroll and sees if they are pressed down or not. */
     const scrollKeys = ref([
@@ -36,6 +37,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
         { name: " ", pressed: false },
     ]);
 
+    const lockScroll = computed(() => { return (-1 != lockScrollArray.value.findIndex((item) => { return item; })); });
     const isAutoScrolling = computed(() => { return scrollProgress.value.show; });
     const scrollKeyPressed = computed(() => { return (-1 != scrollKeys.value.findIndex((item) => { return item.pressed; })); });
 
@@ -96,9 +98,13 @@ export const useScrollStore = defineStore("scroll-store", () => {
         if(eventsAbortController != null) { eventsAbortController.abort(); }
         eventsAbortController = new AbortController();
 
-        const signal = eventsAbortController.signal;
-        window.addEventListener("keydown", (event) => { trackScrollKey(event); }, { signal, capture: true });
-        window.addEventListener("keyup", (event) => { trackScrollKey(event); }, { signal, capture: true });
+        /** @type {AddEventListenerOptions} These are the options for each event listener in the scroll store. */
+        const eventListenerOptions = { signal: eventsAbortController.signal, capture: true, passive: false }
+
+        window.addEventListener("keydown", (event) => { trackScrollKey(event); }, eventListenerOptions);
+        window.addEventListener("keyup", (event) => { trackScrollKey(event); }, eventListenerOptions);
+        window.addEventListener("wheel", (event) => { preventScrollOnEvent(event); }, eventListenerOptions);
+        window.addEventListener("touchmove", (event) => { preventScrollOnEvent(event); }, eventListenerOptions);
 
         // Marks the scroll store as mounted.
         mounted.value = true;
@@ -166,7 +172,18 @@ export const useScrollStore = defineStore("scroll-store", () => {
         const keyIndexInArray = scrollKeys.value.findIndex((item) => { return (key === item.name.toLowerCase()); });
 
         if(keyIndexInArray == -1) { return; }
-        scrollKeys.value[keyIndexInArray].pressed = (event.type.toLowerCase() === "keydown");
+        const isKeydownEvent = (event.type.toLowerCase() === "keydown");
+        scrollKeys.value[keyIndexInArray].pressed = isKeydownEvent;
+        if(isKeydownEvent) { preventScrollOnEvent(event); }
+    }
+
+    /**
+     * This function prevents a scroll on an event that triggers one if the scroll should be locked.
+     * @param {Event} event The event to disable a scroll with.
+     */
+    function preventScrollOnEvent(event = null) {
+        if(!lockScroll.value || !event || (typeof event.preventDefault !== "function")) { return; }
+        event.preventDefault();
     }
 
     /**
@@ -332,6 +349,17 @@ export const useScrollStore = defineStore("scroll-store", () => {
     }
 
     /**
+     * This function sets whether or not a specific element needs to lock scroll actions.
+     * @param {Number} index The specific field to set for the array.
+     * @param {Boolean} status The status of whether or not to lock scroll actions.
+     */
+    function setScrollLockArray(index = 0, status = false) {
+        if(index < 0 || index >= lockScrollArray.value.length) { return; }
+        if(typeof status !== "boolean") { return; }
+        lockScrollArray.value[index] = status;
+    }
+
+    /**
      * This function sets the scroll calculation interval.
      * @param {0 | 1} start If 1, this function should start the interval, else if 0, it should stop it.
      * @param {Function} resolveFunc The function to resolve the promise for the scroll call once it is been completed.
@@ -377,8 +405,8 @@ export const useScrollStore = defineStore("scroll-store", () => {
     /** This easing function is used by Lenis to make cool animations. */
     function easeOutQuart(x = 0) { return (1 - Math.pow(1 - x, 4)); }
 
-    return { mounted, scrollProgress, isAutoScrolling, isScrolling, scrollKeyPressed,
-        mountScrollStore, unmountScrollStore, cancelAutoscroll,
+    return { mounted, scrollProgress, isAutoScrolling, isScrolling, scrollKeyPressed, lockScroll,
+        mountScrollStore, unmountScrollStore, cancelAutoscroll, setScrollLockArray,
         waitForAutoScroll, waitForMounted, onScrollStoreFullScreenChange,
         scrollToId, scrollToTop, scrollToTarget, scrollByIncrement
     }

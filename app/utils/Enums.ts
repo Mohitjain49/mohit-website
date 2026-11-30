@@ -19,6 +19,11 @@ export enum DisableUserSelect {
     LENGTH
 }
 
+export enum LockScroll {
+    LOADING_DOCUMENT,
+    LENGTH
+}
+
 export const NO_MENU = -1;
 export const NAVIGATION_MENU = 0;
 export const COMPASS_MENU = 1;

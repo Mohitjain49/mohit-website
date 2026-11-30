@@ -154,11 +154,11 @@ function getPageElement(index = 1) {
 
 /** This function renders the PDF so it can be displayed. */
 async function renderPDF() {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    styleStore.setHideOverflowArray(HideOverflow.LOADING_DOCUMENT, true);
+    documentStore.setDocumentLoadedPercent(1);
+    setEventLocks(true);
 
     sleep(25).then(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); });
-    documentStore.setDocumentLoadedPercent(1);
+    documentStore.setDocumentLoadedPercent(2);
     if(renderAborted()) { return; }
 
     const { getDocument, TextLayer, AnnotationLayer } = await import("pdfjs-dist");
@@ -193,6 +193,7 @@ async function renderPDF() {
     currentDocumentSize.value = documentStore.customPdfWidth;
     currentPixelRatio.value = styleStore.recordedDevicePixelRatio;
     const includeAnnotations = props.annontations;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
 
     documentStore.setDocumentLoadedPercent(20);
     var currentProgress = 20;
@@ -349,8 +350,9 @@ async function renderPDF() {
     documentStore.docLoaded = true;
 
     // This sets the last page as loaded for the user.
-    styleStore.setHideOverflowArray(HideOverflow.LOADING_DOCUMENT, false);
+    setEventLocks(false);
     documentStore.setCurrentObservedPage(1);
+    await sleep(5);
 
     sleep(250).then(() => { documentStore.setDocumentLoadedPercent(0); });
     scrollToCurrentPdfDest(true);
@@ -444,6 +446,16 @@ function renderAborted() {
     const newStatus = ((renderAbortController == null) ? false : renderAbortController.signal.aborted);
     if(newStatus) { documentStore.setDocumentLoadedPercent(0); }
     return newStatus;
+}
+
+/**
+ * This sets the event locks for the webpage based on when the document viewer is initially rendering.
+ * @param {Boolean} status The new status of the locks.
+ */
+function setEventLocks(status = false) {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    styleStore.setHideOverflowArray(HideOverflow.LOADING_DOCUMENT, status);
+    scrollStore.setScrollLockArray(LockScroll.LOADING_DOCUMENT, status);
 }
 
 /** This function resizes all necessary components for the PDF Viewer when called. */
