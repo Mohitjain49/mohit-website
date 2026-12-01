@@ -106,7 +106,7 @@ export const useAudioStore = defineStore("audio-store", () => {
      */
     function onKeydownForAudio(event) {
         if(!event || !event.key || !event.ctrlKey || !event.shiftKey) { return; }
-        const key = event.key.toLocaleLowerCase();
+        const key = event.key.toLowerCase();
         
         if(key === ">") {
             setVolumeWidget(!webData.navMenuOpen);

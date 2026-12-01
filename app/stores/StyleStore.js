@@ -13,10 +13,12 @@ export const useStyleStore = defineStore("style-store", () => {
     const TOUCH_SCREEN_CLASS = "mohit-touchScreen";
 
     const fullScreenStore = useFullScreenStore();
-    const fullScreenSet = getFullScreenSet();
+    const { fullScreenSet } = storeToRefs(fullScreenStore);
 
     const viewportWidth = shallowRef(Number.MAX_SAFE_INTEGER);
     const viewportHeight = shallowRef(Number.MAX_SAFE_INTEGER);
+    const scrollHeight = shallowRef(Number.MAX_SAFE_INTEGER);
+    const scrollWidth = shallowRef(Number.MAX_SAFE_INTEGER);
     const recordedDevicePixelRatio = shallowRef(1);
     
     /** @type {import('vue').ShallowRef<OrientationType>} This is the recorded orientation type of the website. */
@@ -49,6 +51,7 @@ export const useStyleStore = defineStore("style-store", () => {
 
     /** @type {AbortController} This abort controller is designed to properly disable the dynamic zoom factor's event listeners. */
     var zoomFactorAbortController = null;
+    var zoomFactorRafId = null
 
     /** @type {AbortController} This abort controller is designed to properly disable the dynamic breakpoints' event listeners. */
     var breakpointsAbortController = null;
@@ -407,8 +410,12 @@ export const useStyleStore = defineStore("style-store", () => {
     function recordViewportDimensions() {
         if(!window || !validateClientMode()) { return; }
 
+        // This section calculates present parameters for the website.
+        // This includes its viewport size, scroll size, device pixel ratio, and orientation type.
         const oldViewportWidth = viewportWidth.value;
         const oldViewportHeight = viewportHeight.value;
+        const oldScrollHeight = scrollHeight.value;
+        const oldScrollWidth = scrollWidth.value;
         const oldDevicePixelRatio = recordedDevicePixelRatio.value;
         const oldOrientationType = recordedOrientation.value
 
@@ -417,14 +424,16 @@ export const useStyleStore = defineStore("style-store", () => {
         recordedDevicePixelRatio.value = (window.devicePixelRatio || 1);
         recordedOrientation.value = (window.screen.orientation.type || "");
 
-        const viewportWidthChanged = (viewportWidth.value !== oldViewportWidth);
-        const viewportHeightChanged = (viewportHeight.value !== oldViewportHeight);
+        if(fullScreenSet.value) {
+            scrollHeight.value = (document.fullscreenElement?.scrollHeight ?? Number.MAX_SAFE_INTEGER);
+            scrollWidth.value = (document.fullscreenElement?.scrollWidth ?? Number.MAX_SAFE_INTEGER);
+        } else {
+            scrollHeight.value = (document.documentElement.scrollHeight ?? Number.MAX_SAFE_INTEGER);
+            scrollWidth.value = (document.documentElement.scrollWidth ?? Number.MAX_SAFE_INTEGER);
+        }
 
-        if(viewportWidthChanged || viewportHeightChanged) {
-            window.dispatchEvent(new CustomEvent("animation-resize", {
-                cancelable: false,
-                detail: { type: "resize", width: viewportWidthChanged, height: viewportHeightChanged }
-            }));
+        if((viewportWidth.value !== oldViewportWidth) || (viewportHeight.value !== oldViewportHeight)) {
+            window.dispatchEvent(new CustomEvent("animation-resize", { cancelable: false, detail: { type: "resize" }}));
         }
         if(recordedDevicePixelRatio.value !== oldDevicePixelRatio) {
             window.dispatchEvent(new CustomEvent("animation-resize", { cancelable: false, detail: { type: "pixel-ratio" }}));
@@ -432,7 +441,11 @@ export const useStyleStore = defineStore("style-store", () => {
         if(recordedOrientation.value !== oldOrientationType) {
             window.dispatchEvent(new CustomEvent("animation-resize", { cancelable: false, detail: { type: "orientation" }}));
         }
+        if((scrollWidth.value !== oldScrollWidth) || (scrollHeight.value !== oldScrollHeight)) {
+            window.dispatchEvent(new CustomEvent("scroll-animation-resize", { cancelable: false }));
+        }
 
+        // This section gets the CSS Layout Element so its dimensions can be recorded.
         var cssLayoutElement = layoutElement.value;
         var getNewCssViewport = (Boolean(cssLayoutElement) && Boolean(cssLayoutElement.isConnected));
 
@@ -442,6 +455,7 @@ export const useStyleStore = defineStore("style-store", () => {
             getNewCssViewport = (Boolean(cssLayoutElement) && Boolean(cssLayoutElement.isConnected));
         }
 
+        // This section calculates and records the CSS Viewport Dimensions for the website.
         const oldCssViewportWidth = cssViewportWidth.value;
         const oldCssViewportHeight = cssViewportHeight.value;
 
@@ -455,23 +469,14 @@ export const useStyleStore = defineStore("style-store", () => {
 
         cssToWindowWidthRatio.value = roundNumber((cssViewportWidth.value / viewportWidth.value), 4);
         cssToWindowHeightRatio.value = roundNumber((cssViewportHeight.value / viewportHeight.value), 4);
-
-        const cssViewportWidthChanged = (cssViewportWidth.value !== oldCssViewportWidth);
-        const cssViewportHeightChanged = (cssViewportHeight.value !== oldCssViewportHeight);
-
-        if(cssViewportWidth.value !== oldCssViewportWidth || cssViewportHeight.value !== oldCssViewportHeight) {
-            window.dispatchEvent(new CustomEvent("animation-resize", {
-                cancelable: false,
-                detail: { type: "css-resize", width: cssViewportWidthChanged, height: cssViewportHeightChanged }
-            }));
+        if((cssViewportWidth.value !== oldCssViewportWidth) || (cssViewportHeight.value !== oldCssViewportHeight)) {
+            window.dispatchEvent(new CustomEvent("animation-resize", { cancelable: false, detail: { type: "css-resize" }}));
         }
 
+        // This fires the animation resize event the first time the dimensions are calculated.
         if(!viewportRafRanOnce.value) {
             viewportRafRanOnce.value = true;
-            window.dispatchEvent(new CustomEvent("animation-resize", {
-                cancelable: false,
-                detail: { type: "init-resize", width: true, height: true }
-            }));
+            window.dispatchEvent(new CustomEvent("animation-resize", { cancelable: false, detail: { type: "init-resize" }}));
         }
     }
 
@@ -527,11 +532,12 @@ export const useStyleStore = defineStore("style-store", () => {
     }
 
     /** This function sets the dynamic zoom factor specifically on an "animation-resize" event call. */
-    function setDynamicZoomFactorOnResize(event) {
-        if(!event || !event.detail) { return; }
-        const orientationEventType = (event.detail.type === "orientation");
-        const properEventType = (event.detail.type.includes("resize") && event.detail.height);
-        if(orientationEventType || properEventType) { setDynamicZoomFactor(); }
+    function setDynamicZoomFactorOnResize() {
+        if(zoomFactorRafId != null) { return; }
+        zoomFactorRafId = requestAnimationFrame(() => {
+            setDynamicZoomFactor();
+            zoomFactorRafId = null;
+        });
     }
 
     /** This function enables the event listeners for automatically setting the website's Dynamic Zoom Factor. */
@@ -547,7 +553,7 @@ export const useStyleStore = defineStore("style-store", () => {
         const signal = zoomFactorAbortController.signal;
         window.addEventListener("router-before-change", () => { setDynamicZoomFactor(); }, { signal });
         window.addEventListener("router-after-change", () => { setDynamicZoomFactor(); }, { signal });
-        window.addEventListener("animation-resize", (event) => { setDynamicZoomFactorOnResize(event); }, { signal });
+        window.addEventListener("animation-resize", () => { setDynamicZoomFactorOnResize(); }, { signal });
 
         await sleep(50);
         setDynamicZoomFactor();

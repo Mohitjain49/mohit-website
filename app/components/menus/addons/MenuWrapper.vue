@@ -14,14 +14,14 @@
                 </div>
 
                 <div class="mohit-navBar-icons menu-top right">
-                    <button class="mohit-navBar-icon light" v-if="showDocOptionsBtn"
+                    <button class="mohit-navBar-icon light" @click="webData.openQRCodePopup()" :title="SHARE_PAGE_TITLE" v-pulse-loop>
+                        <font-awesome-icon icon="fa-share-from-square" />
+                    </button>
+                    <button class="mohit-navBar-icon light" v-if="(parentMenuNumber == DOCUMENT_MENU)"
                         title="Back To Document Options"
                         @click="webData.setMenuOpen(DOCUMENT_MENU)" v-pulse-loop>
 
                         <font-awesome-icon icon="fa-file-pdf" />
-                    </button>
-                    <button class="mohit-navBar-icon light" @click="webData.openQRCodePopup()" :title="SHARE_PAGE_TITLE" v-pulse-loop>
-                        <font-awesome-icon icon="fa-share-from-square" />
                     </button>
                     <button class="mohit-navBar-icon red" @click="webData.closeNavMenu()" title="Close Menu" v-pulse-loop>
                         <font-awesome-icon icon="fa-square-xmark" />
@@ -50,8 +50,11 @@ const webData = useWebsiteDataStore();
 const isMenuScrollable = ref(false);
 
 const webMenuOpen = computed(() => { return (webData.menuOpen == props.menuNumber); });
-const showDocOptionsBtn = computed(() => { return ((props.menuNumber != DOCUMENT_MENU) && (Math.floor(props.menuNumber) == DOCUMENT_MENU)); });
 const onHomepage = computed(() => { return (router.currentRoute.value.path === "/"); });
+const parentMenuNumber = computed(() => {
+    const menuNumberFloored = Math.floor(props.menuNumber);
+    return ((props.menuNumber === menuNumberFloored) ? -1 : menuNumberFloored);
+});
 
 const menuClosedClass = computed(() => { return (webMenuOpen.value ? '' : 'closed'); });
 const verticalOverflowClass = computed(() => { return (isMenuScrollable.value ? 'webMenu-vertical-overflow' : ''); });

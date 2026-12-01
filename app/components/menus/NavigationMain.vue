@@ -45,7 +45,7 @@
                 <font-awesome-icon icon="fa-file-pdf" />
             </button>
             <button class="mohit-navBar-icon light"
-                :title="((webData.navMenuOpen ? 'Close ' : '') + 'Navigation Menu')"
+                :title="((navMenuOpen ? 'Close ' : '') + 'Navigation Menu')"
                 @click="webData.setMenuOpen(NAVIGATION_MENU, true)"v-pulse-loop>
 
                 <font-awesome-icon icon="fa-bars" />
@@ -54,7 +54,41 @@
     </div>
 </nav>
 
-<MenuWrapper :menuNumber="NAVIGATION_MENU" :menuId="'mohit-navMenu'">
+<div class="mohit-navBar-loadingCenter" v-if="showCenterLoadingBar">
+    <div class="mohit-navBar-loadingCenter-bar">
+        <div class="inner" :style="{ 'width': (String(documentStore.docLoadedPct) + '%') }"></div>
+    </div>
+</div>
+<div v-show="showNavLeftWidgets" class="mohit-navBar-status-icons">
+    <button v-if="showWakeLockWidget" :title="webData.wakeLockTitle" v-pulse-loop
+        @click="(event) => { webData.onWakeLockButtonClick(event); }"
+        class="mohit-navBar-statusIcon wakelock">
+
+        <font-awesome-icon :flip="webData.wakeLockChangeFresh"
+            :icon="(webData.wakeLock.isActive ? 'fa-lock' : 'fa-unlock')"
+        />
+    </button>
+    <AnimatedIconButton v-if="resumeStore.showQueryReloadButton" :title="RESUME_QUERY_UNSYNC_TITLE"
+        :handleClick="() => { reloadNuxtApp({ force: true }); }"
+        :class="['mohit-navBar-statusIcon', 'resume-unsynced']"
+        :faIcon="'fa-rotate-right'"
+        :hoverAnimation="'spin'"
+    />
+</div>
+<div v-show="showNavRightWidgets" class="mohit-navBar-status-icons right">
+    <button v-if="showCopyLinkButton" @click="copyWebpageLink()"
+        class="mohit-navBar-statusIcon share yellow"
+        :title="(COPY_STATUS_TITLE[copyStatus] ?? 'Copy Webpage Link')"
+        v-action-cursor="copyStatus" v-pulse-loop>
+
+        <FontAwesomeActionIcon :baseIcon="'fa-link'" :status="copyStatus" />
+    </button>
+    <button :title="SHARE_PAGE_TITLE" @click="webData.openQRCodePopup()" class="mohit-navBar-statusIcon share" v-pulse-loop>
+        <font-awesome-icon icon="fa-share-from-square" />
+    </button>
+</div>
+
+<MenuWrapper :menuNumber="NAVIGATION_MENU" :menuId="WEBSITE_MENU_ID">
     <div v-for="btn in MAIN_BTNS" :style="getColorStyles(btn.color)" class="mohit-navMenu-opt">
         <RouterLink :class="getNavMenuAnchorClasses(btn.path)" :to="btn.path" v-pulse-loop>
             <font-awesome-icon :icon="btn.icon" />
@@ -115,7 +149,7 @@
         <div class="mohit-navMenu-opt-break"></div>
     </template>
 
-    <div class="mohit-navMenu-opt small-features" style="position: relative;">
+    <div :id="VOLUME_SECTION_ID" class="mohit-navMenu-opt">
         <div class="mohit-navMenu-volume-meter">
             <button @click="audioStore.setAudioMuted('toggle')" :title="audioStore.volumeInputTitle" v-pulse-loop>
                 <FontAwesomeIcon :icon="audioStore.volumeInputIcon" />
@@ -128,45 +162,14 @@
         </div>
     </div>
 </MenuWrapper>
-
-<div class="mohit-navBar-loadingCenter" v-if="showCenterLoadingBar">
-    <div class="mohit-navBar-loadingCenter-bar">
-        <div class="inner" :style="{ 'width': (String(documentStore.docLoadedPct) + '%') }"></div>
-    </div>
-</div>
-<div v-show="showNavLeftWidgets" class="mohit-navBar-status-icons">
-    <button v-if="showWakeLockWidget" :title="webData.wakeLockTitle" v-pulse-loop
-        @click="(event) => { webData.onWakeLockButtonClick(event); }"
-        class="mohit-navBar-statusIcon wakelock">
-
-        <font-awesome-icon :flip="webData.wakeLockChangeFresh"
-            :icon="(webData.wakeLock.isActive ? 'fa-lock' : 'fa-unlock')"
-        />
-    </button>
-    <AnimatedIconButton v-if="resumeStore.showQueryReloadButton" :title="RESUME_QUERY_UNSYNC_TITLE"
-        :handleClick="() => { reloadNuxtApp({ force: true }); }"
-        :class="['mohit-navBar-statusIcon', 'resume-unsynced']"
-        :faIcon="'fa-rotate-right'"
-        :hoverAnimation="'spin'"
-    />
-</div>
-<div v-show="showNavRightWidgets" class="mohit-navBar-status-icons right">
-    <button v-if="showCopyLinkButton" @click="copyWebpageLink()"
-        class="mohit-navBar-statusIcon share yellow"
-        :title="(COPY_STATUS_TITLE[copyStatus] ?? 'Copy Webpage Link')"
-        v-action-cursor="copyStatus" v-pulse-loop>
-
-        <FontAwesomeActionIcon :baseIcon="'fa-link'" :status="copyStatus" />
-    </button>
-    <button :title="SHARE_PAGE_TITLE" @click="webData.openQRCodePopup()" class="mohit-navBar-statusIcon share" v-pulse-loop>
-        <font-awesome-icon icon="fa-share-from-square" />
-    </button>
-</div>
 </template>
 
 <script setup>
 import mkj_text from "/static-icons/Personal_Icon_Expanded_Rounded.png";
 const { scrollProgress } = storeToRefs(useScrollStore());
+
+/** @type {AbortController} This manages the keydown event listener that will be present on this page. */
+var keydownAbortController = null;
 
 const webData = useWebsiteDataStore();
 const audioStore = useAudioStore();
@@ -179,8 +182,7 @@ const topPath = useRoutePathWithQuery();
 const leftNavWidgetsVisible = useState('left-nav-widgets', () => { return false; });
 
 const copyStatus = shallowRef(0);
-const { fullyMounted: isMounted } = storeToRefs(webData);
-onAfterMounted(() => { leftNavWidgetsVisible.value = showNavLeftWidgets.value; });
+const { fullyMounted: isMounted, navMenuOpen } = storeToRefs(webData);
 
 const routePath = computed(() => { return router.currentRoute.value.path; });
 const footerRoute = computed(() => { return (topPath.value + (webData.webFooterVisibility ? '' :'#footer')); });
@@ -206,6 +208,15 @@ const currentPathEquals = computed(() => { return (path = "") => {
 
 // This sets a Nuxt State Variable that knows if the Navigation Bar Left Widgets Are Visible Or Not.
 watch(showNavLeftWidgets, () => { leftNavWidgetsVisible.value = showNavLeftWidgets.value; });
+
+// This sets certain event listeners for the navigation menu depending on if it is open or not.
+watch(navMenuOpen, () => { setNavMenuEventListeners(); });
+
+// This performs certain tasks once the component is mounted to assist the watchers used in this component.
+onAfterMounted(() => {
+    leftNavWidgetsVisible.value = showNavLeftWidgets.value;
+    setNavMenuEventListeners();
+});
 
 /** This function lets users copy the webpage link  */
 async function copyWebpageLink() {
@@ -240,6 +251,51 @@ function getNavBarCenterAnchorClasses(extraClass = "", path = "/") {
     return ['mohit-navBar-link', extraClass, (currentPathEquals.value(path) ? 'focused' : '')];
 }
 
+/** This function sets the navigation menu event listeners based on if the menu is open or not. */
+function setNavMenuEventListeners() {
+    if(keydownAbortController != null) { keydownAbortController.abort(); }
+    const status = navMenuOpen.value;
+
+    if(status) {
+        keydownAbortController = new AbortController();
+        window.addEventListener("keydown", (event) => { onNavMenuKeydown(event); }, { signal: keydownAbortController.signal });
+    } else {
+        keydownAbortController = null;
+    }
+}
+
+/**
+ * This function runs when the keydown event is triggered while the website navigation menu is open.
+ * @param {KeyboardEvent} event The event to read.
+ */
+function onNavMenuKeydown(event = null) {
+    if(!event || !event.key) { return; }
+    const key = event.key.toLowerCase();
+    var focusOnVolumeInputBar = false;
+
+    if(event.ctrlKey && event.shiftKey && (key === ">" || key === "<")) {
+        focusOnVolumeInputBar = true;
+    } else if(key === "arrowleft" || key === "arrowright") {
+        const activeElement = document.activeElement;
+        if(Boolean(activeElement) && !Boolean(activeElement.closest("#" + WEBSITE_MENU_ID))) { return; }
+        focusOnVolumeInputBar = true;
+    }
+
+    // This focuses on and scrolls to the menu's volume input bar.
+    if(focusOnVolumeInputBar) {
+        const element = document.getElementById(VOLUME_SECTION_ID);
+        if(!Boolean(element)) { return; }
+
+        if(!event.repeat) { element.scrollIntoView({ behavior: "smooth", block: "start", inline: "start" }); }
+        const activeElement = document.activeElement;
+
+        if(!Boolean(activeElement) || !Boolean(activeElement.closest("#" + VOLUME_SECTION_ID))) {
+            element.querySelector('input')?.focus({ preventScroll: true, focusVisible: false });
+            event.preventDefault();
+        }
+    }
+}
+
 const MAIN_BTNS = [
     { path: "/", icon: "fa-house", color: "var(--website-light-text)", title: "Home Page" },
     { path: "/contact/", icon: "fa-paper-plane", color: "var(--website-text)", title: "Contact Me" },
@@ -262,6 +318,8 @@ const NAV_MENU_EXTRAS = [
     { path: "/copyright/", icon: "fa-copyright", color: "var(--blue-four)", title: "Copyright Notice" },
 ];
 
+const VOLUME_SECTION_ID = "mohit-navMenu-volume-section";
+const WEBSITE_MENU_ID = "mohit-navMenu";
 const RESUME_QUERY_UNSYNC_TITLE = "Please reload this page here to apply your changes to customizing my resume.";
 const COPY_STATUS_TITLE = ["Copy Webpage Link", "Copying Link...", "Link Copied!", "Error Copying Webpage Link."]
 </script>

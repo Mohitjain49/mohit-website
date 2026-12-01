@@ -20,7 +20,6 @@ export const useScrollStore = defineStore("scroll-store", () => {
     const mounted = ref(false);
     const isScrolling = ref(false);
 
-    const webpageHeight = ref(0);
     const scrollProgress = ref({ show: false, pct: 0, duration: 0 });
     const lockScrollArray = ref(Array.from({ length: LockScroll.LENGTH }, () => { return false; }));
 
@@ -43,7 +42,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
 
     /** @type {Lenis} This contains the Lenis object for autoscrolling. */
     var lenis = null;
-    var animationFrame = null;
+    var resizeLenisRafId = null;
     var fullScreenChangeTimeout = null;
 
     /** @type {AbortController} This manages aborting the event listeners for this store. */
@@ -54,9 +53,6 @@ export const useScrollStore = defineStore("scroll-store", () => {
     var calculateScrollInterval = null;
     var cancelScrollTimeout = null;
     var hideScrollProgressTimeout = null;
-
-    // If the height of the main element changed, lenis resizes itself.
-    watch(webpageHeight, () => { if(mounted.value && lenis) { lenis.resize(); } });
 
     // This sets a timeout to remotely cancel the autoscroll after 5 seconds to prevent errors in the website.
     watch(isAutoScrolling, (newValue) => {
@@ -76,35 +72,20 @@ export const useScrollStore = defineStore("scroll-store", () => {
         if(mounted.value) { return; }
         setLenisInstance();
 
-        /** This function runs every frame to see if there is any change to the scroll height. */
-        const updateWebpageHeight = () => {
-            try {
-                webpageHeight.value = Math.max(document.body.scrollHeight,
-                    document.documentElement.scrollHeight,
-                    document.body.offsetHeight, 
-                    document.documentElement.offsetHeight,
-                    document.body.clientHeight, 
-                    document.documentElement.clientHeight,
-                    (fullScreenSet.value ? document.fullscreenElement.scrollHeight : 0)
-                );
-            } catch(e) {
-                webpageHeight.value = 0;
-            } finally {
-                animationFrame = requestAnimationFrame(() => { updateWebpageHeight(); });
-            }
-        }
-
-        animationFrame = requestAnimationFrame(() => { updateWebpageHeight(); });
         if(eventsAbortController != null) { eventsAbortController.abort(); }
         eventsAbortController = new AbortController();
+        const signal = eventsAbortController.signal;
+
+        window.addEventListener("animation-resize", () => { resizeLenisOnWindowResize(); }, { signal });
+        window.addEventListener("scroll-animation-resize", () => { resizeLenisOnWindowResize(); }, { signal });
 
         /** @type {AddEventListenerOptions} These are the options for each event listener in the scroll store. */
-        const eventListenerOptions = { signal: eventsAbortController.signal, capture: true, passive: false }
+        const scrollEventListenerOptions = { signal, capture: true, passive: false }
 
-        window.addEventListener("keydown", (event) => { trackScrollKey(event); }, eventListenerOptions);
-        window.addEventListener("keyup", (event) => { trackScrollKey(event); }, eventListenerOptions);
-        window.addEventListener("wheel", (event) => { preventScrollOnEvent(event); }, eventListenerOptions);
-        window.addEventListener("touchmove", (event) => { preventScrollOnEvent(event); }, eventListenerOptions);
+        window.addEventListener("keydown", (event) => { trackScrollKey(event); }, scrollEventListenerOptions);
+        window.addEventListener("keyup", (event) => { trackScrollKey(event); }, scrollEventListenerOptions);
+        window.addEventListener("wheel", (event) => { preventScrollOnEvent(event); }, scrollEventListenerOptions);
+        window.addEventListener("touchmove", (event) => { preventScrollOnEvent(event); }, scrollEventListenerOptions);
 
         // Marks the scroll store as mounted.
         mounted.value = true;
@@ -113,7 +94,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
     /** This function unmounts the scroll store. */
     function unmountScrollStore() {
         if(!mounted.value) { return; }
-        if(animationFrame != null) { cancelAnimationFrame(animationFrame); }
+        if(resizeLenisRafId != null) { cancelAnimationFrame(resizeLenisRafId); }
         if(eventsAbortController != null) { eventsAbortController.abort(); }
 
         cancelAutoscroll();
@@ -130,13 +111,14 @@ export const useScrollStore = defineStore("scroll-store", () => {
         if(!import.meta.client) { return; }
 
         const newWrapper = (fullScreenSet.value ? document.fullscreenElement : window);
-        if(!newWrapper) { return; }
+        if(!Boolean(newWrapper)) { return; }
 
+        if(resizeLenisRafId != null) { cancelAnimationFrame(resizeLenisRafId); }
         cancelAutoscroll();
         if(lenis != null) { lenis.destroy(); }
 
         lenis = new Lenis({ wrapper: newWrapper, autoRaf: true,
-            smoothWheel: false, allowNestedScroll: true,
+            smoothWheel: false, allowNestedScroll: true, autoResize: false,
             easing: (x) => { return easeOutQuart(x); }
         });
 
@@ -145,7 +127,32 @@ export const useScrollStore = defineStore("scroll-store", () => {
     }
 
     /**
-     * This function runs everytime a lenis instance occurs.
+     * This function lets another function wait for the Scroll Store to mount before performing its tasks.
+     * @param {Number} timeout The amount of time in milliseconds to wait before throwing out a timeout error.
+     */
+    async function waitForMounted(timeout = 10000) {
+        await waitForBoolean(() => { return (lenis && mounted.value); }, 50, timeout);
+    }
+
+    /**
+     * This function sets whether or not a specific element needs to lock scroll actions.
+     * @param {Number} index The specific field to set for the array.
+     * @param {Boolean} status The status of whether or not to lock scroll actions.
+     */
+    function setScrollLockArray(index = 0, status = false) {
+        if(index < 0 || index >= lockScrollArray.value.length) { return; }
+        if(typeof status !== "boolean") { return; }
+        lockScrollArray.value[index] = status;
+    }
+
+    /**
+     * ----------------------------------------------------------------------------------------------
+     * These functions are ran when certain event listeners manage by the scroll store are triggered.
+     * ----------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * This function runs everytime a lenis instance detects a scroll.
      * @param {Lenis} lenisInstance The current instance of Lenis.
      * @param {"default" | "no-scroll"} customEventType The event type
      */
@@ -160,6 +167,15 @@ export const useScrollStore = defineStore("scroll-store", () => {
     function onScrollStoreFullScreenChange() {
         if(fullScreenChangeTimeout != null) { clearTimeout(fullScreenChangeTimeout); }
         fullScreenChangeTimeout = setTimeout(() => { setLenisInstance(); }, 25);
+    }
+
+    /** This function resizes lenis on a window resize. */
+    function resizeLenisOnWindowResize() {
+        if(resizeLenisRafId != null) { return; }
+        resizeLenisRafId = requestAnimationFrame(() => {
+            if(mounted.value && lenis != null) { lenis.resize(); }
+            resizeLenisRafId = null;
+        })
     }
 
     /**
@@ -188,12 +204,10 @@ export const useScrollStore = defineStore("scroll-store", () => {
     }
 
     /**
-     * This function lets another function wait for the Scroll Store to mount before performing its tasks.
-     * @param {Number} timeout The amount of time in milliseconds to wait before throwing out a timeout error.
+     * ------------------------------------------------------------------
+     * These functions manage the autoscroll capabilities of the website.
+     * ------------------------------------------------------------------
      */
-    async function waitForMounted(timeout = 10000) {
-        await waitForBoolean(() => { return (lenis && mounted.value); }, 50, timeout);
-    }
 
     /**
      * This function scrolls to the section the visitor requested using Lenis.
@@ -320,18 +334,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
     }
 
     /** This function returns a promise that resolves when the auto scroll is finished. */
-    async function waitForAutoScroll() { await waitForBoolean(() => { return !(isAutoScrolling.value); }, 50, 5000); }
-
-    /**
-     * This function sets whether or not a specific element needs to lock scroll actions.
-     * @param {Number} index The specific field to set for the array.
-     * @param {Boolean} status The status of whether or not to lock scroll actions.
-     */
-    function setScrollLockArray(index = 0, status = false) {
-        if(index < 0 || index >= lockScrollArray.value.length) { return; }
-        if(typeof status !== "boolean") { return; }
-        lockScrollArray.value[index] = status;
-    }
+    async function waitForAutoScroll() { await waitForBoolean(() => { return !(isAutoScrolling.value); }, 50, 6000); }
 
     /**
      * This function sets the scroll calculation interval.

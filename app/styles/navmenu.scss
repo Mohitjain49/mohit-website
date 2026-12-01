@@ -374,7 +374,9 @@
     color: var(--website-text);
 }
 
-.mohit-navMenu-opt.small-features {
+.mohit-navMenu-opt#mohit-navMenu-volume-section {
+    scroll-margin-top: 10px;
+    position: relative;
     height: 40px;
     justify-content: space-between;
 }
