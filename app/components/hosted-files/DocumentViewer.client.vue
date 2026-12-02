@@ -582,11 +582,15 @@ function scrollToPdfDest(pageNumber = 1, y = 0) {
 
 /**
  * This function lets the user scroll to the current PDF Destination using the URL.
- * @param {Boolean} awaitScrollStore If true, this function will wait for the scroll store to be mounted before executing its tasks.
+ * @param {Boolean} afterPageLoad A boolean that inidcates if this is called right after the pages have finished rendering.
  */
-async function scrollToCurrentPdfDest(awaitScrollStore = false) {
+async function scrollToCurrentPdfDest(afterPageLoad = false) {
     try {
-        if(awaitScrollStore) { await scrollStore.waitForMounted(); }
+        if(afterPageLoad) {
+            await scrollStore.waitForMounted();
+            await scrollStore.resizeLenisInstance();
+        }
+
         const linkUrl = new URL(router.currentRoute.value.fullPath.substring(1), PERSONAL_WEBSITE_LINK);
         const searchParams = linkUrl.searchParams;
         const hashPageNumber = parseInt(linkUrl.hash.replaceAll("#page_", ""));

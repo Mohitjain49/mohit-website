@@ -85,6 +85,7 @@ export default {
             // This function cancels any ongoing autoscroll.
             if(scrollStore.isAutoScrolling) { scrollStore.cancelAutoscroll(); }
             useWebsiteDataStore($pinia).closeNavMenu();
+            await scrollStore.resizeLenisInstance();
 
             if(hashExists) {
                 await scrollStore.scrollToId(hash);

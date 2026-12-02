@@ -10,6 +10,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
     const AUTOSCROLL_DURATION_MINIMUM = 0.75;
     const AUTOSCROLL_DURATION_MAXIMUM = 3.00;
     const SLEEP_MS_BEFORE_SCROLL_CALL = 10;
+    const LENIS_RESIZE_ONE_FRAME_MAX = true;
 
     const webData = useWebsiteDataStore();
     const scriptsStore = useScriptsStore();
@@ -76,8 +77,10 @@ export const useScrollStore = defineStore("scroll-store", () => {
         eventsAbortController = new AbortController();
         const signal = eventsAbortController.signal;
 
-        window.addEventListener("animation-resize", () => { resizeLenisOnWindowResize(); }, { signal });
-        window.addEventListener("scroll-animation-resize", () => { resizeLenisOnWindowResize(); }, { signal });
+        window.addEventListener("animation-resize", () => { resizeLenisInstance(); }, { signal });
+        window.addEventListener("scroll-animation-resize", () => { resizeLenisInstance(); }, { signal });
+        window.addEventListener("router-before-change", () => { resizeLenisInstance(); }, { signal });
+        window.addEventListener("router-after-change", () => { resizeLenisInstance(); }, { signal });
 
         /** @type {AddEventListenerOptions} These are the options for each event listener in the scroll store. */
         const scrollEventListenerOptions = { signal, capture: true, passive: false }
@@ -170,12 +173,25 @@ export const useScrollStore = defineStore("scroll-store", () => {
     }
 
     /** This function resizes lenis on a window resize. */
-    function resizeLenisOnWindowResize() {
-        if(resizeLenisRafId != null) { return; }
-        resizeLenisRafId = requestAnimationFrame(() => {
-            if(mounted.value && lenis != null) { lenis.resize(); }
-            resizeLenisRafId = null;
-        })
+    async function resizeLenisInstance() {
+        await new Promise((resolve, reject) => {
+            try {
+                if(LENIS_RESIZE_ONE_FRAME_MAX && (resizeLenisRafId == null)) {
+                    resizeLenisRafId = requestAnimationFrame(() => {
+                        if(mounted.value && lenis != null) { lenis.resize(); }
+                        resizeLenisRafId = null;
+                        resolve("Resize Finished!");
+                    });
+                } else if(LENIS_RESIZE_ONE_FRAME_MAX) {
+                    requestAnimationFrame(() => { resolve("Resize Finished!"); });
+                } else {
+                    if(mounted.value && lenis != null) { lenis.resize(); }
+                    resolve("Resize Finished!");
+                }
+            } catch(e) {
+                resolve("Resize Error.");
+            }
+        });
     }
 
     /**
@@ -384,7 +400,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
 
     return { mounted, scrollProgress, isAutoScrolling, isScrolling, scrollKeyPressed, lockScroll,
         mountScrollStore, unmountScrollStore, cancelAutoscroll, setScrollLockArray,
-        waitForAutoScroll, waitForMounted, onScrollStoreFullScreenChange,
+        waitForAutoScroll, waitForMounted, onScrollStoreFullScreenChange, resizeLenisInstance,
         scrollToId, scrollToTop, scrollToTarget, scrollByIncrement
     }
 });
