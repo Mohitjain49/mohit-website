@@ -586,11 +586,7 @@ function scrollToPdfDest(pageNumber = 1, y = 0) {
  */
 async function scrollToCurrentPdfDest(afterPageLoad = false) {
     try {
-        if(afterPageLoad) {
-            await scrollStore.waitForMounted();
-            await scrollStore.resizeLenisInstance();
-        }
-
+        if(afterPageLoad) { await scrollStore.waitForMounted(); }
         const linkUrl = new URL(router.currentRoute.value.fullPath.substring(1), PERSONAL_WEBSITE_LINK);
         const searchParams = linkUrl.searchParams;
         const hashPageNumber = parseInt(linkUrl.hash.replaceAll("#page_", ""));

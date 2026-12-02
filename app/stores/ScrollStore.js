@@ -9,7 +9,7 @@ import dayjs from "dayjs";
 export const useScrollStore = defineStore("scroll-store", () => {
     const AUTOSCROLL_DURATION_MINIMUM = 0.75;
     const AUTOSCROLL_DURATION_MAXIMUM = 3.00;
-    const SLEEP_MS_BEFORE_SCROLL_CALL = 10;
+    const SLEEP_MS_BEFORE_SCROLL_CALL = 20;
     const LENIS_RESIZE_ONE_FRAME_MAX = true;
 
     const webData = useWebsiteDataStore();
@@ -230,7 +230,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
      * @param {String} id The element ID of the section. Make sure it doesn't start with a "#" character.
      */
     async function scrollToId(id = "start") {
-        return new Promise((resolve, reject) => {
+        return new Promise(async (resolve, reject) => {
             if(!verifyAutoscroll()) { reject("Autoscroll Unavailable."); }
             const target = document.getElementById(id);
             if(target == null) { reject("Element with id \"" + id + "\" does not exist."); }
@@ -252,14 +252,15 @@ export const useScrollStore = defineStore("scroll-store", () => {
                 offset = (addedScrollMargin - (addedScrollMargin / styleStore.cssToWindowHeightRatio));
             }
 
-            sleep((finalDuration * 1000) + 1000 + SLEEP_MS_BEFORE_SCROLL_CALL).then(() => { resolve("timed out."); });
-            sleep(SLEEP_MS_BEFORE_SCROLL_CALL).then(() => {
-                lenis.scrollTo(target, {
-                    offset, duration: finalDuration, lock: true,
-                    onStart: () => { setScrollInterval(0); },
-                    onComplete: () => { setScrollInterval(1, resolve); },
-                });
-            })
+            setAutoscrollTimeoutBackup(finalDuration, resolve);
+            await resizeLenisInstance();
+            await sleep(SLEEP_MS_BEFORE_SCROLL_CALL);
+
+            lenis.scrollTo(target, {
+                offset, duration: finalDuration, lock: true,
+                onStart: () => { setScrollInterval(0); },
+                onComplete: () => { setScrollInterval(1, resolve); },
+            });
         });
     }
 
@@ -268,7 +269,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
      * @param {Boolean} instant If true, this function skips the animation and instantly takes the user to the top.
      */
     async function scrollToTop(instant = false) {
-        return new Promise((resolve, reject) => {
+        return new Promise(async (resolve, reject) => {
             if(!verifyAutoscroll()) { reject("Autoscroll Unavailable"); }
             const scrollY = getScrollY();
 
@@ -278,15 +279,17 @@ export const useScrollStore = defineStore("scroll-store", () => {
                 return;
             }
 
+            /** This is how long the autoscroll will take to finish. */
             const duration = clampAndSetScrollDuration((scrollY / 4000) * styleStore.cssToWindowHeightRatio);
-            sleep((duration * 1000) + 1000 + SLEEP_MS_BEFORE_SCROLL_CALL).then(() => { resolve("timed out."); });
 
-            sleep(SLEEP_MS_BEFORE_SCROLL_CALL).then(() => {
-                lenis.scrollTo("top", {
-                    duration, lock: true, immediate: instant,
-                    onStart: () => { setScrollInterval(0); },
-                    onComplete: () => { setScrollInterval(1, resolve); }
-                });
+            setAutoscrollTimeoutBackup(duration, resolve);
+            await resizeLenisInstance();
+            await sleep(SLEEP_MS_BEFORE_SCROLL_CALL);
+
+            lenis.scrollTo("top", {
+                duration, lock: true, immediate: instant,
+                onStart: () => { setScrollInterval(0); },
+                onComplete: () => { setScrollInterval(1, resolve); }
             });
         });
     }
@@ -296,7 +299,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
      * @param {Number} targetY The distance from the top the user should scroll from.
      */
     async function scrollToTarget(targetY = 0) {
-        return new Promise((resolve, reject) => {
+        return new Promise(async (resolve, reject) => {
             if(!verifyAutoscroll()) { reject("Autoscroll Unavailable."); }
             const scrollY = getScrollY();
 
@@ -306,15 +309,16 @@ export const useScrollStore = defineStore("scroll-store", () => {
                 return;
             }
 
-            const finalDuration = clampAndSetScrollDuration(Math.abs(targetY - scrollY) / 4000);
-            sleep((finalDuration * 1000) + 1000 + SLEEP_MS_BEFORE_SCROLL_CALL).then(() => { resolve("timed out."); });
+            /** This is how long the autoscroll will take to finish. */
+            const duration = clampAndSetScrollDuration(Math.abs(targetY - scrollY) / 4000);
 
-            sleep(SLEEP_MS_BEFORE_SCROLL_CALL).then(() => {
-                lenis.scrollTo(targetY, {
-                    duration: finalDuration, lock: true,
-                    onStart: () => { setScrollInterval(0); },
-                    onComplete: () => { setScrollInterval(1, resolve); }
-                });
+            setAutoscrollTimeoutBackup(duration, resolve);
+            await resizeLenisInstance();
+            await sleep(SLEEP_MS_BEFORE_SCROLL_CALL);
+
+            lenis.scrollTo(targetY, { duration, lock: true,
+                onStart: () => { setScrollInterval(0); },
+                onComplete: () => { setScrollInterval(1, resolve); }
             });
         });
     }
@@ -393,6 +397,15 @@ export const useScrollStore = defineStore("scroll-store", () => {
         const finalDuration = roundNumber(clampNumber(initDuration, AUTOSCROLL_DURATION_MINIMUM, AUTOSCROLL_DURATION_MAXIMUM), 2);
         scrollProgress.value.duration = finalDuration;
         return finalDuration;
+    }
+
+    /**
+     * This function gets the time to wait before resolving a scroll by timing it out.
+     * @param {Number} scrollDuration The amount of time (in seconds) the autoscroll itself will take.
+     * @param {() => void} resolve The promise's resolve function.
+     */
+    function setAutoscrollTimeoutBackup(scrollDuration = AUTOSCROLL_DURATION_MAXIMUM, resolve = () => {}) {
+        sleep((scrollDuration * 1000) + 1050 + SLEEP_MS_BEFORE_SCROLL_CALL).then(() => { resolve("timed out"); });
     }
 
     /** This easing function is used by Lenis to make cool animations. */
