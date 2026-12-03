@@ -181,6 +181,7 @@ async function renderPDF() {
     if(numPages > 1) { pageObserver.resume(); }
 
     await nextTick();
+    documentStore.setPdfSize();
     documentStore.setDocumentLoadedPercent(19);
     if(renderAborted()) { return; }
 

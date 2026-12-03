@@ -11,6 +11,7 @@ import prettyBytes from "pretty-bytes";
 
 const DOCUMENT_ACTION_CURSORS = ["pointer", "wait", "var(--checkmark-cursor)", "not-allowed", "not-allowed", "not-allowed"];
 const PRINT_IFRAME_ID = "mohit-doc-customPrint";
+const USE_CLIENT_RECT_RESIZE_FALLBACK = false;
 
 export const RENDERED_PDF_CLASS_NAME = "mohit-rendered-pdf";
 export const DOCUMENT_DOWNLOAD_BASE_ICON = "fa-file-download";
@@ -792,15 +793,28 @@ export const useDocumentStore = defineStore("document-store", () => {
             const defaultPdfWidth = (styleStore.cssViewportWidth - 30);
 
             if(onResumeRoute.value && (maxWidth < defaultPdfWidth)) {
-                const firstPdfPage = document.getElementsByClassName(RENDERED_PDF_CLASS_NAME).item(0);
+                /** @type {HTMLDivElement} This is the element representing the first page of the document viewer. */
+                const firstPdfPage = document.getElementById("page_1");
 
                 if(Boolean(firstPdfPage)) {
                     const viewportHeight = styleStore.cssViewportHeight;
-                    const distanceFromTop = Math.round((firstPdfPage.getBoundingClientRect().top + getScrollY() + 20) * styleStore.cssToWindowHeightRatio);
+                    const pdfPageOffsetParent = firstPdfPage.offsetParent;
+                    var rawDistanceFromTop = 0;
+                    
+                    if(Boolean(pdfPageOffsetParent) && (pdfPageOffsetParent.id === "mohit-hosted-document-page")) {
+                        rawDistanceFromTop = (firstPdfPage.offsetTop);
+                    } else if(USE_CLIENT_RECT_RESIZE_FALLBACK) {
+                        rawDistanceFromTop = ((firstPdfPage.getBoundingClientRect().top + getScrollY()) * styleStore.cssToWindowHeightRatio);
+                    } else {
+                        rawDistanceFromTop = (fullScreenStore.fullScreenSet ? 60 : 130);
+                    }
+
+                    /** This is the final calculated distance that the first PDF Page is from the top of the website. */
+                    const distanceFromTop = Math.round(rawDistanceFromTop + 20);
 
                     if(viewportHeight >= ((maxWidth * scaleFactor) + distanceFromTop)) {
                         largeViewportHeight = true;
-                        customPdfWidth.value = Math.min(((viewportHeight - distanceFromTop) / scaleFactor), defaultPdfWidth);
+                        customPdfWidth.value = Math.round(Math.min(((viewportHeight - distanceFromTop) / scaleFactor), defaultPdfWidth));
                     }
                 }
             }
@@ -809,9 +823,9 @@ export const useDocumentStore = defineStore("document-store", () => {
             customPdfWidth.value = Math.round(customPdfWidth.value);
             customPdfHeight.value = Math.round(customPdfWidth.value * scaleFactor);
 
-            window.dispatchEvent(new CustomEvent("mohit-hosted-document-resize", { cancelable: false }));
             document.documentElement.style.setProperty(PDF_WIDTH_CSS_PROPERTY, (String(customPdfWidth.value) + "px"));
             document.documentElement.style.setProperty(PDF_HEIGHT_CSS_PROPERTY, (String(customPdfHeight.value) + "px"));
+            window.dispatchEvent(new CustomEvent("mohit-hosted-document-resize", { cancelable: false }));
         } catch(e) {
             if(import.meta.dev) { console.error(e); }
         }

@@ -207,7 +207,7 @@ function scrollRepeatedly() {
     const deltaTime = (currentTime - lastTime);
     lastTime = currentTime;
 
-    scrollStore.scrollByIncrement(mousePressedOnArrow.value * deltaTime * 0.8);
+    scrollStore.scrollByIncrement(roundNumber((mousePressedOnArrow.value * deltaTime * 0.8), 0));
     scrollAnimationFrame = requestAnimationFrame(() => { scrollRepeatedly(); });
 }
 
@@ -310,7 +310,7 @@ function onScrollBarContextMenu(event) {
 .mohit-scrollBar-body {
     height: calc(100% - (var(--custom-fs-scrollbar-width) * 2.67));
     width: 100%;
-    padding: 5px 0px;
+    padding: calc(var(--custom-fs-scrollbar-width) * 0.33) 0px;
     position: relative;
 }
 .mohit-scrollBar.touch .mohit-scrollBar-body {

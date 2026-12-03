@@ -8,8 +8,6 @@
 
 <script setup>
 // Refer to the tsParticles docs: https://particles.js.org/docs/
-import { has } from "lodash-es";
-
 const BATTERY_LOW_THRESHOLD = 0.2;
 const DISABLE_DENSITY_EDGE_LENGTH = 1750;
 const BACKGROUND_PARTICLES_ID = "mohit-website-particlests";
@@ -120,13 +118,13 @@ async function setAllParticlesSettings(mounting = true) {
 }
 
 /** This returns whether the density property for a particles background exists. */
-function checkDensityExists() { return has(particlesOptionsCopy.value, 'particles.number.density.enable'); }
+function checkDensityExists() { return hasVariable(particlesOptionsCopy.value, 'particles.number.density.enable'); }
 
 /** This returns whether the number's "value" property for a particles background exists. */
-function checkParticlesNumberExists() { return has(particlesOptionsCopy.value, 'particles.number.value'); }
+function checkParticlesNumberExists() { return hasVariable(particlesOptionsCopy.value, 'particles.number.value'); }
 
 /** This returns whether the number's "value" property for a particles background exists. */
-function checkParticlesBgColorExists() { return has(particlesOptionsCopy.value, 'background.color'); }
+function checkParticlesBgColorExists() { return hasVariable(particlesOptionsCopy.value, 'background.color'); }
 
 /**
  * This function is responsible for changing the intensity of tsparticles depending on the battery status.

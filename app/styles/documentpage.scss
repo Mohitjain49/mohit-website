@@ -61,6 +61,7 @@
 }
 
 .pdf-doc-mohit-container {
+    position: static !important;
     height: fit-content;
     width: 100%;
     min-height: calc(var(--true-100vh-safe) - 150px);

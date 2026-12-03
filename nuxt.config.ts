@@ -10,7 +10,7 @@ import type { Plugin } from "vite";
 import usePageTemplates from "./page-templates.config";
 
 /** This is my website's version number. */
-const VERSION_NUMBER: string = JSON.parse(readFileSync("./package.json", "utf8")).version;
+const VERSION_NUMBER: string = (JSON.parse(readFileSync("./package.json", "utf8")).version || "4.0.0");
 const RUNNING_DOCKER_ENV = (process.env.DOCKER_SCRIPT === "true");
 const SOURCEMAPS_ENABLED = (process.env.SOURCEMAPS_ENABLED === "true");
 const PERSONAL_MAIN_WEBSITE = "https://www.mohit-jain.com";
@@ -123,7 +123,8 @@ export default defineNuxtConfig({
                 from: 'lodash-es',
                 imports: [
                     { name: "clamp", as: "clampNumber" },
-                    { name: "round", as: "roundNumber" }
+                    { name: "round", as: "roundNumber" },
+                    { name: "has", as: "hasVariable" }
                 ]
             },
             { from: 'validator/es/lib/isURL', imports: [{ name: "default", as: "isStringUrl" }] },
@@ -155,7 +156,7 @@ export default defineNuxtConfig({
     router: { options: { sensitive: true }},
 
     features: { inlineStyles: (id?: string) => { return inlineStylesCallback(id); }},
-    vitalizer: { disablePrefetchLinks: true, disablePreloadLinks: true },
+    vitalizer: { disablePrefetchLinks: true, disablePreloadLinks: false },
     hooks: { 'pages:extend'(pages) { usePageTemplates(pages); }},
     site: { url: PERSONAL_MAIN_WEBSITE, name: "Mohit Jain | My Portfolio" },
     sitemap: {

@@ -49,6 +49,9 @@ export const useScrollStore = defineStore("scroll-store", () => {
     /** @type {AbortController} This manages aborting the event listeners for this store. */
     var eventsAbortController = null;
 
+    /** @type {AbortController} This manages aborting the special scroll event listeners for this store. */
+    var scrollEventAbortController = null;
+
     /** @type {dayjs.Dayjs} This represents the start time when the scrollTo function was successfully called. */
     var scrollStartTime = null;
     var calculateScrollInterval = null;
@@ -71,16 +74,12 @@ export const useScrollStore = defineStore("scroll-store", () => {
     /** This function mounts the scroll store. */
     function mountScrollStore() {
         if(mounted.value) { return; }
+        setEventsAbortController(true);
         setLenisInstance();
 
-        if(eventsAbortController != null) { eventsAbortController.abort(); }
-        eventsAbortController = new AbortController();
         const signal = eventsAbortController.signal;
-
         window.addEventListener("animation-resize", () => { resizeLenisInstance(); }, { signal });
         window.addEventListener("scroll-animation-resize", () => { resizeLenisInstance(); }, { signal });
-        window.addEventListener("router-before-change", () => { resizeLenisInstance(); }, { signal });
-        window.addEventListener("router-after-change", () => { resizeLenisInstance(); }, { signal });
 
         /** @type {AddEventListenerOptions} These are the options for each event listener in the scroll store. */
         const scrollEventListenerOptions = { signal, capture: true, passive: false }
@@ -97,14 +96,14 @@ export const useScrollStore = defineStore("scroll-store", () => {
     /** This function unmounts the scroll store. */
     function unmountScrollStore() {
         if(!mounted.value) { return; }
-        if(resizeLenisRafId != null) { cancelAnimationFrame(resizeLenisRafId); }
-        if(eventsAbortController != null) { eventsAbortController.abort(); }
+        cancelCurrentLenisResizeRaf();
+        setEventsAbortController(false);
 
         cancelAutoscroll();
+        if(fullScreenChangeTimeout != null) { clearTimeout(fullScreenChangeTimeout); }
         if(lenis != null) { lenis.destroy(); }
-        lenis = null;
 
-        eventsAbortController = null;
+        lenis = null;
         mounted.value = false;
     }
 
@@ -112,11 +111,13 @@ export const useScrollStore = defineStore("scroll-store", () => {
     function setLenisInstance() {
         fullScreenChangeTimeout = null;
         if(!import.meta.client) { return; }
+        if(scrollEventAbortController != null) { scrollEventAbortController.abort(); }
 
+        scrollEventAbortController = new AbortController();
         const newWrapper = (fullScreenSet.value ? document.fullscreenElement : window);
         if(!Boolean(newWrapper)) { return; }
 
-        if(resizeLenisRafId != null) { cancelAnimationFrame(resizeLenisRafId); }
+        cancelCurrentLenisResizeRaf();
         cancelAutoscroll();
         if(lenis != null) { lenis.destroy(); }
 
@@ -126,7 +127,31 @@ export const useScrollStore = defineStore("scroll-store", () => {
         });
 
         lenis.resize();
-        lenis.on("scroll", (lenisInstance) => { onLenisScroll(lenisInstance, "default"); });
+        lenis.on("scroll", () => { isScrolling.value = lenis.isScrolling; });
+        newWrapper.addEventListener("scroll", () => { onLenisScroll("default"); }, { signal: scrollEventAbortController.signal });
+    }
+
+    /** This function cancels the current Lenis Resize Raf. */
+    function cancelCurrentLenisResizeRaf() {
+        if(resizeLenisRafId != null) { cancelAnimationFrame(resizeLenisRafId); }
+        resizeLenisRafId = null;
+    }
+
+    /**
+     * This function sets the new status of the events abort controller.
+     * @param {Boolean} status The new status.
+     */
+    function setEventsAbortController(status = true) {
+        if(eventsAbortController != null) { eventsAbortController.abort(); }
+        if(scrollEventAbortController != null) { scrollEventAbortController.abort(); }
+
+        if(status) {
+            eventsAbortController = new AbortController();
+            scrollEventAbortController = new AbortController();
+        } else {
+            eventsAbortController = null;
+            scrollEventAbortController = null;
+        }
     }
 
     /**
@@ -156,10 +181,9 @@ export const useScrollStore = defineStore("scroll-store", () => {
 
     /**
      * This function runs everytime a lenis instance detects a scroll.
-     * @param {Lenis} lenisInstance The current instance of Lenis.
      * @param {"default" | "no-scroll"} customEventType The event type
      */
-    function onLenisScroll(lenisInstance, customEventType = "default") {
+    function onLenisScroll(customEventType = "default") {
         if(webData.websiteMenuMode == 0 || customEventType === "no-scroll") { webData.closeNavMenu(); }
         scriptsStore.closeLineOptions();
         documentStore.setContextMenuPageNumber(0);
@@ -178,20 +202,26 @@ export const useScrollStore = defineStore("scroll-store", () => {
             try {
                 if(LENIS_RESIZE_ONE_FRAME_MAX && (resizeLenisRafId == null)) {
                     resizeLenisRafId = requestAnimationFrame(() => {
-                        if(mounted.value && lenis != null) { lenis.resize(); }
+                        callLenisDimensionsResize();
                         resizeLenisRafId = null;
                         resolve("Resize Finished!");
                     });
                 } else if(LENIS_RESIZE_ONE_FRAME_MAX) {
                     requestAnimationFrame(() => { resolve("Resize Finished!"); });
                 } else {
-                    if(mounted.value && lenis != null) { lenis.resize(); }
+                    callLenisDimensionsResize();
                     resolve("Resize Finished!");
                 }
             } catch(e) {
+                console.error(e);
                 resolve("Resize Error.");
             }
         });
+    }
+
+    /** This function calls the Lenis Dimensions Resize function and confirms that it exists. */
+    function callLenisDimensionsResize() {
+        if(mounted.value && lenis != null && hasVariable(lenis, 'dimensions.resize')) { lenis.dimensions.resize(); }
     }
 
     /**
@@ -239,25 +269,25 @@ export const useScrollStore = defineStore("scroll-store", () => {
             const targetY = (target.getBoundingClientRect().top + scrollY);
 
             if(Math.abs(scrollY - targetY) < 1) {
-                onLenisScroll(lenis, "no-scroll");
+                onLenisScroll("no-scroll");
                 resolve("Scroll Complete!");
                 return;
             }
 
             var offset = 0;
-            const finalDuration = clampAndSetScrollDuration((Math.abs(targetY - scrollY) / 4000) * styleStore.cssToWindowHeightRatio);
+            const duration = clampAndSetScrollDuration((Math.abs(targetY - scrollY) / 4000) * styleStore.cssToWindowHeightRatio);
             const addedScrollMargin = parseFloat(window.getComputedStyle(target).getPropertyValue('scroll-margin-top'));
 
             if(!isNaN(addedScrollMargin) && addedScrollMargin != 0) {
-                offset = (addedScrollMargin - (addedScrollMargin / styleStore.cssToWindowHeightRatio));
+                offset = Math.ceil(addedScrollMargin - (addedScrollMargin / styleStore.cssToWindowHeightRatio));
             }
 
-            setAutoscrollTimeoutBackup(finalDuration, resolve);
+            setAutoscrollTimeoutBackup(duration, resolve);
             await resizeLenisInstance();
             await sleep(SLEEP_MS_BEFORE_SCROLL_CALL);
 
             lenis.scrollTo(target, {
-                offset, duration: finalDuration, lock: true,
+                offset, duration, lock: true,
                 onStart: () => { setScrollInterval(0); },
                 onComplete: () => { setScrollInterval(1, resolve); },
             });
@@ -274,7 +304,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
             const scrollY = getScrollY();
 
             if(scrollY < 1) {
-                onLenisScroll(lenis, "no-scroll");
+                onLenisScroll("no-scroll");
                 resolve("Scroll Complete!");
                 return;
             }
@@ -304,7 +334,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
             const scrollY = getScrollY();
 
             if(Math.abs(scrollY - targetY) < 1) {
-                onLenisScroll(lenis, "no-scroll");
+                onLenisScroll("no-scroll");
                 resolve("Scroll Complete!");
                 return;
             }

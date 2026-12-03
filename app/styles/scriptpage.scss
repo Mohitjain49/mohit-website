@@ -80,15 +80,15 @@
     justify-content: flex-start;
     align-items: stretch;
     flex-direction: row;
-    scroll-margin-top: 90px;
-    scroll-margin-bottom: 20px;
+    scroll-margin-top: 94px;
+    scroll-margin-bottom: 24px;
 }
 .mohit-scriptPage-code-line-content {
-    width: calc(100% - 55px);
+    width: fit-content;
     height: auto;
-    padding-bottom: 2px;
-    padding-left: 5px;
+    padding: 0px 3px 2px 6px;
     transition: background-color 0.2s;
+    border-radius: 0px 3px 3px 0px;
 }
 
 .mohit-scriptPage-code-lineNum {
@@ -156,7 +156,7 @@
 
 .mohit-scriptPage-code-line.num-highlight .mohit-scriptPage-code-line-content,
 .mohit-scriptPage-code-line.num-highlight-optionsOpen .mohit-scriptPage-code-line-content {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.075);
 }
 .mohit-scriptPage-code-line.num-highlight .mohit-scriptPage-code-lineNum-innerButton {
     color: var(--vibrant-flame);
