@@ -28,6 +28,15 @@
                 <span> Copy Raw Code Script </span>
             </button>
         </div>
+        <div class="mohit-navMenu-opt hosted-file-save-opt">
+            <button class="mohit-navMenu-mainOpt" @click="scriptsStore.copyFileSize()"
+                :title="scriptsStore.fileSizeCopyTitle"
+                v-action-cursor="scriptsStore.fileSizeCopyStatus" v-pulse-loop>
+
+                <FontAwesomeActionIcon :baseIcon="SCRIPT_FILE_SIZE_COPY_BASE_ICON" :status="scriptsStore.fileSizeCopyStatus" />
+                <span> {{ ('Copy Script File Size (' + scriptsStore.currentScriptFileSize + ')') }} </span>
+            </button>
+        </div>
     </div>
 
     <div v-if="(scriptsStore.currentScriptLink != '')" class="mohit-navMenu-opt" :style="getColorStyles('white')">

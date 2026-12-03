@@ -20,8 +20,8 @@
             </button>
             <button @click="scriptsStore.copyLineAttribute('link')" v-action-cursor="(copyingLink ? lineOptions.copyStatus : 0)">
                 <span> Copy Permalink </span>
-                <FontAwesomeActionIcon v-if="copyingLink" :baseIcon="SCRIPT_PERMALINK_COPY_BASE_ICON" :status="lineOptions.copyStatus" />
-                <FontAwesomeIcon v-else :icon="SCRIPT_PERMALINK_COPY_BASE_ICON" />
+                <FontAwesomeActionIcon v-if="copyingLink" :baseIcon="SCRIPT_FILE_SIZE_COPY_BASE_ICON" :status="lineOptions.copyStatus" />
+                <FontAwesomeIcon v-else :icon="SCRIPT_FILE_SIZE_COPY_BASE_ICON" />
             </button>
             <button class="share" @click="openSharePopupForPermalink()">
                 <span> Share Permalink </span> <FontAwesomeIcon icon="fa-share-from-square" />

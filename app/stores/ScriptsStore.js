@@ -9,11 +9,12 @@ import prettyBytes from "pretty-bytes";
 export const SCRIPT_DOWNLOAD_BASE_ICON = "fa-file-download";
 export const SCRIPT_SAVE_BASE_ICON = "fa-floppy-disk";
 export const SCRIPT_COPY_BASE_ICON = "fa-copy";
-export const SCRIPT_PERMALINK_COPY_BASE_ICON = "fa-clone";
+export const SCRIPT_FILE_SIZE_COPY_BASE_ICON = "fa-clone";
 
 const SCRIPT_DOWNLOAD_ACTION_TITLES = ["Download Code Script", "Downloading Code Script...", "Code Script Downloaded!", "Error While Downloading Code Script."];
 const SCRIPT_SAVE_ACTION_TITLES = ["Save Code Script", "Saving Code Script...", "Code Script Saved!", "Error While Saving Code Script.", "Save Timed Out.", "Save Canceled."];
 const SCRIPT_COPY_ACTION_TITLES = ["Copy Raw Code Script", "Copying Raw Code Script...", "Raw Code Script Copied!", "Error While Copying Raw Code Script."];
+const SCRIPT_FILE_SIZE_COPY_ACTION_TITLES = ["Copy File Size", "Copying File Size...", "File Size Copied!", "Error While Copying File Size."];
 
 /** This store specifically handles Code Scripts I include on my website. It has similar functions to the document store. */
 export const useScriptsStore = defineStore("scripts-store", () => {
@@ -51,6 +52,7 @@ export const useScriptsStore = defineStore("scripts-store", () => {
     const scriptDownloadStatus = ref(0);
     const scriptSaveStatus = ref(0);
     const scriptCopyStatus = ref(0);
+    const fileSizeCopyStatus = ref(0);
 
     /** This calculates what script page the visitor is currently viewing. */
     const currentScriptRoute = computed(() => {
@@ -65,11 +67,15 @@ export const useScriptsStore = defineStore("scripts-store", () => {
 
     const downloadTitle = computed(() => {
         const downloadInt = scriptDownloadStatus.value;
-        return (SCRIPT_DOWNLOAD_ACTION_TITLES[downloadInt] + ((downloadInt == 0) ? " (" + currentScriptFileSize.value + ")" : ""));
+        return (SCRIPT_DOWNLOAD_ACTION_TITLES[downloadInt] + ((downloadInt == 0) ? (" (" + currentScriptFileSize.value + ")") : ""));
     });
     const saveScriptTitle = computed(() => {
         const saveInt = scriptSaveStatus.value;
-        return (SCRIPT_SAVE_ACTION_TITLES[saveInt] + ((saveInt == 0) ? " (" + currentScriptFileSize.value + ")" : ""));
+        return (SCRIPT_SAVE_ACTION_TITLES[saveInt] + ((saveInt == 0) ? (" (" + currentScriptFileSize.value + ")") : ""));
+    });
+    const fileSizeCopyTitle = computed(() => {
+        const copyFileSizeInt = fileSizeCopyStatus.value;
+        return (SCRIPT_FILE_SIZE_COPY_ACTION_TITLES[copyFileSizeInt] + ((copyFileSizeInt == 0) ? (" (" + currentScriptFileSize.value + ")") : ""));
     });
 
     const copyTitle = computed(() => { return (SCRIPT_COPY_ACTION_TITLES[scriptCopyStatus.value] ?? ""); });
@@ -135,6 +141,21 @@ export const useScriptsStore = defineStore("scripts-store", () => {
             scriptCopyStatus.value = 3;
         } finally {
             setTimeout(() => { scriptCopyStatus.value = 0; }, 3000);
+        }
+    }
+
+    /** This function lets users copy the current script's file size. */
+    async function copyFileSize() {
+        if(fileSizeCopyStatus.value != 0) { return; }
+        fileSizeCopyStatus.value = 1;
+
+        try {
+            await navigator.clipboard.writeText(currentScriptFileSize.value);
+            fileSizeCopyStatus.value = 2;
+        } catch(e) {
+            fileSizeCopyStatus.value = 3;
+        } finally {
+            setTimeout(() => { fileSizeCopyStatus.value = 0; }, 3000);
         }
     }
 
@@ -583,9 +604,10 @@ export const useScriptsStore = defineStore("scripts-store", () => {
     }
 
     return { scripts, wrapCode, lineOptions, maxLinesInScript, onScriptRoute, scriptBlobCreated, fsStateChanging,
-        scriptDownloadStatus, scriptSaveStatus, scriptCopyStatus, downloadTitle, saveScriptTitle, copyTitle,
-        currentScriptLink, copyCodeTextIcon, copyCodePermalinkIcon, wrapIcon, wrapStatement, scriptTopBarVisible,
-        downloadScript, copyScript, saveScript, onScriptPageKeydown, toggleScriptFullScreen, checkLineNumber,
+        scriptDownloadStatus, scriptSaveStatus, scriptCopyStatus, fileSizeCopyStatus,
+        downloadTitle, saveScriptTitle, copyTitle, fileSizeCopyTitle, currentScriptLink, currentScriptFileSize,
+        copyCodeTextIcon, copyCodePermalinkIcon, wrapIcon, wrapStatement, scriptTopBarVisible,
+        downloadScript, copyScript, copyFileSize, saveScript, onScriptPageKeydown, toggleScriptFullScreen, checkLineNumber,
         setCodeWrapping, setWrapCodeStyles, setLineOptions, closeLineOptions, placeLineOptionsOnCode,
         mountScriptsStore, mountScriptPage, unmountScriptPage, copyLineAttribute, shareLinePermalink
     }

@@ -21,6 +21,12 @@
 
                 <FontAwesomeActionIcon :baseIcon="SCRIPT_COPY_BASE_ICON" :status="scriptsStore.scriptCopyStatus" />
             </button>
+            <button class="script-save-opt" @click="scriptsStore.copyFileSize()"
+                :title="scriptsStore.fileSizeCopyTitle"
+                v-action-cursor="scriptsStore.fileSizeCopyStatus" v-pulse-loop>
+
+                <FontAwesomeActionIcon :baseIcon="SCRIPT_FILE_SIZE_COPY_BASE_ICON" :status="scriptsStore.fileSizeCopyStatus" />
+            </button>
         </div>
         <a class="white" v-if="(scriptsStore.currentScriptLink != '')" :href="scriptsStore.currentScriptLink" title="See Code On Github" v-pulse-loop>
             <font-awesome-icon icon="fa-brands fa-github" />
