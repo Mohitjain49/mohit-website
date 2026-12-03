@@ -15,7 +15,9 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     /** @type {AbortController} This abort controller manages event listeners and unmounting functions called in this store. */
     var controller = null;
     var wakeLockTimeout = null;
+    var webMenuTimeout = null;
     var sharePopupClosingTimeout = null;
+    var sharePopupOpeningTimeout = null;
     var saveAsSupportedCheckInterval = null;
 
     const scriptsStore = useScriptsStore();
@@ -35,13 +37,15 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     const mounted = ref(0);
     const menuOpen = ref(-1);
     const previousMenuOpen = ref(-1);
+    const menuChangeFresh = ref(false);
     const wakeLockChanging = ref(false);
+    const wakeLockChangeFresh = ref(false);
 
     const navFooterPresent = ref(false);
     const compassMenuAvailable = ref(false);
-    const wakeLockChangeFresh = ref(false);
     const showSharePopup = ref(false);
     const sharePopupClosing = ref(false);
+    const sharePopupOpening = ref(false);
     const nullifyBodyClick = ref(false);
 
     const copyImageSupported = ref(false);
@@ -61,6 +65,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     /** This returns true when the website data store is shown to be fully mounted. */
     const fullyMounted = computed(() => { return (mounted.value >= 2); });
     const compassMenuMounted = computed(() => { return (compassMenuAvailable.value && fullyMounted.value); });
+    const disableWebCoverEvents = computed(() => { return (sharePopupOpening.value || menuChangeFresh.value); });
 
     /** This returns an integer representing the "Mode" of the website menu, altering its transitions and behaviors. */
     const websiteMenuMode = computed(() => { return ((styleStore.cssViewportWidth > 600 && !fullScreenStore.fullScreenSet) ? 0 : 1); });
@@ -108,25 +113,9 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         wakeLockTimeout = setTimeout(() => { wakeLockChangeFresh.value = false; }, 3000);
     });
 
-    // This sets how the share popup should behave as opposed to its webpage cover.
-    watch(showSharePopupImmediate, async (newValue) => {
-        if(sharePopupClosingTimeout != null) { clearTimeout(sharePopupClosingTimeout); }
-
-        if(newValue) {
-            showSharePopup.value = true;
-            sharePopupClosing.value = false;
-        } else {
-            sharePopupClosing.value = true;
-            sharePopupClosingTimeout = setTimeout(() => {
-                showSharePopup.value = false;
-                sharePopupClosing.value = false;
-                sharePopupClosingTimeout = null;
-            }, 505);
-        }
-    });
-
-    // This lets the website menu track the previous website menu open before the current website menu open.
-    watch(menuOpen, (newValue, oldValue) => { previousMenuOpen.value = oldValue; });
+    // This sets certain variables for the website menu and share popup when their core values change.
+    watch(showSharePopupImmediate, (newValue) => { onSharePopupImmediateChange(newValue); });
+    watch(menuOpen, (newValue, oldValue) => { onMenuOpenChange(oldValue); });
 
     /** This function mounts the website data store. */
     async function mountStore() {
@@ -362,6 +351,17 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         if(menuOpen.value == NAVIGATION_MENU) { audioStore.setVolumeWidget(false); }
     }
 
+    /**
+     * This function runs when the "menuOpen" number changes.
+     * @param {Number} oldValue The menu open before its new status.
+     */
+    function onMenuOpenChange(oldValue = NO_MENU) {
+        if(webMenuTimeout != null) { clearInterval(webMenuTimeout); }
+        previousMenuOpen.value = oldValue;
+        menuChangeFresh.value = true;
+        webMenuTimeout = setTimeout(() => { menuChangeFresh.value = false; }, 755);
+    }
+
     /** This function closes any open Navigation Menu. */
     function closeNavMenu() { setMenuOpen(NO_MENU, false); }
 
@@ -386,6 +386,35 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
 
     /** This function opens the QR Code popup. */
     function openQRCodePopup() { setQRCodePopup('main'); }
+
+    /**
+     * This function runs when the "showSharePopupImmediate" boolean changes.
+     * @param {Boolean} newValue The new value of the reference boolean.
+     */
+    function onSharePopupImmediateChange(newValue = false) {
+        if(sharePopupClosingTimeout != null) { clearTimeout(sharePopupClosingTimeout); }
+        if(sharePopupOpeningTimeout != null) { clearTimeout(sharePopupOpeningTimeout); }
+
+        if(newValue) {
+            showSharePopup.value = true;
+            sharePopupClosing.value = false;
+            sharePopupOpening.value = true;
+
+            sharePopupOpeningTimeout = setTimeout(() => {
+                sharePopupOpening.value = false;
+                sharePopupOpeningTimeout = null;
+            }, 605);
+        } else {
+            sharePopupClosing.value = true;
+            sharePopupOpening.value = false;
+
+            sharePopupClosingTimeout = setTimeout(() => {
+                showSharePopup.value = false;
+                sharePopupClosing.value = false;
+                sharePopupClosingTimeout = null;
+            }, 505);
+        }
+    }
 
     /**
      * This function triggers the browser to share text To The User.
@@ -457,10 +486,10 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         if(saveAsSupported.value !== newStatus) { saveAsSupported.value = newStatus; }
     }
 
-    return { mounted, fullyMounted, websiteMenuMode, websiteMenuTransition, navFooterPresent,
-        copyImageSupported, copySvgSupported, saveAsSupported, touchEndSupported, pointerEventsSupported,
+    return { mounted, fullyMounted, websiteMenuMode, websiteMenuTransition, navFooterPresent, disableWebCoverEvents,
+        copyImageSupported, copySvgSupported, saveAsSupported, touchEndSupported, pointerEventsSupported, menuChangeFresh,
         menuOpen, noMenuOpen, navMenuOpen, compassMenuOpen, documentMenuOpen, scriptsMenuOpen, resumeMenuOpen, documentMetadataMenuOpen,
-        shareSupported, showSharePopup, showSharePopupImmediate, sharePopupClosing, webFooter, webFooterVisibility,
+        shareSupported, showSharePopup, showSharePopupImmediate, sharePopupClosing, sharePopupOpening, webFooter, webFooterVisibility,
         wakeLock, wakeLockIcon, wakeLockStatement, wakeLockTitle, wakeLockChangeFresh, compassMenuMounted, compassMenuAvailable,
         setMenuOpen, closeNavMenu, toggleWakeLock, onWakeLockButtonClick,
         setQRCodePopup, openQRCodePopup, getWebsiteMenuElement, bypassBodyClick,

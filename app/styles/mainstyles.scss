@@ -22,7 +22,7 @@
     --mohit-css-to-window-width-ratio-safe: var(--mohit-css-to-window-width-ratio, 1);
 
     --body-height: calc(var(--true-100vh-safe) - 50px);
-    --checkmark-cursor: url("/checkmark_cursor.svg") 15 15, default;
+    --checkmark-cursor: url("~/assets/css-inlined/checkmark_cursor.svg?inline") 15 15, default;
     --custom-fs-scrollbar-width: max(15px, calc((15px * var(--mohit-css-to-window-width-ratio-safe)) / var(--recorded-dvr-safe)));
 
     --blue-cobalt: #0047ab;

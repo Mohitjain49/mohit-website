@@ -1,5 +1,4 @@
 <template>
-<!-- <WebCover v-if="(webMenuOpen && fullScreenStore.fullScreenSet)" /> -->
 <Transition :name="webData.websiteMenuTransition">
     <div v-show="webMenuOpen" :inert="!webMenuOpen" :class="webMenuClasses" :id="menuId">
         <MenuEventActions v-if="webMenuOpen" @scrollable-change="(status) => { setMenuScrollable(status); }" />

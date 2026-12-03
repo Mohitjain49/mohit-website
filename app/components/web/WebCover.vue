@@ -148,7 +148,7 @@ function resetCounter() {
 
 /** This function runs whenever the user holds down their pointer on the Webpage Cover. */
 function onWebpageCoverPointerDown() {
-    if(coverPressed.value) { return; }
+    if(coverPressed.value || webData.disableWebCoverEvents) { return; }
     coverPressed.value = true;
     counter.value = 0;
 

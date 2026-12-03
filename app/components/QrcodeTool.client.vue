@@ -935,7 +935,7 @@ html {
     overflow: hidden;
     border: 2px dashed black;
     background: #E5E5E5;
-    background-image: url('/Homepage_Qrcode.webp');
+    background-image: url('~/assets/css-inlined/Homepage_Qrcode.webp?inline');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -1160,10 +1160,19 @@ html {
     break-inside: avoid;
 }
 
-.qrcode-popup-transition-enter-active, .qrcode-popup-transition-leave-active {
+.qrcode-popup-transition-enter-active {
+    transition: transform 0.5s, opacity 0.5s;
+    transition-delay: 0.10s;
+}
+.qrcode-popup-transition-leave-active {
     transition: transform 0.5s, opacity 0.5s;
 }
-.qrcode-popup-transition-enter-from, .qrcode-popup-transition-leave-to {
+
+.qrcode-popup-transition-enter-from {
+    opacity: 0;
+    transform: scale(0.10);
+}
+.qrcode-popup-transition-leave-to {
     opacity: 0;
     transform: scale(0.10);
     user-select: none;
