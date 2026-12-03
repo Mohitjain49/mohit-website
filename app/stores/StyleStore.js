@@ -6,9 +6,12 @@ const LONG_DEV_TRANSITIONS = false; // Default Value should be the boolean "fals
 /** This store manages everything related to dynamically changing the styles of the website with JavaScript. */
 export const useStyleStore = defineStore("style-store", () => {
     const ZOOM_CSS_PROPERTY = "--webpage-zoom-factor";
+    const TRUE_DEVICE_PIXEL_RATIO_CSS_PROPERTY = "--recorded-dvr";
     const TRUE_100VH_CSS_PROPERTY = "--true-100vh";
     const TRUE_100VW_CSS_PROPERTY = "--true-100vw";
-    const TRUE_DEVICE_PIXEL_RATIO_CSS_PROPERTY = "--recorded-dvr";
+    const CSS_TO_WINDOW_HEIGHT_RATIO_CSS_PROPERTY = "--mohit-css-to-window-height-ratio";
+    const CSS_TO_WINDOW_WIDTH_RATIO_CSS_PROPERTY = "--mohit-css-to-window-width-ratio";
+
     const CSS_LAYOUT_ID = "invisible-css-layout";
     const TOUCH_SCREEN_CLASS = "mohit-touchScreen";
 
@@ -564,7 +567,10 @@ export const useStyleStore = defineStore("style-store", () => {
     function disableDynamicZoomFactor() {
         if(dynamicZoomFactorEnabled.value) { return; }
         if(zoomFactorAbortController != null) { zoomFactorAbortController.abort(); }
+        if(zoomFactorRafId != null) { cancelAnimationFrame(zoomFactorRafId); }
+
         zoomFactorAbortController = null;
+        zoomFactorRafId = null;
 
         if(validateClientMode()) { document.documentElement.style.setProperty(ZOOM_CSS_PROPERTY, 1.0); }
         zoomFactor.value = 1.0
@@ -627,21 +633,29 @@ export const useStyleStore = defineStore("style-store", () => {
     /** This function sets the true viewport CSS variables. */
     function setTrueViewportVariables() {
         if(!validateClientMode()) { return; }
+        const documentElementStyle = document.documentElement.style;
+
         const vhNum = roundNumber(cssViewportHeight.value, 2);
         const vwNum = roundNumber(cssViewportWidth.value, 2);
         const dvrNum = roundNumber(recordedDevicePixelRatio.value, 2);
 
-        document.documentElement.style.setProperty(TRUE_100VH_CSS_PROPERTY, (String(vhNum) + "px"));
-        document.documentElement.style.setProperty(TRUE_100VW_CSS_PROPERTY, (String(vwNum) + "px"));
-        document.documentElement.style.setProperty(TRUE_DEVICE_PIXEL_RATIO_CSS_PROPERTY, String(dvrNum));
+        documentElementStyle.setProperty(TRUE_100VH_CSS_PROPERTY, (String(vhNum) + "px"));
+        documentElementStyle.setProperty(TRUE_100VW_CSS_PROPERTY, (String(vwNum) + "px"));
+        documentElementStyle.setProperty(TRUE_DEVICE_PIXEL_RATIO_CSS_PROPERTY, String(dvrNum));
+        documentElementStyle.setProperty(CSS_TO_WINDOW_HEIGHT_RATIO_CSS_PROPERTY, String(cssToWindowHeightRatio.value));
+        documentElementStyle.setProperty(CSS_TO_WINDOW_WIDTH_RATIO_CSS_PROPERTY, String(cssToWindowWidthRatio.value));
     }
 
     /** This function unsets the true viewport CSS variables and reverts them back to the css viewport values. */
     function unsetTrueViewportVariables() {
         if(!validateClientMode()) { return; }
-        document.documentElement.style.setProperty(TRUE_100VH_CSS_PROPERTY, "100vh");
-        document.documentElement.style.setProperty(TRUE_100VW_CSS_PROPERTY, "100vw");
-        document.documentElement.style.setProperty(TRUE_DEVICE_PIXEL_RATIO_CSS_PROPERTY, "1");
+        const documentElementStyle = document.documentElement.style;
+
+        documentElementStyle.setProperty(TRUE_100VH_CSS_PROPERTY, "100vh");
+        documentElementStyle.setProperty(TRUE_100VW_CSS_PROPERTY, "100vw");
+        documentElementStyle.setProperty(TRUE_DEVICE_PIXEL_RATIO_CSS_PROPERTY, "1");
+        documentElementStyle.setProperty(CSS_TO_WINDOW_HEIGHT_RATIO_CSS_PROPERTY, "1");
+        documentElementStyle.setProperty(CSS_TO_WINDOW_WIDTH_RATIO_CSS_PROPERTY, "1");
     }
 
     /**

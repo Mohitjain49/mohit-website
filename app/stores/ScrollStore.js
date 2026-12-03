@@ -265,17 +265,17 @@ export const useScrollStore = defineStore("scroll-store", () => {
             const target = document.getElementById(id);
             if(target == null) { reject("Element with id \"" + id + "\" does not exist."); }
 
-            const scrollY = getScrollY();
-            const targetY = (target.getBoundingClientRect().top + scrollY);
+            /** This is the target Y that the website will scroll to. */
+            const targetY = Math.abs(target.getBoundingClientRect().top);
 
-            if(Math.abs(scrollY - targetY) < 1) {
+            if(targetY < 1) {
                 onLenisScroll("no-scroll");
                 resolve("Scroll Complete!");
                 return;
             }
 
             var offset = 0;
-            const duration = clampAndSetScrollDuration((Math.abs(targetY - scrollY) / 4000) * styleStore.cssToWindowHeightRatio);
+            const duration = clampAndSetScrollDuration((targetY / 4000) * styleStore.cssToWindowHeightRatio);
             const addedScrollMargin = parseFloat(window.getComputedStyle(target).getPropertyValue('scroll-margin-top'));
 
             if(!isNaN(addedScrollMargin) && addedScrollMargin != 0) {

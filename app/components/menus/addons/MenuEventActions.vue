@@ -1,8 +1,8 @@
 <template>
 <div ref="addon-reference" class="mohit-navMenu-addon-child-element"></div>
 <div v-show="webMenuScrollable" class="mohit-webMenu-scrollBar" @contextmenu="(event) => { onScrollBarContextMenu(event); }">
-    <div class="mohit-webMenu-scrollBar-body">
-        <div ref="web-menu-scrollbar-thumb" :class="thumbClasses" :style="scrollbarThumbStyle"></div>
+    <div :class="['mohit-webMenu-scrollBar-body', (scrollbarThumbPressed ? 'active' : '')]">
+        <div ref="web-menu-scrollbar-thumb" class="inner" :style="scrollbarThumbStyle"></div>
     </div>
 </div>
 </template>
@@ -52,9 +52,6 @@ const menuClientInView = ref(0);
 
 /** @type {AbortController} This abort controller manages aborting the event listeners for this component. */
 var eventsAbortController = null;
-
-/** The classes for the custom scrollbar thumb. */
-const thumbClasses = computed(() => { return ['inner', (scrollbarThumbPressed.value ? 'active' : '')]; });
 
 /** This is the style for the website menu scrollbar thumb. */
 const scrollbarThumbStyle = computed(() => {

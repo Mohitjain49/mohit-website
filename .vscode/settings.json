@@ -5,7 +5,7 @@
     "editor.detectIndentation": false,
     
     "[github-actions-workflow]": {
-        "editor.tabSize": 2,
+        "editor.tabSize": 2
     },
 
     "explorer.fileNesting.patterns": {

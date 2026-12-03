@@ -326,9 +326,9 @@ function onScrollBarContextMenu(event) {
 .mohit-scrollBar-body .inner {
     width: 60% !important;
     background-color: var(--website-text);
-    transition: var(--default-transition);
+    transition: var(--default-transition), scale 0.15s;
     position: relative;
-    left: calc(20% + 0.25px) !important;
+    left: 20% !important;
     border-radius: 30px;
 }
 .mohit-scrollBar.touch .mohit-scrollBar-body .inner {
@@ -339,9 +339,12 @@ function onScrollBarContextMenu(event) {
 .mohit-scrollBar.touch .mohit-scrollBar-body .inner.is-scrolling { opacity: 1; }
 .mohit-scrollBar.touch .mohit-scrollBar-body .inner:not(.is-scrolling) { transition: opacity 0.4s; }
 
-.mohit-scrollBar-body .inner.active,
 .mohit-scrollBar-body .inner:hover {
     background-color: var(--website-light-text);
+}
+.mohit-scrollBar-body .inner.active {
+    background-color: var(--website-light-text);
+    scale: 0.8 1.0;
 }
 
 .mohit-scrollBar.touch button {
@@ -360,9 +363,8 @@ function onScrollBarContextMenu(event) {
 }
 .mohit-scrollBar button svg {
     position: relative;
-    margin-left: 1px;
-    width: calc(var(--custom-fs-scrollbar-width) * 0.74);
-    height: calc(var(--custom-fs-scrollbar-width) * 0.67);
+    width: calc(var(--custom-fs-scrollbar-width) * 0.75);
+    height: calc(var(--custom-fs-scrollbar-width) * 0.7);
     display: flex;
     justify-content: center;
     align-items: center;

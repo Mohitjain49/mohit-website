@@ -12,13 +12,18 @@
     --true-100vh: 100vh;
     --true-100vw: 100vw;
     --recorded-dvr: 1;
+    --mohit-css-to-window-height-ratio: 1;
+    --mohit-css-to-window-width-ratio: 1;
+
     --true-100vh-safe: var(--true-100vh, 100vh);
     --true-100vw-safe: var(--true-100vw, 100vw);
     --recorded-dvr-safe: var(--recorded-dvr, 1);
+    --mohit-css-to-window-height-ratio-safe: var(--mohit-css-to-window-height-ratio, 1);
+    --mohit-css-to-window-width-ratio-safe: var(--mohit-css-to-window-width-ratio, 1);
 
     --body-height: calc(var(--true-100vh-safe) - 50px);
     --checkmark-cursor: url("/checkmark_cursor.svg") 15 15, default;
-    --custom-fs-scrollbar-width: max(15px, calc(15px / var(--webpage-zoom-factor) / var(--recorded-dvr-safe)));
+    --custom-fs-scrollbar-width: max(15px, calc((15px * var(--mohit-css-to-window-width-ratio-safe)) / var(--recorded-dvr-safe)));
 
     --blue-cobalt: #0047ab;
     --blue-zero: rgb(187, 210, 255);
