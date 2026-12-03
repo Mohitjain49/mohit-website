@@ -328,7 +328,7 @@ function onScrollBarContextMenu(event) {
     background-color: var(--website-text);
     transition: var(--default-transition);
     position: relative;
-    left: 20% !important;
+    left: calc(20% + 0.25px) !important;
     border-radius: 30px;
 }
 .mohit-scrollBar.touch .mohit-scrollBar-body .inner {
@@ -356,9 +356,12 @@ function onScrollBarContextMenu(event) {
     height: var(--custom-fs-scrollbar-width);
     color: var(--website-text);
     transition: var(--default-transition);
+    overflow: hidden;
 }
 .mohit-scrollBar button svg {
     position: relative;
+    margin-left: 1px;
+    width: calc(var(--custom-fs-scrollbar-width) * 0.74);
     height: calc(var(--custom-fs-scrollbar-width) * 0.67);
     display: flex;
     justify-content: center;

@@ -6,5 +6,9 @@
     
     "[github-actions-workflow]": {
         "editor.tabSize": 2,
+    },
+
+    "explorer.fileNesting.patterns": {
+        "package.json": ""
     }
 }

@@ -790,7 +790,7 @@ export const useDocumentStore = defineStore("document-store", () => {
 
             const maxWidth = customPdfMaxWidth.value;
             const scaleFactor = customPdfScaleFactor.value;
-            const defaultPdfWidth = (styleStore.cssViewportWidth - 30);
+            const defaultPdfWidth = (styleStore.cssViewportWidth - Math.max(30, (30 / styleStore.recordedDevicePixelRatio)));
 
             if(onResumeRoute.value && (maxWidth < defaultPdfWidth)) {
                 /** @type {HTMLDivElement} This is the element representing the first page of the document viewer. */
