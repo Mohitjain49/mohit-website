@@ -51,6 +51,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
 
     /** @type {AbortController} This manages aborting the special scroll event listeners for this store. */
     var scrollEventAbortController = null;
+    var isScrollingTimeout = null;
 
     /** @type {dayjs.Dayjs} This represents the start time when the scrollTo function was successfully called. */
     var scrollStartTime = null;
@@ -127,7 +128,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
         });
 
         lenis.resize();
-        lenis.on("scroll", () => { isScrolling.value = lenis.isScrolling; });
+        lenis.on("scroll", () => { setScrollingStatus(lenis.isScrolling); });
         newWrapper.addEventListener("scroll", () => { onLenisScroll("default"); }, { signal: scrollEventAbortController.signal });
     }
 
@@ -187,7 +188,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
         if(webData.websiteMenuMode == 0 || customEventType === "no-scroll") { webData.closeNavMenu(); }
         scriptsStore.closeLineOptions();
         documentStore.setContextMenuPageNumber(0);
-        isScrolling.value = lenis.isScrolling;
+        setScrollingStatus(lenis.isScrolling);
     }
 
     /** This function runs for the scroll store when the full screen status is changed for the website. */
@@ -219,11 +220,6 @@ export const useScrollStore = defineStore("scroll-store", () => {
         });
     }
 
-    /** This function calls the Lenis Dimensions Resize function and confirms that it exists. */
-    function callLenisDimensionsResize() {
-        if(mounted.value && lenis != null && hasVariable(lenis, 'dimensions.resize')) { lenis.dimensions.resize(); }
-    }
-
     /**
      * This function tracks scroll keys and whether they are pressed or not.
      * @param {KeyboardEvent} event The keyboard event to use.
@@ -247,6 +243,26 @@ export const useScrollStore = defineStore("scroll-store", () => {
     function preventScrollOnEvent(event = null) {
         if(!lockScroll.value || !event || (typeof event.preventDefault !== "function")) { return; }
         event.preventDefault();
+    }
+
+    /** This function calls the Lenis Dimensions Resize function and confirms that it exists. */
+    function callLenisDimensionsResize() {
+        if(mounted.value && lenis != null && hasVariable(lenis, 'dimensions.resize')) { lenis.dimensions.resize(); }
+    }
+
+    /**
+     * This function sets the new status on if the website is scrolling or not.
+     * @param {Boolean} status The new scrolling status.
+     */
+    function setScrollingStatus(status = true) {
+        if(isScrollingTimeout != null) { clearTimeout(isScrollingTimeout); }
+        isScrolling.value = status;
+        if(!status) { return; }
+
+        isScrollingTimeout = setTimeout(() => {
+            isScrolling.value = false;
+            isScrollingTimeout = null;
+        }, 1000)
     }
 
     /**

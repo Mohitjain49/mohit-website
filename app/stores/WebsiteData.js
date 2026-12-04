@@ -70,7 +70,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     /** This returns an integer representing the "Mode" of the website menu, altering its transitions and behaviors. */
     const websiteMenuMode = computed(() => { return ((styleStore.cssViewportWidth > 600 && !fullScreenStore.fullScreenSet) ? 0 : 1); });
     const websiteMenuTransition = computed(() => { return ("navMenu-transition_" + String(websiteMenuMode.value + 1)); });
-    const websiteMenuHideOverflow = computed(() => { return (!noMenuOpen.value && websiteMenuMode.value == 1); });
+    const showWebpageCoverForMenu = computed(() => { return (!noMenuOpen.value && websiteMenuMode.value == 1); });
 
     const showSharePopupImmediate = computed(() => {
         const data = (router.currentRoute.value.query.qrdata ?? null);
@@ -102,7 +102,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     });
 
     // This hides the screen overflow if a website menu is open and it uses it's second mode.
-    watch(websiteMenuHideOverflow, (newValue) => {
+    watch(showWebpageCoverForMenu, (newValue) => {
         styleStore.setHideOverflowArray(HideOverflow.WEBSITE_MENU, newValue);
     });
 
@@ -356,10 +356,14 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
      * @param {Number} oldValue The menu open before its new status.
      */
     function onMenuOpenChange(oldValue = NO_MENU) {
-        if(webMenuTimeout != null) { clearInterval(webMenuTimeout); }
+        if(webMenuTimeout != null) { clearTimeout(webMenuTimeout); }
         previousMenuOpen.value = oldValue;
         menuChangeFresh.value = true;
-        webMenuTimeout = setTimeout(() => { menuChangeFresh.value = false; }, 755);
+
+        webMenuTimeout = setTimeout(() => {
+            menuChangeFresh.value = false;
+            webMenuTimeout = null;
+        }, 505);
     }
 
     /** This function closes any open Navigation Menu. */
@@ -486,7 +490,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         if(saveAsSupported.value !== newStatus) { saveAsSupported.value = newStatus; }
     }
 
-    return { mounted, fullyMounted, websiteMenuMode, websiteMenuTransition, navFooterPresent, disableWebCoverEvents,
+    return { mounted, fullyMounted, websiteMenuMode, websiteMenuTransition, showWebpageCoverForMenu, navFooterPresent, disableWebCoverEvents,
         copyImageSupported, copySvgSupported, saveAsSupported, touchEndSupported, pointerEventsSupported, menuChangeFresh,
         menuOpen, noMenuOpen, navMenuOpen, compassMenuOpen, documentMenuOpen, scriptsMenuOpen, resumeMenuOpen, documentMetadataMenuOpen,
         shareSupported, showSharePopup, showSharePopupImmediate, sharePopupClosing, sharePopupOpening, webFooter, webFooterVisibility,

@@ -89,7 +89,7 @@ async function mountWebsiteMenuEventActions() {
 
         if(checkMenuElementNotRecorded()) { throw new Error("Website Menu Element Not Found."); }
         const webMenu = websiteMenuElement.value;
-        setWebsiteMenuTransitionStyles();
+        resetWebsiteMenuTransitionStyles(false);
 
         websiteMenuContents.value = webMenu.querySelector(".mohit-navMenu-contents");
         if(checkContentsNotRecorded()) { throw new Error("Website Menu Contents Element Not Found."); }
@@ -198,7 +198,8 @@ function changeElementsOnMenuDimensions(firstRun = false) {
  * @param {PointerEvent | TouchEvent} event The Pointer Event. 
  */
 function onMenuPointerEvent(event = null) {
-    if(!event || !event.type || checkMenuElementNotRecorded() || checkContentsNotRecorded()) { return; }
+    if(!event || !event.type) { return; }
+    if(checkMenuElementNotRecorded() || checkContentsNotRecorded()) { return; }
     const eType = event.type;
 
     if(eType === "pointerdown" && !webMenuTouched.value) {
@@ -238,13 +239,19 @@ function onMenuPointerEvent(event = null) {
 
         // Restricts the swipe action if the user holds down on a button or anchor element.
         const closestClickable = elementPressed.closest("a, button");
-        if(Boolean(closestClickable) && !webMenuSwipeWithTouch) {
-            if(Boolean(document.activeElement) && Boolean(document.activeElement.blur)) { document.activeElement.blur(); }
-            if(Boolean(closestClickable.focus)) { closestClickable.focus({ preventScroll: true }); }
+        const restrictSwipeOnButtonHold = (Boolean(closestClickable) && !webMenuSwipeWithTouch);
+
+        if(restrictSwipeOnButtonHold || webData.menuChangeFresh) {
+            if(restrictSwipeOnButtonHold) {
+                if(Boolean(document.activeElement) && Boolean(document.activeElement.blur)) { document.activeElement.blur(); }
+                if(Boolean(closestClickable.focus)) { closestClickable.focus({ preventScroll: true }); }
+            }
+
+            // Adds the restrict suffix to the allowed swipe direction.
             swipeDirectionAllowed.value = (swipeDirectionAllowed.value + "-restrict");
         }
 
-        resetWebsiteMenuTransitionStyles(false);
+        resetWebsiteMenuTransitionStyles(webData.menuChangeFresh, true);
         startY.value = (event.clientY || mouseY.value);
         webMenuTouched.value = true;
     } else if(webMenuTouched.value) {
@@ -282,20 +289,22 @@ function onMenuPointerMove(event = null) {
     const restrictSwipe = allowedDirection.includes("restrict");
 
     var newCloseSwipePct = roundNumber(((startY.value - mouseY.value) / (SWIPE_THRESHOLD / cssToWindowHeightRatio.value)), 2);
-    if(restrictSwipe) { newCloseSwipePct = clampNumber(newCloseSwipePct, -0.25, 0.25); }
+    if(restrictSwipe) { newCloseSwipePct = clampNumber(newCloseSwipePct, -0.5, 0.5); }
     closeSwipePercent.value = newCloseSwipePct;
 
     event.preventDefault();
     if(transitionRafId != null) { return; }
 
     const newValue = Math.min(0.5, (newCloseSwipePct / 2));
-    const opacityNum = Math.min(1, (1 - newValue));
+    var opacityNum = 1;
     var transformNum = 0;
 
     if(websiteMenuMode.value == 1) {
+        opacityNum = clampNumber((1 - Math.abs(Math.max(-0.25, newValue))), 0.5, 1);
         transformNum = Math.min(SWIPE_THRESHOLD_FOURTH, ((mouseY.value - startY.value) * cssToWindowHeightRatio.value));
         if(restrictSwipe) { transformNum = Math.max((SWIPE_THRESHOLD_FOURTH * -1), transformNum); }
     } else {
+        opacityNum = Math.min(1, (1 - newValue));
         transformNum = Math.min(0, (newValue * -10));
     }
 
@@ -327,7 +336,7 @@ function setWebsiteMenuTransitionStyles(opacity = 1, transform = 0) {
  */
 function resetWebsiteMenuTransitionStyles(addTransitionToReset = false) {
     if(!import.meta.client || checkMenuElementNotRecorded()) { return; }
-    websiteMenuElement.value.style.setProperty("--nav-menu-transition-seconds", (addTransitionToReset ? "0.25s" : "0s"));
+    websiteMenuElement.value.style.setProperty("--nav-menu-transition-seconds", (addTransitionToReset ? "0.15s" : "0s"));
     cancelMenuTransitionStyleUpdate();
     setWebsiteMenuTransitionStyles();
 }

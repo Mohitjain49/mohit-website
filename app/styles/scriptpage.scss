@@ -37,9 +37,9 @@
     scroll-margin-top: 200px;
 }
 :fullscreen .mohit-main-script {
-    width: calc(100% - 44px);
+    width: calc(100% - 50px);
     height: fit-content;
-    padding: 8px;
+    padding: 11px;
     min-width: 0px;
     max-width: none;
     min-height: 0px;
@@ -52,7 +52,7 @@
 }
 :fullscreen .mohit-main-script.client-mode {
     margin: 10px auto !important;
-    padding: 8px !important;
+    padding: 11px !important;
 }
 
 #mohit-scriptPage-code {

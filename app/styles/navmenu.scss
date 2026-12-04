@@ -808,19 +808,15 @@
     }
 }
 
-.navMenu-transition_1-enter-active, .navMenu-transition_1-leave-active {
-    transition: opacity 0.5s, transform 0.5s !important;
-}
+.navMenu-transition_1-enter-active, .navMenu-transition_1-leave-active,
 .navMenu-transition_2-enter-active, .navMenu-transition_2-leave-active {
-    transition: transform 0.75s, opacity 0.75s !important;
+    transition: transform 0.5s, opacity 0.5s !important;
 }
 
 .long-dev-transitions {
-    .navMenu-transition_1-enter-active, .navMenu-transition_1-leave-active {
-        transition: opacity 1.5s, transform 1.5s !important;
-    }
+    .navMenu-transition_1-enter-active, .navMenu-transition_1-leave-active,
     .navMenu-transition_2-enter-active, .navMenu-transition_2-leave-active {
-        transition: transform 1.75s, opacity 1.75s !important;
+        transition: transform 1.5s, opacity 1.5s !important;
     }
 }
 
