@@ -35,6 +35,7 @@ const { mouseY, onTouchScreen } = storeToRefs(styleStore);
 var eventsAbortController = null;
 var scrollAnimationFrame = null;
 var pointerHoldTimeout = null;
+var autoscrollClassTimeout = null;
 var lastTime = -1;
 
 /** @type {ShallowRef<HTMLElement>} This is the HTML Element in Full Screen Mode. */
@@ -44,6 +45,7 @@ const mousePressedOnArrow = ref(0);
 
 const startY = ref(0);
 const startScrollTop = ref(0);
+const isAutoscrollingClass = ref(false);
 
 const fsScrollable = ref(false);
 const fsAtTop = ref(false);
@@ -62,10 +64,11 @@ const scrollbarThumbStyle = computed(() => {
 });
 
 const mainScrollbarClasses = computed(() => {
-    return ['mohit-scrollBar', (onTouchScreen.value ? 'touch' : ''), (scrollProgress.value.show ? 'is-autoscrolling' : '')];
+    return ['mohit-scrollBar', (onTouchScreen.value ? 'touch' : ''), (isAutoscrollingClass.value ? 'is-autoscrolling' : '')];
 });
 const thumbClasses = computed(() => {
-    return ['inner', (mousePressedOnThumb.value ? 'active' : ''), (isScrolling.value ? 'is-scrolling' : '')];
+    const isScrollingClass = ((isScrolling.value || scrollProgress.value.show) ? 'is-scrolling' : '')
+    return ['inner', (mousePressedOnThumb.value ? 'active' : ''), isScrollingClass];
 });
 const topArrowClasses = computed(() => {
     return ['top', ((mousePressedOnArrow.value == -1) ? 'active' : ''), (fsAtTop.value ? 'no-action' : '')];
@@ -77,8 +80,11 @@ const bottomArrowClasses = computed(() => {
 /** This manages a Raf Loop that sets certain elements in this component given the Full Screen Element's Properties. */
 const fsElementDimensionsRaf = useRafFn(() => { onFsElementDimensionsChange(false); }, { immediate: false, fpsLimit: 20 });
 
-/** This watcher watches the mouse Y position so the Full Screen Element can be scrolled on a mouse move. */
+// This watcher watches the mouse Y position so the Full Screen Element can be scrolled on a mouse move.
 watch(mouseY, (newY, oldY) => { scrollFsElementOnMouseMove(newY, oldY); });
+
+// This watcher watches the scroll progress to set a specific class for the scrollbar.
+watch(scrollProgress, (newValue, oldValue) => { onScrollProgressChange(newValue.show, oldValue.show); }, { deep: true })
 
 // This sets a few variables after the component is mounted.
 onMounted(async () => {
@@ -281,6 +287,26 @@ function focusOnFsElement(event = null) {
 function onScrollBarContextMenu(event) {
     if(event && !event.ctrlKey) { event.preventDefault(); }
 }
+
+/**
+ * This function runs when the autoscroll progress value changes.
+ * @param {Boolean} newValue The new status of the autoscroll progress bar.
+ * @param {Boolean} oldValue The old status of the autoscroll progress bar.
+ */
+function onScrollProgressChange(newValue, oldValue) {
+    // if(newValue == oldValue) { return; }
+    if(autoscrollClassTimeout != null) { clearTimeout(autoscrollClassTimeout); }
+
+    if(newValue) {
+        isAutoscrollingClass.value = true;
+        autoscrollClassTimeout = null;
+    } else {
+        autoscrollClassTimeout = setTimeout(() => {
+            isAutoscrollingClass.value = false;
+            autoscrollClassTimeout = null;
+        }, 555);
+    }
+}
 </script>
 
 <style scoped lang="scss">
@@ -297,12 +323,13 @@ function onScrollBarContextMenu(event) {
 }
 .mohit-scrollBar.touch {
     background-color: #1C1C1C00;
-    width: 10px;
+    width: 5px;
     height: 100%;
     top: 0px;
+    z-index: 4000;
 
     &.is-autoscrolling {
-        height: calc(100% - 8px);
+        height: calc(100% - 4px);
         top: 4px;
     }
 }
@@ -312,15 +339,15 @@ function onScrollBarContextMenu(event) {
     width: 100%;
     padding: calc(var(--custom-fs-scrollbar-width) * 0.33) 0px;
     position: relative;
+    overflow: hidden;
 }
 .mohit-scrollBar.touch .mohit-scrollBar-body {
-    height: calc(100% - 6px);
-    padding: 3px 0px;
-
-    &.is-autoscrolling {
-        height: calc(100% - 8px);
-        padding: 4px 0px;
-    }
+    height: 100%;
+    padding: 0px;
+}
+.mohit-scrollBar.touch.is-autoscrolling .mohit-scrollBar-body {
+    height: calc(100% + 4px);
+    bottom: 4px;
 }
 
 .mohit-scrollBar-body .inner {
@@ -332,6 +359,9 @@ function onScrollBarContextMenu(event) {
     border-radius: 30px;
 }
 .mohit-scrollBar.touch .mohit-scrollBar-body .inner {
+    border-radius: 0px;
+    width: 100% !important;
+    left: 0px !important;
     opacity: 0;
     transition: opacity 0.1s;
 }

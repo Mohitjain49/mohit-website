@@ -13,7 +13,7 @@
     outline: none;
 }
 #mohit-hosted-document-page:fullscreen {
-    padding: 0px var(--custom-fs-scrollbar-width) 10px 0px;
+    padding: 0px var(--custom-fs-scrollbar-width) 0px 0px;
     width: calc(100% - var(--custom-fs-scrollbar-width));
     overflow-y: auto;
     overflow-x: hidden;
@@ -71,7 +71,7 @@
 }
 :fullscreen .pdf-doc-mohit-container {
     min-height: 0px;
-    padding-bottom: 10px;
+    padding-bottom: 20px;
 }
 
 .pdf-page-innerContainer {
