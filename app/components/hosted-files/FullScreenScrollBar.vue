@@ -4,6 +4,9 @@
         <div class="inner" :style="('width:' + scrollProgress.pct + '%')"></div>
     </div>
 </Transition>
+<Transition name="fs-scroll-transition" fade>
+    <div v-if="(scrollProgress.show && onTouchScreen)" class="mohit-scroll-topRight-square"></div>
+</Transition>
 
 <div v-show="fsScrollable" :class="mainScrollbarClasses" @contextmenu="(event) => { onScrollBarContextMenu(event); }">
     <button :id="SCROLLBAR_TOP_BUTTON_ID" :class="topArrowClasses" no-sound>
@@ -304,7 +307,7 @@ function onScrollProgressChange(newValue, oldValue) {
         autoscrollClassTimeout = setTimeout(() => {
             isAutoscrollingClass.value = false;
             autoscrollClassTimeout = null;
-        }, 555);
+        }, 575);
     }
 }
 </script>
@@ -323,7 +326,7 @@ function onScrollProgressChange(newValue, oldValue) {
 }
 .mohit-scrollBar.touch {
     background-color: #1C1C1C00;
-    width: 5px;
+    width: 4px;
     height: 100%;
     top: 0px;
     z-index: 4000;
@@ -345,10 +348,6 @@ function onScrollProgressChange(newValue, oldValue) {
     height: 100%;
     padding: 0px;
 }
-.mohit-scrollBar.touch.is-autoscrolling .mohit-scrollBar-body {
-    height: calc(100% + 4px);
-    bottom: 4px;
-}
 
 .mohit-scrollBar-body .inner {
     width: 60% !important;
@@ -367,7 +366,7 @@ function onScrollProgressChange(newValue, oldValue) {
 }
 
 .mohit-scrollBar.touch .mohit-scrollBar-body .inner.is-scrolling { opacity: 1; }
-.mohit-scrollBar.touch .mohit-scrollBar-body .inner:not(.is-scrolling) { transition: opacity 0.4s; }
+.mohit-scrollBar.touch .mohit-scrollBar-body .inner:not(.is-scrolling) { transition: opacity 0.5s; }
 
 .mohit-scrollBar-body .inner:hover {
     background-color: var(--website-light-text);
@@ -408,6 +407,16 @@ function onScrollProgressChange(newValue, oldValue) {
 .mohit-scrollBar button.bottom svg { bottom: 1px; }
 .mohit-scrollBar button.active svg { scale: 0.8; }
 
+.mohit-scroll-topRight-square {
+    position: fixed;
+    top: 0px;
+    right: 0px;
+    background-color: black;
+    width: 4px;
+    height: 4px;
+    z-index: 15;
+}
+
 .mohit-fs-autoscroll-progressBar {
     position: fixed;
     top: 0px;
@@ -424,7 +433,7 @@ function onScrollProgressChange(newValue, oldValue) {
     z-index: 3000;
     --fs-autoscroll-opacity: 0.75;
     opacity: var(--fs-autoscroll-opacity);
-    &.touch { width: 100%; }
+    &.touch { width: calc(100% - 4px); }
 }
 .mohit-fs-autoscroll-progressBar > .inner {
     height: 100%;
