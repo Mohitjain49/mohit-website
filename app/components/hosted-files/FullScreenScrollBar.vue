@@ -160,7 +160,7 @@ function scrollFsElementOnMouseMove() {
  */
 function setEventLocks(disable = true) {
     styleStore.setDisableUserSelectArray(DisableUserSelect.FS_SCROLL_BAR, disable);
-    scrollStore.setScrollLockArray(LockScroll.WEBSITE_MENU_SCROLL_BAR, disable);
+    scrollStore.setScrollLockArray(LockScroll.FS_SCROLL_BAR, disable);
 }
 
 /**

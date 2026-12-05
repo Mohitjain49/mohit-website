@@ -102,10 +102,24 @@ body {
     overscroll-behavior: none !important;
 }
 .hide-cursor {
-    cursor: none !important;
+    @at-root #{chain-selector(&, 6)} {
+        &, & body, & a, & button, & input, & RouterLink {
+            cursor: none !important;
+        }
+    }
 }
 .disable-user-select {
-    user-select: none !important;
+    @at-root #{chain-selector(&, 3)} {
+        &, & body, & a, & button, & input, & RouterLink {
+            user-select: none !important;
+            cursor: default !important;
+        }
+    }
+}
+.override-default-cursor {
+    @at-root #{chain-selector(&, 8)} {
+        cursor: pointer !important;
+    }
 }
 
 a, RouterLink {

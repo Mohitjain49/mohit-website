@@ -33,6 +33,9 @@ const websiteMenuElement = shallowRef(null);
 /** @type {ShallowRef<HTMLDivElement>} This is the website menu element that stores its contents. */
 const websiteMenuContents = shallowRef(null);
 
+/** @type {ShallowRef<HTMLElement>} This is the website menu element this is clickable and focused on during the swipe action. */
+const websiteMenuSwipeActionClickable = shallowRef(null);
+
 /**
  * @type {Ref<"any" | "up" | "down" | "any-restrict" | "up-restrict" | "down-restrict">}
  * The swipe direction that the menu is allowed to use.
@@ -64,7 +67,10 @@ const scrollbarThumbStyle = computed(() => {
 const menuDimensionsRaf = useRafFn(() => { changeElementsOnMenuDimensions(false); }, { immediate: false, fpsLimit: 20 });
 
 // This watches the website menu mode so it can reset the styles if necessary.
-watch(websiteMenuMode, () => { undoMenuSwipe(false); });
+watch(websiteMenuMode, () => {
+    undoMenuSwipe(false);
+    cancelWebsiteMenuScrollbarActions();
+});
 
 // This scrolls the website menu when the mouse moves and the user is holding the custom scrollbar.
 watch(mouseY, () => { scrollWebMenuOnMouseMove(); });
@@ -238,13 +244,17 @@ function onMenuPointerEvent(event = null) {
         }
 
         // Restricts the swipe action if the user holds down on a button or anchor element.
-        const closestClickable = elementPressed.closest("a, button");
-        const restrictSwipeOnButtonHold = (Boolean(closestClickable) && !webMenuSwipeWithTouch);
+        websiteMenuSwipeActionClickable.value = elementPressed.closest("a, button");
+        const restrictSwipeOnButtonHold = (Boolean(websiteMenuSwipeActionClickable.value) && !webMenuSwipeWithTouch);
 
         if(restrictSwipeOnButtonHold || webData.menuChangeFresh) {
             if(restrictSwipeOnButtonHold) {
+                websiteMenuSwipeActionClickable.value.classList.add("override-default-cursor");
                 if(Boolean(document.activeElement) && Boolean(document.activeElement.blur)) { document.activeElement.blur(); }
-                if(Boolean(closestClickable.focus)) { closestClickable.focus({ preventScroll: true }); }
+
+                if(Boolean(websiteMenuSwipeActionClickable.value.focus)) {
+                    websiteMenuSwipeActionClickable.value.focus({ preventScroll: true });
+                }
             }
 
             // Adds the restrict suffix to the allowed swipe direction.
@@ -253,6 +263,7 @@ function onMenuPointerEvent(event = null) {
 
         resetWebsiteMenuTransitionStyles(webData.menuChangeFresh, true);
         startY.value = (event.clientY || mouseY.value);
+        setEventLocks(true);
         webMenuTouched.value = true;
     } else if(webMenuTouched.value) {
         if(eType === "pointerup" || eType === "touchend") {
@@ -350,6 +361,9 @@ function undoMenuSwipe(addTransitionToReset = false) {
     closeSwipePercent.value = 0;
     startY.value = 0;
     webMenuTouched.value = false;
+
+    setEventLocks(false);
+    websiteMenuSwipeActionClickable.value?.classList?.remove("override-default-cursor");
     resetWebsiteMenuTransitionStyles(addTransitionToReset);
 }
 
@@ -358,8 +372,8 @@ function undoMenuSwipe(addTransitionToReset = false) {
  * @param {Boolean} disable Whether to disable the window actions or not.
  */
 function setEventLocks(disable = true) {
-    styleStore.setDisableUserSelectArray(DisableUserSelect.WEBSITE_MENU_SCROLL_BAR, disable);
-    scrollStore.setScrollLockArray(LockScroll.WEBSITE_MENU_SCROLL_BAR, disable);
+    styleStore.setDisableUserSelectArray(DisableUserSelect.WEBSITE_MENU_EVENT_ACTIONS, disable);
+    scrollStore.setScrollLockArray(LockScroll.WEBSITE_MENU_EVENT_ACTIONS, disable);
 }
 
 /**
