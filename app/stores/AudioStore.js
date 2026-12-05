@@ -4,15 +4,23 @@ import scan_sound from "@/assets/sounds/scan_sound_effect.mp3";
 export const useAudioStore = defineStore("audio-store", () => {
     const CLICK_VOLUME_KEY = "mohit-audio-clickVolume";
     const CLICK_VOLUME_MUTED_KEY = "mohit-audio-clickVolume-muted";
-
     const webData = useWebsiteDataStore();
+
+    /** @type {AudioContext} This is the main audio context used by the store. */
+    var mainAudioContext = null;
     var volumeWidgetTimeout = null;
 
-    /** @type {Ref<HTMLAudioElement>} This is an audio reference variable for the click sound effect. */
-    const audioClickClip = ref(null);
+    /** @type {AbortController} This manages the event listeners this store uses. */
+    var audioEventsAbortController = null;
 
-    /** @type {Ref<HTMLAudioElement>} This is an audio reference variable for the scan sound effect. */
-    const audioScanClip = ref(null);
+    /** @type {ShallowRef<AudioBuffer>} This is an audio reference variable for the click sound effect. */
+    const audioClickClip = shallowRef(null);
+
+    /** @type {ShallowRef<AudioBuffer>} This is an audio reference variable for the scan sound effect. */
+    const audioScanClip = shallowRef(null);
+
+    const mounted = ref(false);
+    const mounting = ref(false);
 
     const volumeInput = ref("50");
     const audioMuted = ref(false);
@@ -66,30 +74,70 @@ export const useAudioStore = defineStore("audio-store", () => {
     watch(sttUtility.result, () => { sttUpdateFunc(sttUtility.result.value); });
 
     /** This function sets up the click audio for my website. */
-    function setupClickAudio() {
-        checkTTSAvailable();
-        audioClickClip.value = new Audio(click_sound);
-        audioClickClip.value.preload = "auto";
+    async function setupClickAudio() {
+        await waitForBoolean(() => { return !(mounting.value); }, 25, 7000);
+        await sleep(5);
 
-        audioScanClip.value = new Audio(scan_sound);
-        audioScanClip.value.preload = "auto";
+        if(mounted.value) { return; }
+        mounting.value = true;
+        checkTTSAvailable();
+
+        mainAudioContext = new AudioContext({ latencyHint: "interactive" });
+        if(mainAudioContext.state === "suspended") { mainAudioContext.resume(); }
+
+        const newClickAudio = await fetch(click_sound);
+        const clickArrBuf = await newClickAudio.arrayBuffer();
+        audioClickClip.value = await mainAudioContext.decodeAudioData(clickArrBuf);
+
+        const newScanAudio = await fetch(scan_sound);
+        const scanArrBuf = await newScanAudio.arrayBuffer();
+        audioScanClip.value = await mainAudioContext.decodeAudioData(scanArrBuf);
+
+        if(audioEventsAbortController != null) { audioEventsAbortController.abort(); }
+        audioEventsAbortController = new AbortController();
+        const signal = audioEventsAbortController.signal;
+
+        window.addEventListener("focus", () => { loadAudioOnWebsiteFocus(); }, { signal, capture: true });
+        document.addEventListener("visibilitychange", () => { loadAudioOnWebsiteFocus(); }, { signal, capture: true });
 
         const audioClipVolume = localStorage.getItem(CLICK_VOLUME_KEY);
         const audioVolumeMuted = localStorage.getItem(CLICK_VOLUME_MUTED_KEY);
 
         volumeInput.value = ((audioClipVolume === null) ? "50" : audioClipVolume);
         audioMuted.value = ((audioVolumeMuted === null) ? false : JSON.parse(audioVolumeMuted));
+
         changeAudioVolume();
+        mounting.value = false;
+        mounted.value = true; // Sets the store as mounted.
+    }
+
+    /** This function unmounts the audio store. */
+    async function unmountAudioStore() {
+        await waitForBoolean(() => { return !(mounting.value); }, 25, 7000);
+        await sleep(5);
+
+        if(!mounted.value) { return; }
+        mounting.value = true;
+
+        if(audioEventsAbortController != null) { audioEventsAbortController.abort(); }
+        if(mainAudioContext != null) { await mainAudioContext.close(); }
+
+        audioEventsAbortController = null;
+        mainAudioContext = null;
+        audioClickClip.value = null;
+        audioScanClip.value = null;
+
+        mounting.value = false;
+        mounted.value = false;
+    }
+
+    /** This function loads the audio files on a document visibility change. */
+    function loadAudioOnWebsiteFocus() {
+        if(document.visibilityState === "visible" && mainAudioContext.state === "suspended") { mainAudioContext.resume(); }
     }
 
     /** This function changes the audio volume based on the "volumeInput" variable. */
-    function changeAudioVolume() {
-        localStorage.setItem(CLICK_VOLUME_KEY, volumeInput.value);
-        const newVolume = (parseInt(volumeInput.value) / 100);
-
-        audioClickClip.value.volume = newVolume;
-        audioScanClip.value.volume = newVolume;
-    }
+    function changeAudioVolume() { localStorage.setItem(CLICK_VOLUME_KEY, volumeInput.value); }
 
     /**
      * This function sets the new status of whether click sounds should be muted or not for the website.
@@ -153,23 +201,30 @@ export const useAudioStore = defineStore("audio-store", () => {
         playClickSound();
     }
 
-    /** This function plays the click sound effect. */
-    function playClickSound() {
-        if(audioMuted.value) { return; }
+    /**
+     * This function plays a specific sound effect based off the ID.
+     * @param {"click" | "scan"} id The ID of the audio. 
+     */
+    function playSound(id = "click") {
+        if(audioMuted.value || !mounted.value) { return; }
         try {
-            audioClickClip.value.currentTime = 0;
-            audioClickClip.value.play();
+            const soundSource = mainAudioContext.createBufferSource();
+            const soundGainNode = mainAudioContext.createGain();
+
+            soundSource.buffer = ((id === "scan") ? audioScanClip.value : audioClickClip.value);
+            soundGainNode.gain.value = clampNumber((parseInt(volumeInput.value) / 100), 0, 1);
+
+            soundSource.connect(soundGainNode);
+            soundGainNode.connect(mainAudioContext.destination);
+            soundSource.start(0);
         } catch(e) {}
     }
 
+    /** This function plays the click sound effect. */
+    function playClickSound() { if(Boolean(audioClickClip.value)) { playSound("click"); }}
+
     /** This function plays the scan sound effect. */
-    function playScanSound() {
-        if(audioMuted.value) { return; }
-        try {
-            audioScanClip.value.currentTime = 0;
-            audioScanClip.value.play();
-        } catch(e) {}
-    }
+    function playScanSound() { if(Boolean(audioScanClip.value)) { playSound("scan"); }}
 
     /**
      * This function adds a passed in value to the total volume.
@@ -182,9 +237,7 @@ export const useAudioStore = defineStore("audio-store", () => {
     }
 
     /** This sets whether or not speech synthesis is available for this browser. */
-    function checkTTSAvailable() {
-        ttsAvailable.value = ('speechSynthesis' in window);
-    }
+    function checkTTSAvailable() { ttsAvailable.value = ('speechSynthesis' in window); }
 
     /**
      * This function toggles between whether the speech synthesis is playing or not.
@@ -242,9 +295,9 @@ export const useAudioStore = defineStore("audio-store", () => {
         sttUpdateFunc = updateFunc;
     }
 
-    return { audioClickClip, audioScanClip, audioMuted, showVolumeWidget, volumeInput, volumeInputAsNum,
+    return { mounted, audioMuted, showVolumeWidget, volumeInput, volumeInputAsNum,
         volumeInputIcon, volumeInputTitle, ttsAvailable, ttsPlaying, ttsIcon, ttsTitle, sttUtility, sttUtilityIcon, sttUtilityTitle,
-        manageSTT, changeSTTUpdateFunc, checkTTSAvailable, manageTTS, cancelTTS, startTTS, setupClickAudio, setVolumeWidget,
+        manageSTT, changeSTTUpdateFunc, checkTTSAvailable, manageTTS, cancelTTS, startTTS, setupClickAudio, unmountAudioStore, setVolumeWidget,
         changeAudioVolume, confirmClickSound, addToVolume, setAudioMuted, playClickSound, playScanSound, onKeydownForAudio
     }
 });

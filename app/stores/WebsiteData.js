@@ -126,7 +126,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         await nextTick();
         setSaveAsSupported();
 
-        mounted.value = 1.25;
+        mounted.value = 1.2;
         copyImageSupported.value = ClipboardItem.supports("image/png");
         copySvgSupported.value = ClipboardItem.supports("image/svg+xml");
 
@@ -135,12 +135,15 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
 
         await styleStore.mountStyleStore();
         signal.addEventListener("abort", () => { styleStore.unmountStyleStore(); }, { once: true });
-        mounted.value = 1.5;
+        mounted.value = 1.4;
 
         scrollStore.mountScrollStore();
         signal.addEventListener("abort", () => { scrollStore.unmountScrollStore(); }, { once: true });
 
-        audioStore.setupClickAudio();
+        await audioStore.setupClickAudio();
+        signal.addEventListener("abort", () => { audioStore.unmountAudioStore(); }, { once: true });
+        mounted.value = 1.6;
+
         documentStore.mountDocumentStore();
         scriptsStore.mountScriptsStore();
 
@@ -157,7 +160,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         window.addEventListener("pointerdown", (event) => { onPointerDown(event); }, { signal, capture: true });
         document.addEventListener("fullscreenchange", () => { onFullScreenModeChange(); }, { signal });
 
-        mounted.value = 1.75;
+        mounted.value = 1.8;
         saveAsSupportedCheckInterval = setInterval(() => { setSaveAsSupported(); }, 1000);
         signal.addEventListener("abort", () => { clearInterval(saveAsSupportedCheckInterval); }, { once: true });
 
