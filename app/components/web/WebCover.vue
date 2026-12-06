@@ -15,13 +15,18 @@
         <circle class="webpage-cover-progressRing-track" cx="15" cy="15" r="13.5"></circle>
         <circle class="webpage-cover-progressRing-indicator" :style="progressRingInnerFill" cx="15" cy="15" r="13.5"></circle>
     </svg>
-    <FontAwesomeIcon icon="fa-xmark" :spinSnap4="animateProgressRing" class="webpage-cover-progressRing-xmark" />
+    <FontAwesomeIcon icon="fa-xmark" class="webpage-cover-progressRing-xmark"
+        :spinSnap4="animateProgressRing"
+        :fade="webData.disableWebCoverEvents"
+        :style="{ 'opacity': (webData.disableWebCoverEvents ? '0.5' : '1') }"
+    />
 </div>
 </template>
 
 <script setup>
 const CIRCUMFERENCE = 84.82;
 const FINAL_COUNT = 125;
+const FINAL_COUNT_FOURTH = Math.ceil(FINAL_COUNT / 4);
 
 /** @type {AbortController} This manages the event listeners needed for this component. */
 var eventsAbortController = null;
@@ -44,7 +49,7 @@ const { touchEndSupported, pointerEventsSupported } = storeToRefs(webData);
 const { mouseX: x, mouseY: y, cssToWindowHeightRatio, cssToWindowWidthRatio } = storeToRefs(styleStore);
 
 const webpageCoverStyle = computed(() => { return { zIndex: props.zIndex, touchAction: (touchEndSupported.value ? '' : 'none') }});
-const animateProgressRing = computed(() => { return (counter.value > (FINAL_COUNT / 4)); });
+const animateProgressRing = computed(() => { return (counter.value > FINAL_COUNT_FOURTH); });
 
 const progressRingPosition = computed(() => {
     const leftVal = String((x.value - 15) * cssToWindowWidthRatio.value);
@@ -148,7 +153,7 @@ function resetCounter() {
 
 /** This function runs whenever the user holds down their pointer on the Webpage Cover. */
 function onWebpageCoverPointerDown() {
-    if(coverPressed.value || webData.disableWebCoverEvents) { return; }
+    if(coverPressed.value) { return; }
     coverPressed.value = true;
     counter.value = 0;
 
@@ -168,11 +173,12 @@ function setStyles(ringActive = true) {
 
 /** This function runs whenever the interval callback is called by the closing interval. */
 function onIntervalCallback() {
+    if(webData.disableWebCoverEvents || counter.value >= FINAL_COUNT) { return; }
     counter.value++;
-    if(counter.value >= FINAL_COUNT) {
-        closePopup();
-        resetCounter();
-    }
+
+    if(counter.value < FINAL_COUNT) { return; }
+    closePopup();
+    resetCounter();
 }
 </script>
 
@@ -250,7 +256,7 @@ function onIntervalCallback() {
     display: flex;
     justify-content: center;
     align-items: center;
-    --fa-animation-duration: 1.25s;
+    --fa-animation-duration: 1.30s;
 }
 
 .webpage-cover-progressRing-track {

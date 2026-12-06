@@ -113,20 +113,20 @@ async function mountWebsiteMenuEventActions() {
 
         if(pointerEventsSupported.value) {
             // This sets a group of event listeners that can close the website menu on a swipe.
-            webMenu.addEventListener("pointerdown", (event) => { onMenuPointerEvent(event); }, { signal });
-            window.addEventListener("pointerup", (event) => { onMenuPointerEvent(event); }, { signal });
+            webMenu.addEventListener("pointerdown", (event) => { onMenuPointerDown(event); }, { signal });
+            window.addEventListener("pointerup", () => { onMenuPointerUp(); }, { signal });
             window.addEventListener("pointermove", (event) => { onMenuPointerMove(event); }, { signal, passive: false });
 
             if(touchEndSupported.value) {
-                window.addEventListener("touchend", (event) => { onMenuPointerEvent(event); }, { signal });
+                window.addEventListener("touchend", () => { onMenuPointerUp(); }, { signal });
                 window.addEventListener("touchmove", (event) => { onMenuPointerMove(event); }, { signal, passive: false });
             } else {
-                window.addEventListener("pointercancel", (event) => { onMenuPointerEvent(event); }, { signal });
+                window.addEventListener("pointercancel", () => { cancelSwipeActionOnEvent(); }, { signal });
                 window.addEventListener("touchend", () => { resetWebsiteMenuEventActions(); }, { signal, capture: false });
             }
 
-            window.addEventListener("dragstart", (event) => { onMenuPointerEvent(event); }, { signal });
-            window.addEventListener("blur", (event) => { onMenuPointerEvent(event); }, { signal });
+            window.addEventListener("dragstart", () => { cancelSwipeActionOnEvent(); }, { signal });
+            window.addEventListener("blur", () => { cancelSwipeActionOnEvent(); }, { signal });
 
             // This sets a group of event listeners that can let the user interact with the menu's custom scrollbar.
             if(!Boolean(websiteMenuScrollbarThumb.value)) { throw new Error("Website Menu Scrollbar Thumb Element Not Found."); }
@@ -200,85 +200,69 @@ function changeElementsOnMenuDimensions(firstRun = false) {
 }
 
 /**
- * This function is triggered when the user enacts a pointer event on a website menu.
- * @param {PointerEvent | TouchEvent} event The Pointer Event. 
+ * This function is triggered when the user enacts a "pointerdown" event on a website menu.
+ * @param {PointerEvent} event The Pointer Event. 
  */
-function onMenuPointerEvent(event = null) {
-    if(!event || !event.type) { return; }
+function onMenuPointerDown(event = null) {
+    if(!event || (event.type !== "pointerdown") || webMenuTouched.value) { return; }
     if(checkMenuElementNotRecorded() || checkContentsNotRecorded()) { return; }
-    const eType = event.type;
 
-    if(eType === "pointerdown" && !webMenuTouched.value) {
-        const webMenuSwipeWithTouch = (event.pointerType !== "mouse");
-        if(!event.target || (webMenuSwipeWithTouch && !touchEndSupported.value)) { return; }
+    const webMenuSwipeWithTouch = (event.pointerType !== "mouse");
+    if(!event.target || (webMenuSwipeWithTouch && !touchEndSupported.value)) { return; }
 
-        /** @type {Element} This is the exact element the user pressed down on for this event. */
-        const elementPressed = event.target;
-        if(!(elementPressed instanceof Element)) { return; }
-        webData.bypassBodyClick();
+    /** @type {Element} This is the exact element the user pressed down on for this event. */
+    const elementPressed = event.target;
+    if(!(elementPressed instanceof Element)) { return; }
+    webData.bypassBodyClick();
 
-        if(Boolean(elementPressed.closest("input"))) {
-            undoMenuSwipe(false);
-            return;
-        } else if(webMenuScrollable.value) {
-            if(webMenuSwipeWithTouch) {
-                const contentsScrollTop = websiteMenuContents.value.scrollTop;
-                const contentsScrollMax = (websiteMenuContents.value.scrollHeight - websiteMenuContents.value.clientHeight - 2);
+    if(Boolean(elementPressed.closest("input"))) {
+        undoMenuSwipe(false);
+        return;
+    } else if(webMenuScrollable.value) {
+        if(webMenuSwipeWithTouch) {
+            const contentsScrollTop = websiteMenuContents.value.scrollTop;
+            const contentsScrollMax = (websiteMenuContents.value.scrollHeight - websiteMenuContents.value.clientHeight - 2);
 
-                if(contentsScrollTop <= 2) {
-                    swipeDirectionAllowed.value = "down";
-                } else if(contentsScrollTop >= contentsScrollMax) {
-                    swipeDirectionAllowed.value = "up";
-                } else {
-                    undoMenuSwipe(false);
-                    return;
-                }
-            } else if(!Boolean(elementPressed.closest(".mohit-navMenu-top"))) {
+            if(contentsScrollTop <= 2) {
+                swipeDirectionAllowed.value = "down";
+            } else if(contentsScrollTop >= contentsScrollMax) {
+                swipeDirectionAllowed.value = "up";
+            } else {
                 undoMenuSwipe(false);
                 return;
-            } else {
-                swipeDirectionAllowed.value = "any";
             }
+        } else if(!Boolean(elementPressed.closest(".mohit-navMenu-top"))) {
+            undoMenuSwipe(false);
+            return;
         } else {
             swipeDirectionAllowed.value = "any";
         }
-
-        // Restricts the swipe action if the user holds down on a button or anchor element.
-        websiteMenuSwipeActionClickable.value = elementPressed.closest("a, button");
-        const restrictSwipeOnButtonHold = (Boolean(websiteMenuSwipeActionClickable.value) && !webMenuSwipeWithTouch);
-
-        if(restrictSwipeOnButtonHold || webData.menuChangeFresh) {
-            if(restrictSwipeOnButtonHold) {
-                websiteMenuSwipeActionClickable.value.classList.add("override-default-cursor");
-                if(Boolean(document.activeElement) && Boolean(document.activeElement.blur)) { document.activeElement.blur(); }
-
-                if(Boolean(websiteMenuSwipeActionClickable.value.focus)) {
-                    websiteMenuSwipeActionClickable.value.focus({ preventScroll: true });
-                }
-            }
-
-            // Adds the restrict suffix to the allowed swipe direction.
-            swipeDirectionAllowed.value = (swipeDirectionAllowed.value + "-restrict");
-        }
-
-        resetWebsiteMenuTransitionStyles(webData.menuChangeFresh, true);
-        startY.value = (event.clientY || mouseY.value);
-        setEventLocks(true);
-        webMenuTouched.value = true;
-    } else if(webMenuTouched.value) {
-        if(eType === "pointerup" || eType === "touchend") {
-            webMenuTouched.value = false;
-
-            if(closeSwipePercent.value >= 0.9) {
-                webData.closeNavMenu();
-                triggerClickSound();
-            } else {
-                undoMenuSwipe(true);
-            }
-        } else if(eType === "dragstart" || eType === "blur" || eType === "pointercancel") {
-            undoMenuSwipe(true);
-        }
+    } else {
+        swipeDirectionAllowed.value = "any";
     }
+
+    // Restricts the swipe action if the user holds down on a button or anchor element.
+    websiteMenuSwipeActionClickable.value = elementPressed.closest("a, button");
+    const restrictSwipeOnButtonHold = (Boolean(websiteMenuSwipeActionClickable.value) && !webMenuSwipeWithTouch);
+
+    if(restrictSwipeOnButtonHold || webData.menuChangeFresh) {
+        if(restrictSwipeOnButtonHold) {
+            websiteMenuSwipeActionClickable.value.classList.add("override-default-cursor");
+            if(Boolean(document.activeElement) && Boolean(document.activeElement.blur)) { document.activeElement.blur(); }
+
+            if(Boolean(websiteMenuSwipeActionClickable.value.focus)) {
+                websiteMenuSwipeActionClickable.value.focus({ preventScroll: true });
+            }
+        }
+
+        // Adds the restrict suffix to the allowed swipe direction.
+        swipeDirectionAllowed.value = (swipeDirectionAllowed.value + "-restrict");
+    }
+
+    resetWebsiteMenuTransitionStyles(webData.menuChangeFresh, true);
+    startY.value = (event.clientY || mouseY.value);
+    setEventLocks(true);
+    webMenuTouched.value = true;
 }
 
 /**
@@ -322,6 +306,22 @@ function onMenuPointerMove(event = null) {
     // This sets the transition styles. It is wrapped in a Raf Loop to ensure it does not lag the website.
     transitionRafId = requestAnimationFrame(() => { setWebsiteMenuTransitionStyles(opacityNum, transformNum); });
 }
+
+/** This function is triggered when the user enacts a "pointerup" or "touchend" event on a website menu. */
+function onMenuPointerUp() {
+    if(!webMenuTouched.value) { return; }
+    webMenuTouched.value = false;
+
+    if(closeSwipePercent.value >= 0.9) {
+        webData.closeNavMenu();
+        triggerClickSound();
+    } else {
+        undoMenuSwipe(true);
+    }
+}
+
+/** This function cancels a swipe action on a specific event. */
+function cancelSwipeActionOnEvent() { if(webMenuTouched.value) { undoMenuSwipe(true); }}
 
 /** This cancels the current animation frame request to set the transition styles if one exists. */
 function cancelMenuTransitionStyleUpdate() {
