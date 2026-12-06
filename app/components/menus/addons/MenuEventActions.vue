@@ -120,6 +120,7 @@ async function mountWebsiteMenuEventActions() {
             if(touchEndSupported.value) {
                 window.addEventListener("touchend", () => { onMenuPointerUp(); }, { signal });
                 window.addEventListener("touchmove", (event) => { onMenuPointerMove(event); }, { signal, passive: false });
+                window.addEventListener("touchcancel", () => { cancelSwipeActionOnEvent(); }, { signal });
             } else {
                 window.addEventListener("pointercancel", () => { cancelSwipeActionOnEvent(); }, { signal });
                 window.addEventListener("touchend", () => { resetWebsiteMenuEventActions(); }, { signal, capture: false });
@@ -259,9 +260,9 @@ function onMenuPointerDown(event = null) {
         swipeDirectionAllowed.value = (swipeDirectionAllowed.value + "-restrict");
     }
 
+    if(!webMenuSwipeWithTouch) { setEventLocks(true); }
     resetWebsiteMenuTransitionStyles(webData.menuChangeFresh, true);
     startY.value = (event.clientY || mouseY.value);
-    setEventLocks(true);
     webMenuTouched.value = true;
 }
 
