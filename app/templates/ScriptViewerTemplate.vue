@@ -7,10 +7,10 @@
     <div id="mohit-main-script" :class="['mohit-main-script', (webData.fullyMounted ? 'client-mode' : '')]">
         <ScriptTopBar />
         <div ref="script-html" class="code-file-inHTML" v-html="html"></div>
-        <HostedFileBottomBar v-if="fullScreenStore.fullScreenSet" />
+        <HostedFileBottomBar v-if="fullScreenSet" />
     </div>
 
-    <template v-if="fullScreenStore.fullScreenSet">
+    <template v-if="fullScreenSet">
         <QrcodeTool v-if="(webData.showSharePopup)" />
         <FullScreenScrollBar :fs-element-id="'script-page'" />
         <VolumeWidget />
@@ -23,7 +23,7 @@
     </template>
 
     <WebCover v-if="showFsWebCover" :zIndex="500" />
-    <WebFooter v-if="!fullScreenStore.fullScreenSet" />
+    <WebFooter v-if="!fullScreenSet" />
     <ParticlesBackground :particles-options="CODE_ICON_BACKGROUND" />
 </main>
 </template>
@@ -31,7 +31,7 @@
 <script setup>
 const scriptsStore = useScriptsStore();
 const webData = useWebsiteDataStore();
-const fullScreenStore = useFullScreenStore();
+const fullScreenSet = getFullScreenSet();
 
 const props = defineProps({ index: { type: Number, required: true } });
 const scriptHTML = useTemplateRef('script-html');
@@ -48,8 +48,7 @@ if(!success) { throw createError({ status: 500, message: "Could Not Render HTML 
 
 /** This determines if the Full Screen Web Cover should be visible or not. */
 const showFsWebCover = computed(() => {
-    if(!fullScreenStore.fullScreenSet) { return false; }
-    return (webData.scriptsMenuOpen || webData.showSharePopupImmediate);
+    return (fullScreenSet.value && ((Math.floor(webData.menuOpen) == SCRIPTS_MENU) || webData.showSharePopupImmediate));
 });
 
 const PAGE_METADATA = [

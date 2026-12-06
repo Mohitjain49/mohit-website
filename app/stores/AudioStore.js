@@ -296,9 +296,11 @@ export const useAudioStore = defineStore("audio-store", () => {
     }
 
     return { mounted, audioMuted, showVolumeWidget, volumeInput, volumeInputAsNum,
-        volumeInputIcon, volumeInputTitle, ttsAvailable, ttsPlaying, ttsIcon, ttsTitle, sttUtility, sttUtilityIcon, sttUtilityTitle,
-        manageSTT, changeSTTUpdateFunc, checkTTSAvailable, manageTTS, cancelTTS, startTTS, setupClickAudio, unmountAudioStore, setVolumeWidget,
-        changeAudioVolume, confirmClickSound, addToVolume, setAudioMuted, playClickSound, playScanSound, onKeydownForAudio
+        volumeInputIcon, volumeInputTitle, ttsAvailable, ttsPlaying, ttsIcon, ttsTitle,
+        sttUtility, sttUtilityIcon, sttUtilityTitle,
+        manageSTT, changeSTTUpdateFunc, checkTTSAvailable, manageTTS, cancelTTS, startTTS,
+        setupClickAudio, unmountAudioStore, setVolumeWidget, changeAudioVolume, confirmClickSound,
+        addToVolume, setAudioMuted, playClickSound, playScanSound, onKeydownForAudio
     }
 });
 

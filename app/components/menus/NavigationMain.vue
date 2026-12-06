@@ -44,7 +44,7 @@
 
                 <font-awesome-icon icon="fa-file-pdf" />
             </button>
-            <button class="mohit-navBar-icon light"
+            <button class="mohit-navBar-icon light" :id="WEBSITE_MENU_TOGGLE_ID"
                 :title="((navMenuOpen ? 'Close ' : '') + 'Navigation Menu')"
                 @click="webData.setMenuOpen(NAVIGATION_MENU, true)"v-pulse-loop>
 
@@ -269,16 +269,18 @@ function setNavMenuEventListeners() {
  * @param {KeyboardEvent} event The event to read.
  */
 function onNavMenuKeydown(event = null) {
-    if(!event || !event.key) { return; }
-    const key = event.key.toLowerCase();
+    if(!event || !event.key || event.repeat) { return; }
     var focusOnVolumeInputBar = false;
+
+    const key = event.key.toLowerCase();
+    const arrowLeftKey = (key === "arrowleft");
 
     if(event.ctrlKey && event.shiftKey && (key === ">" || key === "<")) {
         focusOnVolumeInputBar = true;
-    } else if(key === "arrowleft" || key === "arrowright") {
+    } else if(arrowLeftKey || key === "arrowright") {
         const activeElement = document.activeElement;
-        if(Boolean(activeElement) && !Boolean(activeElement.closest("#" + WEBSITE_MENU_ID))) { return; }
-        focusOnVolumeInputBar = true;
+        if(!Boolean(activeElement)) { return; }
+        focusOnVolumeInputBar = (Boolean(activeElement.closest("#" + WEBSITE_MENU_ID + ", #" + WEBSITE_MENU_TOGGLE_ID)));
     }
 
     // This focuses on and scrolls to the menu's volume input bar.
@@ -286,10 +288,11 @@ function onNavMenuKeydown(event = null) {
         const element = document.getElementById(VOLUME_SECTION_ID);
         if(!Boolean(element)) { return; }
 
-        if(!event.repeat) { element.scrollIntoView({ behavior: "smooth", block: "start", inline: "start" }); }
+        element.scrollIntoView({ behavior: "smooth", block: "start", inline: "start" });
         const activeElement = document.activeElement;
 
         if(!Boolean(activeElement) || !Boolean(activeElement.closest("#" + VOLUME_SECTION_ID))) {
+            audioStore.addToVolume(arrowLeftKey ? -1 : 1);
             element.querySelector('input')?.focus({ preventScroll: true, focusVisible: false });
             event.preventDefault();
         }
@@ -320,6 +323,8 @@ const NAV_MENU_EXTRAS = [
 
 const VOLUME_SECTION_ID = "mohit-navMenu-volume-section";
 const WEBSITE_MENU_ID = "mohit-navMenu";
+const WEBSITE_MENU_TOGGLE_ID = "mohit-navMenu-toggle-button";
+
 const RESUME_QUERY_UNSYNC_TITLE = "Please reload this page here to apply your changes to customizing my resume.";
 const COPY_STATUS_TITLE = ["Copy Webpage Link", "Copying Link...", "Link Copied!", "Error Copying Webpage Link."]
 </script>

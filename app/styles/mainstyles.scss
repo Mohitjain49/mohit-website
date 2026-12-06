@@ -103,22 +103,28 @@ body {
 }
 .hide-cursor {
     @at-root #{chain-selector(&, 6)} {
-        &, & body, & a, & button, & input, & RouterLink {
+        &, & body, & a, & button, & input, & img, & RouterLink {
             cursor: none !important;
         }
     }
 }
 .disable-user-select {
     @at-root #{chain-selector(&, 3)} {
-        &, & body, & a, & button, & input, & RouterLink {
+        &, & body, & a, & button, & input, & img, & RouterLink {
             user-select: none !important;
             cursor: default !important;
+        }
+        & a, & button, & input, & img {
+            pointer-events: none;
+            touch-action: none;
         }
     }
 }
 .override-default-cursor {
     @at-root #{chain-selector(&, 8)} {
         cursor: pointer !important;
+        pointer-events: auto;
+        touch-action: auto;
     }
 }
 

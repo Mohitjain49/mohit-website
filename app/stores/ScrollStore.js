@@ -226,14 +226,15 @@ export const useScrollStore = defineStore("scroll-store", () => {
      */
     function trackScrollKey(event = null) {
         if(!event || !event.type || !event.key) { return; }
+        const isKeydownEvent = (event.type.toLowerCase() === "keydown");
+        if(!isKeydownEvent && event.repeat) { return; }
+
         const key = event.key.toLowerCase();
         const keyIndexInArray = scrollKeys.value.findIndex((item) => { return (key === item.name.toLowerCase()); });
 
-        if(keyIndexInArray != -1) {
-            const isKeydownEvent = (event.type.toLowerCase() === "keydown");
-            if(!event.repeat) { scrollKeys.value[keyIndexInArray].pressed = isKeydownEvent; }
-            if(isKeydownEvent) { preventScrollOnEvent(event); }
-        }
+        if(keyIndexInArray == -1) { return; }
+        if(!event.repeat) { scrollKeys.value[keyIndexInArray].pressed = isKeydownEvent; }
+        if(isKeydownEvent) { preventScrollOnEvent(event); }
     }
 
     /**

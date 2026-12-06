@@ -360,14 +360,15 @@ function unmountSharePopup(useTimeout = true) {
     if(autoscrollTimeout != null) { clearTimeout(autoscrollTimeout); }
     if(unmountTimeout != null) { clearTimeout(unmountTimeout); }
 
+    if(sharePopupAbortController != null) { sharePopupAbortController.abort(); }
+    sharePopupAbortController = null;
+
     if(useTimeout) {
         unmountTimeout = setTimeout(() => {
-            if(sharePopupAbortController != null) { sharePopupAbortController.abort(); }
             deleteCurrentQrcodeURL();
             unmountTimeout = null;
         }, 450);
     } else {
-        if(sharePopupAbortController != null) { sharePopupAbortController.abort(); }
         deleteCurrentQrcodeURL();
         unmountTimeout = null;
     }
