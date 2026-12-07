@@ -16,7 +16,7 @@ const fullScreenSet = getFullScreenSet();
 
 const showShare = computed(() => { return (webData.showSharePopup && !fullScreenSet.value); });
 const showShareImmediate = computed(() => { return (webData.showSharePopupImmediate && !fullScreenSet.value); });
-const useWebpageCover = computed(() => { return (showShareImmediate.value || webData.showWebpageCoverForMenu); });
+const useWebpageCover = computed(() => { return (showShareImmediate.value || webData.sharePopupToMenu || webData.showWebpageCoverForMenu); });
 
 onMounted(async() => { await webData.mountStore(); });
 onBeforeUnmount(() => { webData.unmountStore(); });

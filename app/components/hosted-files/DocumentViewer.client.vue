@@ -100,7 +100,8 @@ const showDocumentShareWidgets = computed(() => {
     return (props.addShare && documentStore.docLoaded && (props.shareMinWidth <= styleStore.cssViewportWidth));
 });
 const showFsWebCover = computed(() => {
-    return (fullScreenSet.value && (webData.showSharePopupImmediate || (Math.floor(webData.menuOpen) == DOCUMENT_MENU)));
+    if(!fullScreenSet.value) { return false; }
+    return ((Math.floor(webData.menuOpen) == DOCUMENT_MENU) || webData.showSharePopupImmediate || webData.sharePopupToMenu);
 });
 
 onMounted(async() => {

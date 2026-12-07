@@ -1,11 +1,13 @@
 <template>
 <div ref="mohit-website-cover" class="webpage-cover" :style="webpageCoverStyle">
     <Transition name="fade-transition" appear>
-        <div v-if="!coverPressed" class="webpage-cover-closeMsg"> Hold Cover To Close </div>
+        <div v-if="showTopMessage" class="webpage-cover-closeMsg">
+            <span :class="{ 'dormant': (webData.disableWebCoverEvents && coverPressed) }"> Hold Cover To Close </span>
+        </div>
     </Transition>
     <Transition name="fade-exit-transition" appear>
-        <div v-if="coverPressed" class="webpage-cover-progressBar">
-            <div class="inner" :style="{ 'width': ((counter * 100 / FINAL_COUNT) + '%') }"></div>
+        <div v-if="!showTopMessage" class="webpage-cover-progressBar">
+            <div class="inner" :style="{ 'width': (((counter * 100) / FINAL_COUNT) + '%') }"></div>
         </div>
     </Transition>
 </div>
@@ -25,12 +27,13 @@
 
 <script setup>
 const CIRCUMFERENCE = 84.82;
-const FINAL_COUNT = 125;
+const FINAL_COUNT = 1250;
 const FINAL_COUNT_FOURTH = Math.ceil(FINAL_COUNT / 4);
 
 /** @type {AbortController} This manages the event listeners needed for this component. */
 var eventsAbortController = null;
-var closeInterval = null;
+var closingAnimationFrame = null;
+var lastClosingTime = 0;
 
 const webData = useWebsiteDataStore();
 const styleStore = useStyleStore();
@@ -48,6 +51,7 @@ const counter = ref(0);
 const { touchEndSupported, pointerEventsSupported } = storeToRefs(webData);
 const { mouseX: x, mouseY: y, cssToWindowHeightRatio, cssToWindowWidthRatio } = storeToRefs(styleStore);
 
+const showTopMessage = computed(() => { return (!coverPressed.value || webData.disableWebCoverEvents); });
 const webpageCoverStyle = computed(() => { return { zIndex: props.zIndex, touchAction: (touchEndSupported.value ? '' : 'none') }});
 const animateProgressRing = computed(() => { return (counter.value > FINAL_COUNT_FOURTH); });
 
@@ -145,9 +149,9 @@ function resetCounter() {
     counter.value = 0;
     setStyles(false);
 
-    if(closeInterval != null) {
-        clearInterval(closeInterval);
-        closeInterval = null;
+    if(closingAnimationFrame != null) {
+        cancelAnimationFrame(closingAnimationFrame);
+        closingAnimationFrame = null;
     }
 }
 
@@ -157,8 +161,9 @@ function onWebpageCoverPointerDown() {
     coverPressed.value = true;
     counter.value = 0;
 
-    if(closeInterval != null) { clearInterval(closeInterval); }
-    closeInterval = setInterval(() => { onIntervalCallback(); }, 10);
+    if(closingAnimationFrame != null) { cancelAnimationFrame(closingAnimationFrame); }
+    lastClosingTime = performance.now();
+    closingAnimationFrame = requestAnimationFrame(() => { onAnimationFrameCallback(); });
     setStyles(true);
 }
 
@@ -171,14 +176,24 @@ function setStyles(ringActive = true) {
     styleStore.setDisableUserSelectArray(DisableUserSelect.WEBSITE_COVER, ringActive);
 }
 
-/** This function runs whenever the interval callback is called by the closing interval. */
-function onIntervalCallback() {
-    if(webData.disableWebCoverEvents || counter.value >= FINAL_COUNT) { return; }
-    counter.value++;
+/** This function is ran on an animation frame callback. */
+function onAnimationFrameCallback() {
+    incrementCount();
+    closingAnimationFrame = requestAnimationFrame(() => { onAnimationFrameCallback(); });
+}
 
-    if(counter.value < FINAL_COUNT) { return; }
-    closePopup();
-    resetCounter();
+/** This function runs to increase the count for closing the open popup. */
+function incrementCount() {
+    if(webData.disableWebCoverEvents) {
+        lastClosingTime = performance.now();
+    } else if(counter.value < FINAL_COUNT) {
+        const currentClosingTime = performance.now();
+        counter.value = (counter.value + (currentClosingTime - lastClosingTime));
+        lastClosingTime = currentClosingTime;
+    } else {
+        resetCounter();
+        closePopup();
+    }
 }
 </script>
 
@@ -222,6 +237,12 @@ function onIntervalCallback() {
     border-bottom-left-radius: 10px;
     border-bottom-right-radius: 10px;
 }
+.webpage-cover-closeMsg > span {
+    opacity: 1;
+    transition: opacity 0.5s;
+    &.dormant { opacity: 0.25; }
+}
+
 .webpage-cover-progressRing-container {
     position: fixed;
     top: 0px;

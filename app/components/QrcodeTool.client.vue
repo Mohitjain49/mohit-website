@@ -146,6 +146,11 @@
                     </div>
                 </Transition>
             </div>
+
+            <AnimatedIconButton class="qrcode-mainPopup-btn light" no-sound
+                :handleClick="() => { openWebsiteMenu(); }"
+                :faIcon="webMenuButton" title="Open Website Menu"
+            />
         </div>
 
         <AnimatedIconButton class="qrcode-mainPopup-close"
@@ -185,7 +190,9 @@ const router = useRouter();
 const webData = useWebsiteDataStore();
 const styleStore = useStyleStore();
 const resumeStore = useResumeStore();
+
 const linkTextRef = useTemplateRef('popup-shareLink');
+const fullScreenSet = getFullScreenSet();
 
 /** @type {Lenis} This lenis instance manages the autoscroll mechanic for the link. */
 var lenis = null;
@@ -235,7 +242,8 @@ const showQrcodeOptions = computed(() => { return (showShareOptions.value == 0);
 const showImageTypeOptions = computed(() => { return (showShareOptions.value == 2); });
 
 const { showSharePopupImmediate } = storeToRefs(webData);
-const { iframeSupported, onResumeRoute } = storeToRefs(useDocumentStore());
+const { iframeSupported, onResumeRoute, onDocumentRoute } = storeToRefs(useDocumentStore());
+const { onScriptRoute } = storeToRefs(useScriptsStore());
 
 /** This is the link shown to the user with the share popup. */
 const qrCodeFormattedLink = computed(() => {
@@ -260,6 +268,7 @@ const internalShareLinkTitle = computed(() => { return ("Navigate To " + window.
 
 const showOpenNewTabButton = computed(() => { return (sharePopupMode.value == 2 && !shareLinkInternal.value && customLinkValid.value); });
 const showCustomLinkShare = computed(() => { return (webData.shareSupported && sharePopupMode.value == 2 && customLinkValid.value); });
+const webMenuButton = computed(() => { return (fullScreenSet.value ? (onDocumentRoute.value ? 'fa-file-pdf' : 'fa-file-export') : 'fa-bars'); });
 
 const showInternalNavLink = computed(() => {
     return (shareLinkInternal.value ? ((PERSONAL_WEBSITE_LINK + internalShareLinkFullPath.value.substring(1)) !== getParsedUrl().href) : false);
@@ -483,6 +492,30 @@ function deleteCurrentQrcodeURL() {
     printIframeNeedsRerender = true;
 }
 
+/** This function opens the website menu. */
+async function openWebsiteMenu() {
+    try {
+        webData.sharePopupToMenu = true;
+        webData.setQRCodePopup("quit");
+        await waitForBoolean(() => { return !(webData.showSharePopupImmediate); }, 15, 7000);
+
+        const fsSet = fullScreenSet.value;
+        var menuToSet = NAVIGATION_MENU;
+
+        if(fsSet && onDocumentRoute.value) {
+            menuToSet = DOCUMENT_MENU;
+        } else if(fsSet && onScriptRoute.value) {
+            menuToSet = SCRIPTS_MENU;
+        }
+
+        webData.setMenuOpen(menuToSet, true);
+        triggerClickSound();
+        webData.sharePopupToMenu = false;
+    } catch(e) {
+        if(import.meta.dev) { console.error(e); }
+    }
+}
+
 /**
  * This function sets a boolean that sets whether to show the image options.
  * @param {Boolean | "toggle"} status The new status for the image options. If it is set to "toggle", then it just flips the value.
@@ -551,6 +584,11 @@ function navigateToInternalShareLink(event = null) {
  */
 function onSharePopupKeydown(event = undefined) {
     try {
+        if(webData.checkMenuKeybind(event)) {
+            openWebsiteMenu();
+            return;
+        }
+
         if(!event || !event.ctrlKey || event.repeat || !qrcodeBlobCreated.value) { return; }
         const qrcodeActiveElement = (document.activeElement === getQrcodeContainer());
         const keyLetter = event.key.toLowerCase();

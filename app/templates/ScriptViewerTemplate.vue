@@ -48,7 +48,8 @@ if(!success) { throw createError({ status: 500, message: "Could Not Render HTML 
 
 /** This determines if the Full Screen Web Cover should be visible or not. */
 const showFsWebCover = computed(() => {
-    return (fullScreenSet.value && ((Math.floor(webData.menuOpen) == SCRIPTS_MENU) || webData.showSharePopupImmediate));
+    if(!fullScreenSet.value) { return false; }
+    return ((Math.floor(webData.menuOpen) == SCRIPTS_MENU) || webData.showSharePopupImmediate || webData.sharePopupToMenu);
 });
 
 const PAGE_METADATA = [

@@ -47,6 +47,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     const sharePopupClosing = ref(false);
     const sharePopupOpening = ref(false);
     const nullifyBodyClick = ref(false);
+    const sharePopupToMenu = ref(false);
 
     const copyImageSupported = ref(false);
     const copySvgSupported = ref(false);
@@ -258,7 +259,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         const key = event.key.toLowerCase();
 
         // When the "M" Key is pressed with a special key, a website menu should open.
-        if(key === "m" && (event.ctrlKey || event.altKey) && !showSharePopupImmediate.value) {
+        if(checkMenuKeybind(event) && !showSharePopupImmediate.value) {
             const fullScreenSet = fullScreenStore.fullScreenSet;
             var menuToSet = NAVIGATION_MENU;
 
@@ -334,6 +335,15 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     }
 
     /**
+     * This function checks if the menu keybind was triggered.
+     * @param {KeyboardEvent} event The Keyboard event.
+     */
+    function checkMenuKeybind(event = null) {
+        if(!event || !event.key || !Boolean(event.key.toLowerCase) || event.repeat) { return false; }
+        return ((event.key.toLowerCase() === "m") && (event.ctrlKey || event.altKey));
+    }
+
+    /**
      * This function gets the HTML Element representing the current website menu open.
      * @param {"current" | "previous"} mode The website menu to obtain.
      */
@@ -384,7 +394,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
             const route = router.currentRoute.value;
             router.push({ path: route.path, hash: route.hash, query: { ...route.query, qrdata: undefined }});
         } else if(qrdata === "toggle") {
-            setQRCodePopup(showSharePopup.value ? "quit" : "main");
+            setQRCodePopup(showSharePopupImmediate.value ? "quit" : "main");
         } else {
             const route = router.currentRoute.value;
             router.push({ path: route.path, hash: route.hash, query: { ...route.query, qrdata }});
@@ -494,11 +504,11 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     }
 
     return { mounted, fullyMounted, websiteMenuMode, websiteMenuTransition, showWebpageCoverForMenu, navFooterPresent, disableWebCoverEvents,
-        copyImageSupported, copySvgSupported, saveAsSupported, touchEndSupported, pointerEventsSupported, menuChangeFresh,
+        copyImageSupported, copySvgSupported, saveAsSupported, touchEndSupported, pointerEventsSupported, menuChangeFresh, sharePopupToMenu,
         menuOpen, noMenuOpen, navMenuOpen, compassMenuOpen, documentMenuOpen, scriptsMenuOpen, resumeMenuOpen, documentMetadataMenuOpen,
         shareSupported, showSharePopup, showSharePopupImmediate, sharePopupClosing, sharePopupOpening, webFooter, webFooterVisibility,
         wakeLock, wakeLockIcon, wakeLockStatement, wakeLockTitle, wakeLockChangeFresh, compassMenuMounted, compassMenuAvailable,
-        setMenuOpen, closeNavMenu, toggleWakeLock, onWakeLockButtonClick,
+        setMenuOpen, closeNavMenu, toggleWakeLock, onWakeLockButtonClick, checkMenuKeybind,
         setQRCodePopup, openQRCodePopup, getWebsiteMenuElement, bypassBodyClick,
         shareText, shareLink, shareFile, mountStore, unmountStore, waitForFullyMounted
     }
