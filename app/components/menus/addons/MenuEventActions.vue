@@ -9,7 +9,7 @@
 
 <script setup>
 const SWIPE_THRESHOLD = 75;
-const SWIPE_THRESHOLD_FOURTH = Math.ceil(SWIPE_THRESHOLD * 0.25);
+const SWIPE_THRESHOLD_THREE_EIGHTHS = Math.ceil(SWIPE_THRESHOLD * 0.375);
 var transitionRafId = null;
 
 const emit = defineEmits({
@@ -44,6 +44,7 @@ const swipeDirectionAllowed = ref("any");
 const startY = ref(0);
 const closeSwipePercent = ref(0);
 const startScrollTop = ref(0);
+const startSwipeTime = ref(0);
 
 const mounting = ref(false);
 const webMenuTouched = ref(false);
@@ -263,6 +264,7 @@ function onMenuPointerDown(event = null) {
     if(!webMenuSwipeWithTouch) { setEventLocks(true); }
     resetWebsiteMenuTransitionStyles(webData.menuChangeFresh, true);
     startY.value = (event.clientY || mouseY.value);
+    startSwipeTime.value = performance.now();
     webMenuTouched.value = true;
 }
 
@@ -282,26 +284,36 @@ function onMenuPointerMove(event = null) {
 
     if(allowedDirection.includes("down") && mouseY.value < startY.value) { return; }
     if(allowedDirection.includes("up") && mouseY.value > startY.value) { return; }
-    const restrictSwipe = allowedDirection.includes("restrict");
 
-    var newCloseSwipePct = roundNumber(((startY.value - mouseY.value) / (SWIPE_THRESHOLD / cssToWindowHeightRatio.value)), 2);
+    const restrictSwipe = allowedDirection.includes("restrict");
+    const firstWebsiteMode = (websiteMenuMode.value == 0);
+    const mouseDifference = (startY.value - mouseY.value);
+    var newCloseSwipePct = 0;
+
+    if(firstWebsiteMode) {
+        newCloseSwipePct = roundNumber((mouseDifference / (SWIPE_THRESHOLD / cssToWindowHeightRatio.value)), 2);
+    } else {
+        const mouseDifferenceDivisor = ((styleStore.viewportHeight + (websiteMenuContents.value.clientHeight / cssToWindowHeightRatio.value)) * 0.25);
+        newCloseSwipePct = roundNumber((mouseDifference / mouseDifferenceDivisor), 2);
+    }
+
     if(restrictSwipe) { newCloseSwipePct = clampNumber(newCloseSwipePct, -0.5, 0.5); }
     closeSwipePercent.value = newCloseSwipePct;
 
     event.preventDefault();
     if(transitionRafId != null) { return; }
 
-    const newValue = Math.min(0.5, (newCloseSwipePct / 2));
     var opacityNum = 1;
     var transformNum = 0;
 
-    if(websiteMenuMode.value == 1) {
-        opacityNum = clampNumber((1 - Math.abs(Math.max(-0.25, newValue))), 0.5, 1);
-        transformNum = Math.min(SWIPE_THRESHOLD_FOURTH, ((mouseY.value - startY.value) * cssToWindowHeightRatio.value));
-        if(restrictSwipe) { transformNum = Math.max((SWIPE_THRESHOLD_FOURTH * -1), transformNum); }
-    } else {
+    if(firstWebsiteMode) {
+        const newValue = Math.min(0.5, (newCloseSwipePct / 2));
         opacityNum = Math.min(1, (1 - newValue));
         transformNum = Math.min(0, (newValue * -10));
+    } else {
+        opacityNum = clampNumber((1 - Math.abs(Math.max(-0.375, (newCloseSwipePct * 0.75)))), 0.25, 1);
+        transformNum = Math.min(SWIPE_THRESHOLD_THREE_EIGHTHS, ((mouseY.value - startY.value) * cssToWindowHeightRatio.value));
+        if(restrictSwipe) { transformNum = Math.max((SWIPE_THRESHOLD_THREE_EIGHTHS * -1), transformNum); }
     }
 
     // This sets the transition styles. It is wrapped in a Raf Loop to ensure it does not lag the website.
@@ -313,11 +325,18 @@ function onMenuPointerUp() {
     if(!webMenuTouched.value) { return; }
     webMenuTouched.value = false;
 
-    if(closeSwipePercent.value >= 0.9) {
-        webData.closeNavMenu();
-        triggerClickSound();
-    } else {
+    if(swipeDirectionAllowed.value.includes("restrict")) {
         undoMenuSwipe(true);
+    } else {
+        const largeSwipeUp = (closeSwipePercent.value >= 0.9);
+        const fastSwipeUp = (((mouseY.value - startY.value) < 0) && ((performance.now() - startSwipeTime.value) < 500));
+
+        if(largeSwipeUp || fastSwipeUp) {
+            webData.closeNavMenu();
+            triggerClickSound();
+        } else {
+            undoMenuSwipe(true);
+        }
     }
 }
 
@@ -361,6 +380,7 @@ function undoMenuSwipe(addTransitionToReset = false) {
     swipeDirectionAllowed.value = "any";
     closeSwipePercent.value = 0;
     startY.value = 0;
+    startSwipeTime.value = 0;
     webMenuTouched.value = false;
 
     setEventLocks(false);

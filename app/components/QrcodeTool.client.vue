@@ -147,9 +147,9 @@
                 </Transition>
             </div>
 
-            <AnimatedIconButton :faIcon="webMenuButtonIcon" title="Open Website Menu" no-sound
-                :handleClick="() => { if(!webMenuButtonDisabled) { openWebsiteMenu(); }}"
+            <AnimatedIconButton :faIcon="webMenuButtonIcon" title="Open Website Menu"
                 :class="['qrcode-mainPopup-btn', 'light', (webMenuButtonDisabled ? 'no-action' : '')]"
+                :handleClick="() => { openWebsiteMenu(); }" no-sound
             />
         </div>
 
@@ -364,8 +364,8 @@ async function mountSharePopup() {
  * @param {Boolean} useTimeout If true, the last actions in the unmount process use a timeout to have them execute as late as possible.
  */
 function unmountSharePopup(useTimeout = true) {
-    showMainPopup.value = false;
     showShareOptions.value = -1;
+    showMainPopup.value = false;
     styleStore.setHideOverflowArray(HideOverflow.SHARE_POPUP, false);
 
     if(lenis != null) { lenis.destroy(); }
@@ -498,9 +498,11 @@ function deleteCurrentQrcodeURL() {
 /** This function opens the website menu. */
 async function openWebsiteMenu() {
     try {
+        if(webMenuButtonDisabled.value) { return; }
         webData.sharePopupToMenu = true;
+
         if(!webData.sharePopupClosing) { webData.setQRCodePopup("quit"); }
-        await waitForBoolean(() => { return !(webData.showSharePopupImmediate); }, 15, 1000);
+        await waitForBoolean(() => { return !(webData.showSharePopupImmediate); }, 10, 1000);
 
         const fsSet = fullScreenSet.value;
         var menuToSet = NAVIGATION_MENU;
@@ -950,11 +952,12 @@ html {
     border-radius: 10px;
     z-index: 1501;
     background: linear-gradient(
-        to bottom right,
-        var(--blue-cobalt) 0%,
-        var(--blue-zero) 40%,
-        var(--blue-zero) 60%,
-        var(--blue-cobalt) 100%
+        150deg,
+        var(--blue-zero) -8%,
+        var(--blue-cobalt-light) 18% 22%,
+        var(--blue-zero) 48% 52%,
+        var(--blue-cobalt-light) 78% 82%,
+        var(--blue-zero) 102%
     );
 }
 .share-popup-closing-cover {
@@ -1102,7 +1105,7 @@ html {
     border-color: white;
 }
 .qrcode-mainPopup-btn.no-action {
-    opacity: 0.75;
+    opacity: 0.5;
     cursor: not-allowed;
 }
 
