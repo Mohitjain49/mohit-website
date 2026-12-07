@@ -258,6 +258,7 @@
     position: absolute;
     overflow: hidden;
     --calc-position: calc(100% + 4px);
+    --default-border-size: 6px;
     top: var(--calc-position);
     left: var(--calc-position);
     bottom: auto;
@@ -283,12 +284,12 @@
 }
 
 .mohit-script-lineOptions.above-num {
-    border-radius: 10px 10px 10px 0px;
+    border-radius: var(--default-border-size) var(--default-border-size) var(--default-border-size) 0px;
     bottom: var(--calc-position);
     top: auto;
 }
 .mohit-script-lineOptions.below-num {
-    border-radius: 0px 10px 10px 10px;
+    border-radius: 0px var(--default-border-size) var(--default-border-size) var(--default-border-size);
     top: var(--calc-position);
     bottom: auto;
 }

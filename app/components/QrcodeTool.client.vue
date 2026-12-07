@@ -147,9 +147,9 @@
                 </Transition>
             </div>
 
-            <AnimatedIconButton class="qrcode-mainPopup-btn light" no-sound
-                :handleClick="() => { openWebsiteMenu(); }"
-                :faIcon="webMenuButton" title="Open Website Menu"
+            <AnimatedIconButton :faIcon="webMenuButtonIcon" title="Open Website Menu" no-sound
+                :handleClick="() => { if(!webMenuButtonDisabled) { openWebsiteMenu(); }}"
+                :class="['qrcode-mainPopup-btn', 'light', (webMenuButtonDisabled ? 'no-action' : '')]"
             />
         </div>
 
@@ -242,8 +242,9 @@ const showQrcodeOptions = computed(() => { return (showShareOptions.value == 0);
 const showImageTypeOptions = computed(() => { return (showShareOptions.value == 2); });
 
 const { showSharePopupImmediate } = storeToRefs(webData);
-const { iframeSupported, onResumeRoute, onDocumentRoute } = storeToRefs(useDocumentStore());
+const { iframeSupported, onResumeRoute, onDocumentRoute, docLoaded } = storeToRefs(useDocumentStore());
 const { onScriptRoute } = storeToRefs(useScriptsStore());
+const { isAutoScrolling } = storeToRefs(useScrollStore());
 
 /** This is the link shown to the user with the share popup. */
 const qrCodeFormattedLink = computed(() => {
@@ -268,7 +269,9 @@ const internalShareLinkTitle = computed(() => { return ("Navigate To " + window.
 
 const showOpenNewTabButton = computed(() => { return (sharePopupMode.value == 2 && !shareLinkInternal.value && customLinkValid.value); });
 const showCustomLinkShare = computed(() => { return (webData.shareSupported && sharePopupMode.value == 2 && customLinkValid.value); });
-const webMenuButton = computed(() => { return (fullScreenSet.value ? (onDocumentRoute.value ? 'fa-file-pdf' : 'fa-file-export') : 'fa-bars'); });
+
+const webMenuButtonIcon = computed(() => { return (fullScreenSet.value ? (onDocumentRoute.value ? 'fa-file-pdf' : 'fa-file-export') : 'fa-bars'); });
+const webMenuButtonDisabled = computed(() => { return (isAutoScrolling.value || (onDocumentRoute.value && !docLoaded.value)); });
 
 const showInternalNavLink = computed(() => {
     return (shareLinkInternal.value ? ((PERSONAL_WEBSITE_LINK + internalShareLinkFullPath.value.substring(1)) !== getParsedUrl().href) : false);
@@ -496,8 +499,8 @@ function deleteCurrentQrcodeURL() {
 async function openWebsiteMenu() {
     try {
         webData.sharePopupToMenu = true;
-        webData.setQRCodePopup("quit");
-        await waitForBoolean(() => { return !(webData.showSharePopupImmediate); }, 15, 7000);
+        if(!webData.sharePopupClosing) { webData.setQRCodePopup("quit"); }
+        await waitForBoolean(() => { return !(webData.showSharePopupImmediate); }, 15, 1000);
 
         const fsSet = fullScreenSet.value;
         var menuToSet = NAVIGATION_MENU;
@@ -1068,27 +1071,39 @@ html {
     padding: 6px;
     border: 2px solid;
     border-radius: 50%;
-    transition: var(--default-transition);
+    transition: var(--default-transition), opacity 0.2s;
     display: flex;
     justify-content: center;
     align-items: center;
     background: var(--dark-background);
     color: var(--website-text);
+    border-color: var(--website-text);
 }
 
 .qrcode-mainPopup-btn svg {
     width: 17px;
     height: 17px;
 }
-.qrcode-mainPopup-btn.topLeft {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    padding: 4px;
+.qrcode-mainPopup-btn:hover {
+    background-color: black;
+    box-shadow: 0px 0px 10px black;
 }
-.qrcode-mainPopup-btn.topLeft svg {
-    width: 12px;
-    height: 12px;
+
+.qrcode-mainPopup-btn.light {
+    color: var(--website-light-text);
+    border-color: var(--website-light-text);
+}
+.qrcode-mainPopup-btn.yellow {
+    color: var(--lightning-yellow);
+    border-color: var(--lightning-yellow);
+}
+.qrcode-mainPopup-btn.white {
+    color: white;
+    border-color: white;
+}
+.qrcode-mainPopup-btn.no-action {
+    opacity: 0.75;
+    cursor: not-allowed;
 }
 
 .qrcode-mainPopup-close {
@@ -1105,27 +1120,11 @@ html {
     height: 29px;
     border-radius: 10px;
     border: 1px solid white;
-}
-.qrcode-mainPopup-close:hover {
-    box-shadow: 0px 0px 20px 3px black;
+    &:hover { box-shadow: 0px 0px 20px 3px black; }
 }
 .qrcode-mainPopup-close svg {
     width: 15px;
     height: 15px;
-}
-
-.qrcode-mainPopup-btn.light {
-    color: var(--website-light-text);
-}
-.qrcode-mainPopup-btn.yellow {
-    color: var(--lightning-yellow);
-}
-.qrcode-mainPopup-btn.white {
-    color: white;
-}
-.qrcode-mainPopup-btn:hover {
-    background-color: black;
-    box-shadow: 0px 0px 10px black;
 }
 
 .qrcode-mainPopup-btn_v2 {
