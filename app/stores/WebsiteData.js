@@ -27,12 +27,10 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     const scrollStore = useScrollStore();
     const styleStore = useStyleStore();
 
-    const { share, isSupported: shareSupported } = useShare();
-    const wakeLock = useWakeLock();
-
     /** @type {ShallowRef<HTMLElement>} This represents the website footer. */
     const webFooter = shallowRef(null);
     const webFooterVisibility = useElementVisibility(webFooter);
+    const wakeLock = useWakeLock();
 
     const mounted = ref(0);
     const menuOpen = ref(-1);
@@ -49,6 +47,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     const nullifyBodyClick = ref(false);
     const sharePopupToMenu = ref(false);
 
+    const shareSupported = ref(false);
     const copyImageSupported = ref(false);
     const copySvgSupported = ref(false);
     const saveAsSupported = ref(false);
@@ -128,6 +127,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         setSaveAsSupported();
 
         mounted.value = 1.2;
+        shareSupported.value = (Boolean(navigator) && hasVariable(navigator, 'canShare') && hasVariable(navigator, 'share'));
         copyImageSupported.value = ClipboardItem.supports("image/png");
         copySvgSupported.value = ClipboardItem.supports("image/svg+xml");
 
@@ -438,8 +438,8 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
      * @param {String} link The text to share.
      */
     async function shareText(text = PERSONAL_WEBSITE_LINK) {
-        if(!shareSupported) { return; }
-        await share({ text: ("Sharing Link From " + PERSONAL_WEBSITE_LINK + "\n" + text), title: "Sharing Text..." });
+        if(!shareSupported.value) { return; }
+        await navigator.share({ text: ("Sharing Link From " + PERSONAL_WEBSITE_LINK + "\n" + text), title: "Sharing Text..." });
     }
 
     /**
@@ -447,8 +447,8 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
      * @param {String} link The link to share.
      */
     async function shareLink(link = PERSONAL_WEBSITE_LINK) {
-        if(!shareSupported) { return; }
-        await share({ url: link, text: ("Sharing Link From " + PERSONAL_WEBSITE_LINK), title: "Sharing Link..." })
+        if(!shareSupported.value) { return; }
+        await navigator.share({ url: link, text: ("Sharing Link From " + PERSONAL_WEBSITE_LINK), title: "Sharing Link..." });
     }
 
     /**
@@ -456,8 +456,8 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
      * @param {File} file The file to share.
      */
     async function shareFile(file) {
-        if(!shareSupported) { return; }
-        await share({ files: [file], text: ("Sharing File From " + PERSONAL_WEBSITE_LINK), title: "Sharing File..." })
+        if(!shareSupported.value) { return; }
+        await navigator.share({ files: [file], text: ("Sharing File From " + PERSONAL_WEBSITE_LINK), title: "Sharing File..." });
     }
 
     /** This function toggles the wake lock for the website. */

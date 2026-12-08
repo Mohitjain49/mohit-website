@@ -124,7 +124,7 @@ export default defineNuxtConfig({
                 imports: [
                     { name: "clamp", as: "clampNumber" },
                     { name: "round", as: "roundNumber" },
-                    { name: "has", as: "hasVariable" }
+                    { name: "hasIn", as: "hasVariable" }
                 ]
             },
             { from: 'validator/es/lib/isURL', imports: [{ name: "default", as: "isStringUrl" }] },

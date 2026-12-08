@@ -97,43 +97,28 @@ async function setAllParticlesSettings(mounting = true) {
     } else {
         preliminaryChecksPassed.value = false;
         particlesOptionsCopy.value = props.particlesOptions;
-
         batteryLow.value = false;
         particlesHalved.value = false;
-
-        batteryLevelWatcher.pause();
-        batterySupportedWatcher.pause();
-        batteryChargingWatcher.pause();
     }
 
-    setParticlesBackgroundColor();
+    if(battery.isSupported.value) { await navigator.getBattery(); }
     await onBatteryStatusChange(false);
     await setParticlesDensity();
+
     preliminaryChecksPassed.value = true;
-
-    batteryLevelWatcher.resume();
-    batterySupportedWatcher.resume();
-    batteryChargingWatcher.resume();
-    onWebpageVisibilityChange();
+    await onWebpageVisibilityChange();
 }
-
-/** This returns whether the density property for a particles background exists. */
-function checkDensityExists() { return hasVariable(particlesOptionsCopy.value, 'particles.number.density.enable'); }
-
-/** This returns whether the number's "value" property for a particles background exists. */
-function checkParticlesNumberExists() { return hasVariable(particlesOptionsCopy.value, 'particles.number.value'); }
-
-/** This returns whether the number's "value" property for a particles background exists. */
-function checkParticlesBgColorExists() { return hasVariable(particlesOptionsCopy.value, 'background.color'); }
 
 /**
  * This function is responsible for changing the intensity of tsparticles depending on the battery status.
  * It's main purpose is to have the app take up less operating power if the user's laptop battery is low.
- * @param {Boolean} reset If true, this function resets the particles after the change.
+ * @param {Boolean} fromWatcher This indicates if a watcher is calling this function or not.
  * @returns A boolean indicating whether the particles need to be reset.
  */
-async function onBatteryStatusChange(reset = true) {
-    if(!battery.isSupported.value || !checkParticlesNumberExists()) { return false; }
+async function onBatteryStatusChange(fromWatcher = true) {
+    if(!battery.isSupported.value || !hasVariable(particlesOptionsCopy.value, 'particles.number.value')) { return false; }
+    if(fromWatcher && !preliminaryChecksPassed.value) { return false; }
+
     const prevStatus = batteryLow.value;
     batteryLow.value = (battery.level.value <= BATTERY_LOW_THRESHOLD && !battery.charging.value);
 
@@ -141,13 +126,13 @@ async function onBatteryStatusChange(reset = true) {
         particlesOptionsCopy.value.particles.number.value *= 0.5;
         particlesHalved.value = true;
 
-        if(reset) { await resetParticles(); }
+        if(fromWatcher) { await resetParticles(); }
         return true;
     } else if(!batteryLow.value && prevStatus && particlesHalved.value) {
         particlesOptionsCopy.value.particles.number.value *= 2;
         particlesHalved.value = false;
 
-        if(reset) { await resetParticles(); }
+        if(fromWatcher) { await resetParticles(); }
         return true;
     } else {
         return false;
@@ -162,14 +147,14 @@ function setParticlesBackgroundColor() {
 
     if(document.documentElement) {
         element.style.setProperty(BACKGROUND_COLOR_PROPERTY, window.getComputedStyle(document.documentElement).backgroundColor);
-    } else if(checkParticlesBgColorExists()) {
+    } else if(hasVariable(particlesOptionsCopy.value, 'background.color')) {
         element.style.setProperty(BACKGROUND_COLOR_PROPERTY, particlesOptionsCopy.value.background.color);
     }
 }
 
 /** This sets the "density" property of the TS Particles Background based on the viewport size. */
 async function setParticlesDensity() {
-    if(!checkDensityExists()) { return; }
+    if(!hasVariable(particlesOptionsCopy.value, 'particles.number.density.enable')) { return; }
     await styleStore.waitForFirstViewportCalculation();
 
     const heightSmall = (styleStore.cssViewportHeight < DISABLE_DENSITY_EDGE_LENGTH);
@@ -189,13 +174,9 @@ onBeforeUnmount(() => {
 });
 
 watch(() => props.particlesOptions, () => { setAllParticlesSettings(false); }, { immediate: false });
-const batteryLevelWatcher = watch(battery.level, () => { onBatteryStatusChange(true); }, { immediate: false });
-const batterySupportedWatcher = watch(battery.isSupported, () => { onBatteryStatusChange(true); }, { immediate: false });
-const batteryChargingWatcher = watch(battery.charging, () => { onBatteryStatusChange(true); }, { immediate: false });
-
-batteryLevelWatcher.pause();
-batterySupportedWatcher.pause();
-batteryChargingWatcher.pause();
+watch(battery.level, () => { onBatteryStatusChange(true); }, { immediate: false });
+watch(battery.isSupported, () => { onBatteryStatusChange(true); }, { immediate: false });
+watch(battery.charging, () => { onBatteryStatusChange(true); }, { immediate: false });
 </script>
 
 <style lang="scss">
