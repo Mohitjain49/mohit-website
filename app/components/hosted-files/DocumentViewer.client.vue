@@ -214,14 +214,14 @@ async function renderPDF() {
         if(renderAborted()) { return; }
         const page = await pdfDoc.value.getPage(i);
         const defaultViewport = page.getViewport({ scale: 1 });
+        const newPageScale = roundNumber((currentDocumentSize.value / defaultViewport.width), 5);
 
+        const viewport = page.getViewport({ scale: newPageScale });
         const pageElement = getPageElement(i);
+
         pageElement.setAttribute(CUSTOM_PDFJS_RAW_WIDTH_ATTRIBUTE, String(defaultViewport.width));
         pageElement.setAttribute(CUSTOM_PDFJS_RAW_HEIGHT_ATTRIBUTE, String(defaultViewport.height));
-
-        // Sets a properly scaled viewport so it works on every necessary size.
-        const viewport = page.getViewport({ scale: (currentDocumentSize.value / defaultViewport.width) });
-        setPdfPageScaleFactor(i);
+        pageElement.style.setProperty(PDFJS_SCALE_CSS_PROPERTY, String(newPageScale));
         addProgressOnPageRender();
 
         /** @type {HTMLCanvasElement} This is the canvas element that stores the image layer of a rendered PDF page. */
@@ -381,14 +381,14 @@ async function rerenderCanvases() {
             if(renderAborted()) { return; }
             const page = await pdfDoc.value.getPage(i);
             const defaultViewport = page.getViewport({ scale: 1 });
+            const newPageScale = roundNumber((currentDocumentSize.value / defaultViewport.width), 5);
 
+            const viewport = page.getViewport({ scale: newPageScale });
             const pageElement = getPageElement(i);
+
             pageElement.setAttribute(CUSTOM_PDFJS_RAW_WIDTH_ATTRIBUTE, String(defaultViewport.width));
             pageElement.setAttribute(CUSTOM_PDFJS_RAW_HEIGHT_ATTRIBUTE, String(defaultViewport.height));
-
-            // Sets a properly scaled viewport so it works on every necessary size.
-            const viewport = page.getViewport({ scale: (currentDocumentSize.value / defaultViewport.width) });
-            setPdfPageScaleFactor(i);
+            pageElement.style.setProperty(PDFJS_SCALE_CSS_PROPERTY, String(newPageScale));
 
             /** @type {HTMLCanvasElement} This is the canvas element that stores the image layer of a rendered PDF page. */
             var canvas = document.getElementById("pdf_canvas_" + i);
@@ -426,19 +426,6 @@ async function rerenderCanvases() {
 
         // This runs all the arrays of promises.
         for(let k = 0; k < numPromiseArrays; k++) { await Promise.all(pageRenderPromises[k]); }
-    } catch(e) {}
-}
-
-/**
- * This function sets the scale factor for a specific rendered Pdf Page.
- * @param {Number} index The index of the page to set.
- */
-function setPdfPageScaleFactor(index = 1) {
-    if(index < 1 || index > pages.value) { return; }
-    try {
-        const pageElement = getPageElement(index);
-        const newScaleFactor = (documentStore.customPdfWidth / parseFloat(pageElement.getAttribute(CUSTOM_PDFJS_RAW_WIDTH_ATTRIBUTE)));
-        if(newScaleFactor >= 0) { pageElement.style.setProperty(PDFJS_SCALE_CSS_PROPERTY, newScaleFactor); }
     } catch(e) {}
 }
 

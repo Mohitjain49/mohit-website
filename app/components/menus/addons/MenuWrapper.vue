@@ -1,7 +1,7 @@
 <template>
 <Transition :name="webData.websiteMenuTransition">
     <div v-show="webMenuOpen" :inert="!webMenuOpen" :class="webMenuClasses" :id="menuId">
-        <MenuEventActions v-if="webMenuOpen" @scrollable-change="(status) => { setMenuScrollable(status); }" />
+        <MenuEventActions v-if="(webMenuOpen && webData.fullyMounted)" @scrollable-change="(status) => { setMenuScrollable(status); }" />
         <div class="mohit-navMenu-closing-cover" v-show="!webMenuOpen"></div>
 
         <div class="mohit-navMenu-contents" data-lenis-prevent>

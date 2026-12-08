@@ -87,8 +87,6 @@ async function mountWebsiteMenuEventActions() {
     try {
         if(mounting.value) { return; }
         mounting.value = true;
-
-        await webData.waitForFullyMounted();
         await nextTick();
 
         if(!Boolean(websiteMenuElementChild.value)) { throw new Error("Website Menu Reference Not Found.") }
@@ -157,7 +155,9 @@ async function unmountWebsiteMenuEventActions() {
 
         cancelWebsiteMenuScrollbarActions();
         cancelMenuTransitionStyleUpdate();
+
         if(eventsAbortController != null) { eventsAbortController.abort(); }
+        eventsAbortController = null;
     } catch(e) {}
 }
 
@@ -355,7 +355,7 @@ function cancelMenuTransitionStyleUpdate() {
  * @param {Number} transform The translate Y value for the transform attribute.
  */
 function setWebsiteMenuTransitionStyles(opacity = 1, transform = 0) {
-    if(!import.meta.client || checkMenuElementNotRecorded()) { return; }
+    if(checkMenuElementNotRecorded()) { return; }
     websiteMenuElement.value.style.setProperty("--nav-menu-opacity", String(opacity));
     websiteMenuElement.value.style.setProperty("--nav-menu-transform", "translateY(" + String(transform) + "px)");
     transitionRafId = null;
@@ -366,7 +366,7 @@ function setWebsiteMenuTransitionStyles(opacity = 1, transform = 0) {
  * @param {Boolean} addTransitionToReset If true, this adds a transition to the reset.
  */
 function resetWebsiteMenuTransitionStyles(addTransitionToReset = false) {
-    if(!import.meta.client || checkMenuElementNotRecorded()) { return; }
+    if(checkMenuElementNotRecorded()) { return; }
     websiteMenuElement.value.style.setProperty("--nav-menu-transition-seconds", (addTransitionToReset ? "0.15s" : "0s"));
     cancelMenuTransitionStyleUpdate();
     setWebsiteMenuTransitionStyles();
