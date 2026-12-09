@@ -12,7 +12,7 @@
     </Transition>
 </div>
 
-<div v-show="coverPressed" class="webpage-cover-progressRing-container" :style="progressRingPosition">
+<div v-if="coverPressed" class="webpage-cover-progressRing-container" :style="progressRingPosition">
     <svg class="webpage-cover-progressRing" viewBox="0 0 30 30">
         <circle class="webpage-cover-progressRing-track" cx="15" cy="15" r="13.5"></circle>
         <circle class="webpage-cover-progressRing-indicator" :style="progressRingInnerFill" cx="15" cy="15" r="13.5"></circle>
@@ -29,6 +29,7 @@
 const CIRCUMFERENCE = 84.82;
 const FINAL_COUNT = 1250;
 const FINAL_COUNT_FOURTH = Math.ceil(FINAL_COUNT / 4);
+const FINAL_COUNT_ONE_PERCENT = Math.ceil(FINAL_COUNT / 100);
 
 /** @type {AbortController} This manages the event listeners needed for this component. */
 var eventsAbortController = null;
@@ -58,7 +59,8 @@ const animateProgressRing = computed(() => { return (counter.value > FINAL_COUNT
 const progressRingPosition = computed(() => {
     const leftVal = String((x.value - 15) * cssToWindowWidthRatio.value);
     const topVal = String((y.value - 15) * cssToWindowHeightRatio.value);
-    return { left: (leftVal + 'px'), top: (topVal + 'px') }
+    const boxShadow = ((counter.value > FINAL_COUNT_ONE_PERCENT) ? "0px 0px 10px 5px #000000" : "");
+    return { left: (leftVal + 'px'), top: (topVal + 'px'), boxShadow }
 });
 const progressRingInnerFill = computed(() => {
     return { strokeDashoffset: (CIRCUMFERENCE - ((counter.value / FINAL_COUNT) * CIRCUMFERENCE)) }
@@ -247,20 +249,22 @@ function incrementCount() {
     position: fixed;
     top: 0px;
     left: 0px;
-    width: 35px;
-    height: 35px;
+    width: 30px;
+    height: 30px;
     transform: rotate(-90deg);
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: none !important;
     z-index: 10000;
+    transition: box-shadow 0.25s;
+    border-radius: 15px;
 }
 
 .webpage-cover-progressRing {
     position: absolute;
-    top: 2.5px;
-    left: 2.5px;
+    top: 0px;
+    left: 0px;
     width: 30px;
     height: 30px;
     display: flex;

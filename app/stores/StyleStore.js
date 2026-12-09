@@ -139,15 +139,20 @@ export const useStyleStore = defineStore("style-store", () => {
         // This activates all the automated features in the Style Store.
         setCssLayoutElement();
         setTouchScreenMediaWatcher(true);
-        await startViewportRaf();
 
+        // This starts up the Viewport Raf, CSS Layout Observer, and Mouse Position Recorder.
+        await Promise.all([
+            enableCssLayoutObserver(),
+            enableMousePositionRecorder(),
+            startViewportRaf()
+        ]);
+
+        // This starts up features that rely on the Viewport Raf.
         await Promise.all([
             ((zoomCssSupported.value && onMobileDevice.value) ? enableDynamicZoomFactor() : null),
-            enableCssLayoutObserver(),
             enableTrueViewportVariables(),
-            enableBreakpoints(),
-            enableMousePositionRecorder(),
-        ])
+            enableBreakpoints()
+        ]);
 
         // This sets the style store as mounted.
         mounting.value = false;
