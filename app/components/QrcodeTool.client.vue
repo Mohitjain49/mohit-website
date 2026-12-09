@@ -22,28 +22,31 @@
         </div>
 
         <div class="qrcode-mainPopup-options">
-            <button v-if="(sharePopupMode == 0)" @click="webData.setQRCodePopup('filter')" class="qrcode-mainPopup-btn light" title="Remove All Hashes">
-                <FontAwesomeIcon icon="fa-filter" />
-            </button>
-            <a v-if="showOpenNewTabButton" :href="qrCodeLink" target="_blank" class="qrcode-mainPopup-btn white" :title="openNewTabButtonTitle">
-                <FontAwesomeIcon :icon="openNewTabButtonIcon" />
-            </a>
-            <a v-if="showInternalNavLink" target="_self" :href="internalShareLinkFullPath" class="qrcode-mainPopup-btn white"
+            <AnimatedIconButton v-if="(sharePopupMode == 0)" :faIcon="'fa-filter'"
+                class="qrcode-mainPopup-btn light" title="Remove All Hashes"
+                :handleClick="() => { webData.setQRCodePopup('filter'); }"
+            />
+            <AnimatedIconButton v-if="showOpenNewTabButton" :isAnchor="true" target="_blank" :href="qrCodeLink"
+                class="qrcode-mainPopup-btn white"
+                :faIcon="openNewTabButtonIcon"
+                :title="openNewTabButtonTitle"
+            />
+            <AnimatedIconButton v-if="showInternalNavLink" :isAnchor="true" target="_self" :href="internalShareLinkFullPath"
+                class="qrcode-mainPopup-btn white"
+                :faIcon="'fa-diamond-turn-right'"
                 :title="internalShareLinkTitle"
-                @click="(event) => { navigateToInternalShareLink(event); }">
+                :handleClick="(event) => { navigateToInternalShareLink(event); }"
+            />
 
-                <FontAwesomeIcon icon="fa-diamond-turn-right" />
-            </a>
-
-            <button @click="copyQRCodeLink()" class="qrcode-mainPopup-btn light" :title="copyLinkTitle" v-action-cursor="actions.copy">
-                <FontAwesomeActionIcon :baseIcon="'fa-link'" :status="actions.copy" />
-            </button>
-            <button v-if="showCustomLinkShare" @click="shareQRCodeLink()"
-                class="qrcode-mainPopup-btn light"
-                :title="shareLinkTitle" v-action-cursor="actions.share">
-
-                <FontAwesomeActionIcon :baseIcon="'fa-share'" :status="actions.share" />
-            </button>
+            <AnimatedActionIconButton class="qrcode-mainPopup-btn light" :baseIcon="'fa-link'" :title="copyLinkTitle"
+                :handleClick="() => { copyQRCodeLink(); }"
+                :status="actions.copy" v-action-cursor="actions.copy"
+            />
+            <AnimatedActionIconButton v-if="showCustomLinkShare" class="qrcode-mainPopup-btn light"
+                :handleClick="() => { shareQRCodeLink(); }"
+                :baseIcon="'fa-share'" :title="shareLinkTitle"
+                :status="actions.share" v-action-cursor="actions.share"
+            />
             
             <div v-if="(sharePopupMode != 2)" class="qrcode-mainPopup-btn_v2">
                 <AnimatedIconButton class="qrcode-mainPopup-btn" :faIcon="'fa-comment-nodes'" :hoverAnimation="'flip'"
@@ -54,13 +57,11 @@
 
                 <Transition name="fade-transition">
                     <div v-show="showLinkShareOptions" :inert="!showLinkShareOptions" class="qrcode-image-options">
-                        <button v-if="webData.shareSupported" class="qrcode-mainPopup-btn light"
-                            @click="shareQRCodeLink()"
-                            :title="shareLinkTitle"
-                            v-action-cursor="actions.share">
-
-                            <FontAwesomeActionIcon :baseIcon="'fa-share'" :status="actions.share" />
-                        </button>
+                        <AnimatedActionIconButton v-if="webData.shareSupported" class="qrcode-mainPopup-btn light"
+                            :handleClick="() => { shareQRCodeLink(); }"
+                            :baseIcon="'fa-share'" :title="shareLinkTitle"
+                            :status="actions.share" v-action-cursor="actions.share"
+                        />
                         <AnimatedIconButton :isAnchor="true" :href="shareEmail" :faIcon="'fa-envelope'"
                             class="qrcode-mainPopup-btn"
                             title="Share This Link By Email!"
@@ -92,36 +93,31 @@
                 />
                 <Transition name="fade-transition">
                     <div v-show="showQrcodeOptions" :inert="!showQrcodeOptions" class="qrcode-image-options">
-                        <button v-if="webData.shareSupported" @click="shareQRCode()"
-                            class="qrcode-mainPopup-btn yellow"
-                            :title="shareImageTitle" v-action-cursor="actions.shareImage">
-
-                            <FontAwesomeActionIcon :baseIcon="'fa-share'" :status="actions.shareImage" />
-                        </button>
-                        <button @click="downloadQRCode()" class="qrcode-mainPopup-btn yellow"
-                            :title="downloadImageTitle"
-                            v-action-cursor="actions.downloadImage">
-
-                            <FontAwesomeActionIcon :baseIcon="'fa-download'" :status="actions.downloadImage" />
-                        </button>
-                        <button v-if="webData.saveAsSupported" @click="saveQRCode()"
-                            class="qrcode-mainPopup-btn yellow"
-                            :title="saveImageTitle" v-action-cursor="actions.saveImage">
-
-                            <FontAwesomeActionIcon :baseIcon="'fa-floppy-disk'" :status="actions.saveImage" />
-                        </button>
-                        <button v-if="qrcodeImageCopySupported" @click="copyQRCode()"
-                            class="qrcode-mainPopup-btn yellow"
-                            :title="copyImageTitle" v-action-cursor="actions.copyImage">
-
-                            <FontAwesomeActionIcon :baseIcon="'fa-clone'" :status="actions.copyImage" />
-                        </button>
-                        <button v-if="iframeSupported" @click="printQRCode()"
-                            class="qrcode-mainPopup-btn yellow"
-                            :title="printImageTitle" v-action-cursor="actions.printImage">
-
-                            <FontAwesomeActionIcon :baseIcon="'fa-print'" :status="actions.printImage" />
-                        </button>
+                        <AnimatedActionIconButton v-if="webData.shareSupported" class="qrcode-mainPopup-btn yellow"
+                            :handleClick="() => { shareQRCode(); }"
+                            :baseIcon="'fa-share'" :title="shareImageTitle"
+                            :status="actions.shareImage" v-action-cursor="actions.shareImage"
+                        />
+                        <AnimatedActionIconButton class="qrcode-mainPopup-btn yellow"
+                            :handleClick="() => { downloadQRCode(); }"
+                            :baseIcon="'fa-download'" :title="downloadImageTitle"
+                            :status="actions.downloadImage" v-action-cursor="actions.downloadImage"
+                        />
+                        <AnimatedActionIconButton v-if="webData.saveAsSupported" class="qrcode-mainPopup-btn yellow"
+                            :handleClick="() => { saveQRCode(); }"
+                            :baseIcon="'fa-floppy-disk'" :title="saveImageTitle"
+                            :status="actions.saveImage" v-action-cursor="actions.saveImage"
+                        />
+                        <AnimatedActionIconButton v-if="qrcodeImageCopySupported" class="qrcode-mainPopup-btn yellow"
+                            :handleClick="() => { copyQRCode(); }"
+                            :baseIcon="'fa-clone'" :title="copyImageTitle"
+                            :status="actions.copyImage" v-action-cursor="actions.copyImage"
+                        />
+                        <AnimatedActionIconButton v-if="iframeSupported" class="qrcode-mainPopup-btn yellow"
+                            :handleClick="() => { printQRCode(); }"
+                            :baseIcon="'fa-print'" :title="printImageTitle"
+                            :status="actions.printImage" v-action-cursor="actions.printImage"
+                        />
                         <AnimatedIconButton v-if="qrcodeUrlCreated" :isAnchor="true" :href="qrCodeURL" target="mohit-qrcode"
                             :faIcon="'fa-arrow-up-right-from-square'"
                             class="qrcode-mainPopup-btn white"
@@ -173,7 +169,7 @@ const SAVE_FILE_OPTIONS = [
     { description: "JPEG Image", accept: { 'image/jpeg': ['.jpg', '.jpeg'] }},
     { description: "WebP Image", accept: { 'image/webp': ['.webp'] }},
     { description: "SVG Image", accept: { 'image/svg+xml': ['.svg'] }},
-]
+];
 
 const IMAGE_STATUS = ['png', 'svg'];
 const DEFAULT_IMAGE_FILENAME = "Mohit_Website_QRCode";

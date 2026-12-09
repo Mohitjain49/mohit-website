@@ -329,7 +329,7 @@ function onMenuPointerUp() {
         undoMenuSwipe(true);
     } else {
         const largeSwipeUp = (closeSwipePercent.value >= 0.9);
-        const fastSwipeUp = (((mouseY.value - startY.value) < 0) && ((performance.now() - startSwipeTime.value) < 500));
+        const fastSwipeUp = (((mouseY.value - startY.value) < -10) && ((performance.now() - startSwipeTime.value) < 500));
 
         if(largeSwipeUp || fastSwipeUp) {
             webData.closeNavMenu();

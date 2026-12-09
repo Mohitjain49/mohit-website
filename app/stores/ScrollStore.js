@@ -263,7 +263,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
         isScrollingTimeout = setTimeout(() => {
             isScrolling.value = false;
             isScrollingTimeout = null;
-        }, 1000)
+        }, 1000);
     }
 
     /**

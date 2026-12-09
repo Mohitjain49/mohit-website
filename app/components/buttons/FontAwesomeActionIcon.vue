@@ -1,7 +1,7 @@
 <template>
 <img v-if="useBrowserPrintIcon" :src="standard_print_icon" draggable="false" />
 <FontAwesomeIcon v-else-if="useTimeoutIcon" :icon="(TIMEOUT_STATUS_ICONS[timeoutIconNum] ?? 'fa-hourglass-end')" />
-<FontAwesomeIcon v-else :class="classes" :icon="statusIcon" :spin-pulse="(status == 1)" :style="{ color: (status == 5 ? 'red' : '') }" />
+<FontAwesomeIcon v-else :icon="statusIcon" :spin-pulse="(status == 1)" :style="{ color: (status == 5 ? 'red' : '') }" />
 </template>
 
 <script setup>
@@ -13,11 +13,10 @@ const props = defineProps({
     status: { type: Number, default: 0 },
     baseIcon: { type: String, default: "fa-circle-question" },
     fallbackIcon: { type: String, default: "fa-circle-question" },
-    browserPrint: { type: Boolean, default: false },
-    classes: { type: Array, default: [''] }
+    browserPrint: { type: Boolean, default: false }
 });
 
-const { status, baseIcon, fallbackIcon, browserPrint, classes } = toRefs(props);
+const { status, baseIcon, fallbackIcon, browserPrint } = toRefs(props);
 const timeoutIconNum = ref(0);
 const timeoutIconSetter = useIntervalFn(() => { incrementTimeoutIconNum(); }, 333, { immediate: false });
 
