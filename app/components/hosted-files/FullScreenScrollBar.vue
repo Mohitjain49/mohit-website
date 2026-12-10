@@ -153,6 +153,16 @@ function getFsElement() { return document.getElementById(props.fsElementId); }
 /** This returns a boolean on whether the Full Screen Element is Present and Connected. */
 function checkFsElementNotRecorded() { return !(Boolean(fsElement.value) && Boolean(fsElement.value.isConnected)); }
 
+/**
+ * This function returns a boolean on whether to stop a scrollbar action based on the pointerdown event and other actions.
+ * @param {PointerEvent} event The event fired by the user's action.
+ */
+function stopScrollbarAction(event = null) {
+    if(!event || (event.pointerType !== "mouse") || (event.button == 2)) { return true; }
+    if(checkFsElementNotRecorded() || mousePressedOnThumb.value || (mousePressedOnArrow.value != 0)) { return true; }
+    return false;
+}
+
 /** This function scrolls the FS Element when the mouse moves. */
 function scrollFsElementOnMouseMove() {
     if(checkFsElementNotRecorded() || !mousePressedOnThumb.value || scrollProgress.value.show) { return; }
@@ -232,8 +242,7 @@ function scrollRepeatedly() {
  * @param {PointerEvent} event The event fired by the user's action.
  */
 function onScrollbarBodyPointerDown(event = null) {
-    if(!event || event.pointerType !== "mouse") { return; }
-    if(checkFsElementNotRecorded() || mousePressedOnThumb.value || (mousePressedOnArrow.value != 0)) { return; }
+    if(stopScrollbarAction(event)) { return; }
     focusOnFsElement(event);
 
     const yPoint = ((event.clientY || mouseY.value) * styleStore.cssToWindowHeightRatio);
@@ -250,7 +259,7 @@ function onScrollbarBodyPointerDown(event = null) {
  * @param {PointerEvent} event The event on holding the button down.
  */
 function onFsThumbDown(event) {
-    if(checkFsElementNotRecorded() || !event || event.pointerType !== "mouse" || mousePressedOnArrow.value != 0) { return; }
+    if(stopScrollbarAction(event)) { return; }
     mousePressedOnThumb.value = true;
     startY.value = (event.clientY || mouseY.value);
     startScrollTop.value = fsElement.value.scrollTop;
@@ -265,7 +274,7 @@ function onFsThumbDown(event) {
  * @param {"up" | "down"} type The direction of the arrow bing held.
  */
 function onArrowButtonPointerDown(event, type = "up") {
-    if(!event || event.pointerType !== "mouse" || mousePressedOnThumb.value || mousePressedOnArrow.value != 0) { return; }
+    if(stopScrollbarAction(event)) { return; }
     mousePressedOnArrow.value = ((type === "up") ? -1 : ((type === "down") ? 1 : 0));
     if(!scrollStore.scrollKeyPressed) { scrollStore.scrollByIncrement((mousePressedOnArrow.value * 40), true); }
 

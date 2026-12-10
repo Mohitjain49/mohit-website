@@ -609,14 +609,25 @@
     }
 }
 
+.webMenu-scrollbar-thumb-wrapper {
+    width: 100% !important;
+    height: fit-content;
+    background-color: transparent;
+    position: relative;
+    border-radius: 0px; 
+}
+.webMenu-scrollbar-thumb-wrapper:hover .inner {
+    background-color: var(--website-light-text);
+}
+
 .mohit-webMenu-scrollBar-body .inner {
     width: 60% !important;
+    height: 100% !important;
     background-color: var(--website-text);
     transition: var(--default-transition), scale 0.15s;
     position: relative;
     left: 20% !important;
     border-radius: 30px;
-    &:hover { background-color: var(--website-light-text); }
 }
 .mohit-webMenu-scrollBar-body.active .inner {
     background-color: var(--website-light-text);

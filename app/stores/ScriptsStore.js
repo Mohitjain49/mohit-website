@@ -20,6 +20,7 @@ const SCRIPT_FILE_SIZE_COPY_ACTION_TITLES = ["Copy File Size", "Copying File Siz
 export const useScriptsStore = defineStore("scripts-store", () => {
     const SCRIPT_HTML_ID = "mohit-scriptPage-code";
     const SCRIPT_LINE_BUTTON_CLASS = "mohit-scriptPage-code-lineNum-innerButton";
+    const EXPECTED_LINE_OPTIONS_HEIGHT = 120;
 
     /** This stores basic object data for each of the scripts hosted on my website. */
     const scripts = [
@@ -445,31 +446,46 @@ export const useScriptsStore = defineStore("scripts-store", () => {
      */
     function placeLineOptionsOnCode(lineNum = -1) {
         const element = getLineElement(lineNum);
-        if(element == null) { return; }
+        const preElement = document.getElementById(SCRIPT_HTML_ID);
+        if(!Boolean(element) || !Boolean(preElement)) { return; }
 
-        const rect = element.querySelector(".mohit-scriptPage-code-lineNum")?.getBoundingClientRect();
-        if(!rect) { return; }
+        const rect = element.getBoundingClientRect();
+        const preRect = preElement.getBoundingClientRect();
+        if(!Boolean(rect) || !Boolean(preRect)) { return; }
 
         const heightRatio = styleStore.cssToWindowHeightRatio;
-        const lineOptionsPosition = ((rect.top + (170 / heightRatio)) * heightRatio);
-        const optionsAboveViewport = (lineOptionsPosition > styleStore.cssViewportHeight);
+        const lineOptionsPositionBelow = ((rect.top * heightRatio) + EXPECTED_LINE_OPTIONS_HEIGHT + (rect.height * heightRatio) + 30);
+        const lineOptionsPositionAbove = ((rect.top * heightRatio) - EXPECTED_LINE_OPTIONS_HEIGHT - 10);
+    
+        const canBeBelow = (lineOptionsPositionBelow <= styleStore.cssViewportHeight);
+        const mustBeBelow = (lineOptionsPositionAbove < ((preRect.top + 10) * heightRatio));
 
-        const preElement = document.getElementById(SCRIPT_HTML_ID);
-        var optionsAbovePre = false;
-
-        if(Boolean(preElement)) {
-            const preElementBottomRect = ((preElement.getBoundingClientRect().bottom - 10) * heightRatio);
-            optionsAbovePre = (lineOptionsPosition > preElementBottomRect);
-            
-            if(preElementBottomRect < 325) {
-                closeLineOptions();
-                scrollStore.scrollByIncrement(((-325 + preElementBottomRect) / heightRatio), false);
-                sleep(100).then(() => { setLineOptions(lineNum, true); });
-            }
+        const canBeAbove = (lineOptionsPositionAbove >= 0);
+        const mustBeAbove = (lineOptionsPositionBelow > ((preRect.bottom - 10) * heightRatio));
+        const shouldBeAbove = (canBeAbove && !canBeBelow && !mustBeBelow);
+        const viewportVerySmall = (!canBeAbove && !canBeBelow && !mustBeBelow);
+        
+        if(!canBeBelow && mustBeBelow) {
+            scrollForLineOptions(lineNum, (rect.top - (90 / heightRatio)));
+        } else if(!canBeAbove && mustBeAbove) {
+            scrollForLineOptions(lineNum, (rect.top - ((EXPECTED_LINE_OPTIONS_HEIGHT + 10) / heightRatio)));
+        } else if(viewportVerySmall) {
+            scrollForLineOptions(lineNum, (rect.bottom + (10 / heightRatio) - styleStore.viewportHeight));
         }
 
         // Based on the numbers above, this will determine if the line options menu appears above or below the line of code.
-        lineOptions.value.extraClass = ((optionsAboveViewport || optionsAbovePre) ? "above-num" : "below-num");
+        lineOptions.value.extraClass = ((mustBeAbove || shouldBeAbove || viewportVerySmall) ? "above-num" : "below-num");
+    }
+
+    /**
+     * This helper function performs a scroll if it is needed to properly display the line options menu.
+     * @param {Number} lineNum The code line number to open the menu for.
+     * @param {Number} scrollIncrement The increment to scroll.
+     */
+    function scrollForLineOptions(lineNum = 0, scrollIncrement = 0) {
+        closeLineOptions();
+        scrollStore.scrollByIncrement(scrollIncrement, false);
+        sleep(100).then(() => { setLineOptions(lineNum, true); });
     }
 
     /**

@@ -2,7 +2,9 @@
 <div ref="addon-reference" class="mohit-navMenu-addon-child-element"></div>
 <div v-show="webMenuScrollable" class="mohit-webMenu-scrollBar" @contextmenu="(event) => { onScrollBarContextMenu(event); }">
     <div ref="web-menu-scrollbar-body" :class="menuScrollbarBodyClasses">
-        <div ref="web-menu-scrollbar-thumb" class="inner" :style="scrollbarThumbStyle"></div>
+        <div ref="web-menu-scrollbar-thumb" class="webMenu-scrollbar-thumb-wrapper" :style="scrollbarThumbStyle">
+            <div class="inner"></div>
+        </div>
     </div>
 </div>
 </template>
@@ -433,12 +435,21 @@ function focusOnMenuContents(event = null) {
 }
 
 /**
+ * This function returns a boolean on whether to stop a scrollbar action based on the pointerdown event and other actions.
+ * @param {PointerEvent} event The event fired by the user's action.
+ */
+function stopScrollbarAction(event = null) {
+    if(!event || (event.pointerType !== "mouse") || (event.button == 2)) { return true; }
+    if(checkContentsNotRecorded() || scrollbarThumbPressed.value) { return true; }
+    return false;
+}
+
+/**
  * This function runs when a pointer dwon event is fired with the scrollbar body.
  * @param {PointerEvent} event The pointer event.
  */
 function onScrollbarBodyPointerDown(event = null) {
-    if(!event || (event.pointerType !== "mouse")) { return; }
-    if(scrollbarThumbPressed.value || checkContentsNotRecorded()) { return; }
+    if(stopScrollbarAction(event)) { return; }
     focusOnMenuContents(event);
 
     const yPoint = (event.offsetY * styleStore.cssToWindowHeightRatio);
@@ -455,7 +466,7 @@ function onScrollbarBodyPointerDown(event = null) {
  * @param {PointerEvent} event The pointer event.
  */
 function onScrollbarThumbPointerDown(event = null) {
-    if(!event || event.pointerType !== "mouse" || checkContentsNotRecorded()) { return; }
+    if(stopScrollbarAction(event)) { return; }
     scrollbarThumbPressed.value = true;
     startY.value = (event.clientY || mouseY.value);
     startScrollTop.value = websiteMenuContents.value.scrollTop;
