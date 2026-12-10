@@ -12,8 +12,10 @@
     <button :id="SCROLLBAR_TOP_BUTTON_ID" :class="topArrowClasses" no-sound>
         <FontAwesomeIcon icon="fa-play" :rotation="'270'" />
     </button>
-    <div class="mohit-scrollBar-body">
-        <div :id="SCROLLBAR_THUMB_ID" :class="thumbClasses" :style="scrollbarThumbStyle"></div>
+    <div :id="SCROLLBAR_BODY_ID" class="mohit-scrollBar-body">
+        <div :id="SCROLLBAR_THUMB_ID" class="mohit-scrollBar-thumb-wrapper" :style="scrollbarThumbStyle">
+            <div :class="thumbClasses"></div>
+        </div>
     </div>
     <button :id="SCROLLBAR_BOTTOM_BUTTON_ID" :class="bottomArrowClasses" no-sound>
         <FontAwesomeIcon icon="fa-play" :rotation="'90'" />
@@ -22,6 +24,7 @@
 </template>
 
 <script setup>
+const SCROLLBAR_BODY_ID = "fs-scrollbar-main-body";
 const SCROLLBAR_THUMB_ID = "fs-scrollbar-thumb";
 const SCROLLBAR_TOP_BUTTON_ID = "fs-scrollbar-top-button";
 const SCROLLBAR_BOTTOM_BUTTON_ID = "fs-scrollbar-bottom-button";
@@ -113,10 +116,14 @@ onMounted(async () => {
     if(!webData.pointerEventsSupported) { return; }
 
     // This section sets up the event listeners so that users can use the scroll bar like a normal website scroll bar.
+    const scrollbarBodyElement = document.getElementById(SCROLLBAR_BODY_ID);
     const thumbElement = document.getElementById(SCROLLBAR_THUMB_ID);
     const arrowDownElement = document.getElementById(SCROLLBAR_BOTTOM_BUTTON_ID);
     const arrowUpElement = document.getElementById(SCROLLBAR_TOP_BUTTON_ID);
 
+    if(Boolean(scrollbarBodyElement)) {
+        scrollbarBodyElement.addEventListener("pointerdown", (event) => { onScrollbarBodyPointerDown(event); }, { signal });
+    }
     if(Boolean(thumbElement)) {
         thumbElement.addEventListener("pointerdown", (event) => { onFsThumbDown(event); }, { signal });
     }
@@ -221,6 +228,24 @@ function scrollRepeatedly() {
 }
 
 /**
+ * This function runs when the holds their pointer down on the scrollbar body.
+ * @param {PointerEvent} event The event fired by the user's action.
+ */
+function onScrollbarBodyPointerDown(event = null) {
+    if(!event || event.pointerType !== "mouse") { return; }
+    if(checkFsElementNotRecorded() || mousePressedOnThumb.value || (mousePressedOnArrow.value != 0)) { return; }
+    focusOnFsElement(event);
+
+    const yPoint = ((event.clientY || mouseY.value) * styleStore.cssToWindowHeightRatio);
+    const scrollHeight = fsElement.value.scrollHeight;
+    const clientHeight = fsElement.value.clientHeight;
+    
+    const scrollPositionPct = roundNumber(((yPoint / clientHeight) - (fsClientInView.value / 200)), 2);
+    const finalScrollPosition = clampNumber((scrollPositionPct * scrollHeight), 0, (scrollHeight - clientHeight));
+    scrollStore.triggerRawLenisScroll(finalScrollPosition, true);
+}
+
+/**
  * This function is triggered when the user holds down the FS scrollbar thumb.
  * @param {PointerEvent} event The event on holding the button down.
  */
@@ -281,6 +306,7 @@ function focusOnFsElement(event = null) {
 
     element.focus();
     event.preventDefault();
+    event.stopPropagation();
 }
 
 /**
@@ -349,13 +375,30 @@ function onScrollProgressChange(newValue, oldValue) {
     padding: 0px;
 }
 
+.mohit-scrollBar-thumb-wrapper {
+    width: 100% !important;
+    height: fit-content;
+    background-color: transparent;
+    position: relative;
+    border-radius: 0px; 
+}
+.mohit-scrollBar-thumb-wrapper:hover .inner {
+    background-color: var(--website-light-text);
+}
+
 .mohit-scrollBar-body .inner {
     width: 60% !important;
+    height: 100% !important;
     background-color: var(--website-text);
     transition: var(--default-transition), scale 0.15s;
     position: relative;
     left: 20% !important;
     border-radius: 30px;
+
+    &.active {
+        background-color: var(--website-light-text);
+        scale: 0.8 1.0;
+    }
 }
 .mohit-scrollBar.touch .mohit-scrollBar-body .inner {
     border-radius: 0px;
@@ -367,14 +410,6 @@ function onScrollProgressChange(newValue, oldValue) {
 
 .mohit-scrollBar.touch .mohit-scrollBar-body .inner.is-scrolling { opacity: 1; }
 .mohit-scrollBar.touch .mohit-scrollBar-body .inner:not(.is-scrolling) { transition: opacity 0.5s; }
-
-.mohit-scrollBar-body .inner:hover {
-    background-color: var(--website-light-text);
-}
-.mohit-scrollBar-body .inner.active {
-    background-color: var(--website-light-text);
-    scale: 0.8 1.0;
-}
 
 .mohit-scrollBar.touch button {
     display: none !important;

@@ -375,11 +375,21 @@ export const useScrollStore = defineStore("scroll-store", () => {
      * @param {Number} increment The increment scroll.
      * @param {Boolean} smooth If true, the increment scroll will be very smooth.
      */
-    function scrollByIncrement(increment, smooth = false) {
+    function scrollByIncrement(increment = 0, smooth = false) {
         if(!verifyAutoscroll() || styleStore.hideOverflow) { return; }
-        lenis.scrollTo((lenis.scroll + increment),
-            { immediate: !smooth, force: true, easing: (time) => { return time; }, duration: 0.15 }
-        );
+        const yValue = Number(lenis.scroll + increment);
+        lenis.scrollTo(yValue, { immediate: !smooth, force: true, easing: (time) => { return time; }, duration: 0.15 });
+        webData.closeNavMenu();
+    }
+
+    /**
+     * This function scrolls with a raw Y value as a parameter.
+     * @param {Number} yValue The value to scroll to.
+     * @param {Boolean} smooth If true, the scroll will be very smooth.
+     */
+    function triggerRawLenisScroll(yValue = 0, smooth = false) {
+        if(!verifyAutoscroll() || styleStore.hideOverflow) { return; }
+        lenis.scrollTo(yValue, { immediate: !smooth, force: true, easing: (time) => { return time; }, duration: 0.15 });
         webData.closeNavMenu();
     }
 
@@ -461,6 +471,6 @@ export const useScrollStore = defineStore("scroll-store", () => {
     return { mounted, scrollProgress, isAutoScrolling, isScrolling, scrollKeyPressed, lockScroll,
         mountScrollStore, unmountScrollStore, cancelAutoscroll, setScrollLockArray,
         waitForAutoScroll, waitForMounted, onScrollStoreFullScreenChange, resizeLenisInstance,
-        scrollToId, scrollToTop, scrollToTarget, scrollByIncrement
+        scrollToId, scrollToTop, scrollToTarget, scrollByIncrement, triggerRawLenisScroll
     }
 });

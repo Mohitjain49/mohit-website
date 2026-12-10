@@ -115,8 +115,8 @@ function checkComponentStayVisible(event = null) {
     const eventType = event.type;
 
     if(clickOnLine) {
-        if((eventType === "pointerdown") && (event.pointerType !== "mouse" || event.buttons == 1)) { return; }
-        if(eventType === "mousedown" && event.buttons == 1) { return; }
+        if((eventType === "pointerdown") && (event.pointerType !== "mouse" || event.button == 0)) { return; }
+        if(eventType === "mousedown" && event.button == 0) { return; }
         if(eventType === "touchstart") { return; }
     }
 

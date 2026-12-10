@@ -1,7 +1,7 @@
 <template>
 <div ref="addon-reference" class="mohit-navMenu-addon-child-element"></div>
 <div v-show="webMenuScrollable" class="mohit-webMenu-scrollBar" @contextmenu="(event) => { onScrollBarContextMenu(event); }">
-    <div :class="['mohit-webMenu-scrollBar-body', (scrollbarThumbPressed ? 'active' : '')]">
+    <div ref="web-menu-scrollbar-body" :class="menuScrollbarBodyClasses">
         <div ref="web-menu-scrollbar-thumb" class="inner" :style="scrollbarThumbStyle"></div>
     </div>
 </div>
@@ -26,6 +26,7 @@ const { mouseY, cssToWindowHeightRatio } = storeToRefs(styleStore);
 
 const websiteMenuElementChild = useTemplateRef('addon-reference');
 const websiteMenuScrollbarThumb = useTemplateRef('web-menu-scrollbar-thumb');
+const websiteMenuScrollbarBody = useTemplateRef('web-menu-scrollbar-body');
 
 /** @type {ShallowRef<HTMLDivElement>} This is the main website menu element to use for this component. */
 const websiteMenuElement = shallowRef(null);
@@ -65,6 +66,11 @@ const scrollbarThumbStyle = computed(() => {
     const inView = menuClientInView.value;
     const topNum = String(webMenuScrollable.value ? ((verticalScrollPercent.value / inView) * (100 - inView)) : 0);
     return { height: (String(inView) + "%"), transform: ("translateY(" + topNum + "%)") }
+});
+
+/** These are the classes for the website menu scrollbar. */
+const menuScrollbarBodyClasses = computed(() => {
+    return ['mohit-webMenu-scrollBar-body', (scrollbarThumbPressed.value ? 'active' : '')];
 });
 
 /** This manages a Raf Loop that sets certain elements in this component given the Website Menu's Properties. */
@@ -132,8 +138,11 @@ async function mountWebsiteMenuEventActions() {
             window.addEventListener("blur", () => { cancelSwipeActionOnEvent(); }, { signal });
 
             // This sets a group of event listeners that can let the user interact with the menu's custom scrollbar.
+            if(!Boolean(websiteMenuScrollbarBody.value)) { throw new Error("Website Menu Scrollbar Body Element Not Found."); }
+            websiteMenuScrollbarBody.value.addEventListener("pointerdown", (event) => { onScrollbarBodyPointerDown(event); }, { signal });
+
             if(!Boolean(websiteMenuScrollbarThumb.value)) { throw new Error("Website Menu Scrollbar Thumb Element Not Found."); }
-            websiteMenuScrollbarThumb.value.addEventListener("pointerdown", (event) => { onWebsiteMenuScrollbarPointerDown(event); }, { signal });
+            websiteMenuScrollbarThumb.value.addEventListener("pointerdown", (event) => { onScrollbarThumbPointerDown(event); }, { signal });
 
             window.addEventListener("pointerup", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
             window.addEventListener("pointercancel", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
@@ -413,10 +422,39 @@ function setEventLocks(disable = true) {
 }
 
 /**
- * This function runs when a pointer event is fired with the scrollbar.
+ * This function runs on a pointer down event and lets a user focus on the website menu contents.
  * @param {PointerEvent} event The pointer event.
  */
-function onWebsiteMenuScrollbarPointerDown(event = null) {
+function focusOnMenuContents(event = null) {
+    if(!event || checkContentsNotRecorded()) { return; }
+    websiteMenuContents.value.focus();
+    event.preventDefault();
+    event.stopPropagation();
+}
+
+/**
+ * This function runs when a pointer dwon event is fired with the scrollbar body.
+ * @param {PointerEvent} event The pointer event.
+ */
+function onScrollbarBodyPointerDown(event = null) {
+    if(!event || (event.pointerType !== "mouse")) { return; }
+    if(scrollbarThumbPressed.value || checkContentsNotRecorded()) { return; }
+    focusOnMenuContents(event);
+
+    const yPoint = (event.offsetY * styleStore.cssToWindowHeightRatio);
+    const scrollHeight = websiteMenuContents.value.scrollHeight;
+    const clientHeight = websiteMenuContents.value.clientHeight;
+    
+    const scrollPositionPct = roundNumber(((yPoint / clientHeight) - (menuClientInView.value / 200)), 2);
+    const finalScrollPosition = clampNumber((scrollPositionPct * scrollHeight), 0, (scrollHeight - clientHeight));
+    websiteMenuContents.value.scrollTo({ top: finalScrollPosition, left: 0, behavior: "smooth" });
+}
+
+/**
+ * This function runs when a pointer down event is fired with the scrollbar thumb.
+ * @param {PointerEvent} event The pointer event.
+ */
+function onScrollbarThumbPointerDown(event = null) {
     if(!event || event.pointerType !== "mouse" || checkContentsNotRecorded()) { return; }
     scrollbarThumbPressed.value = true;
     startY.value = (event.clientY || mouseY.value);
@@ -424,10 +462,7 @@ function onWebsiteMenuScrollbarPointerDown(event = null) {
 
     setEventLocks(true);
     webData.bypassBodyClick();
-
-    websiteMenuContents.value.focus();
-    event.preventDefault();
-    event.stopPropagation();
+    focusOnMenuContents(event);
 }
 
 /** This cancels the website menu's scrollbar actions. */
