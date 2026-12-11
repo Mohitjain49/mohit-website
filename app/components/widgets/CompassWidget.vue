@@ -1,5 +1,5 @@
 <template>
-<Transition name="compass-widget-transition" appear>
+<Transition name="primary-widgets-transition" appear>
     <AnimatedIconButton v-if="webData.compassMenuMounted" title="Navigate This Page" :faIcon="'fa-compass'"
         :class="['compass-widget', props.htmlClass]"
         :handleClick="() => { openCompass(); }"
@@ -52,21 +52,5 @@ function openCompass() {
 .compass-widget.blue {
     color: var(--blue-one);
     border-color: var(--blue-one);
-}
-
-.compass-widget-transition-enter-active, .compass-widget-transition-leave-active {
-    transition: opacity 0.5s, transform 0.5s !important;
-}
-.compass-widget-transition-enter-from, .compass-widget-transition-leave-to {
-    opacity: 0;
-    transform: translateY(74px);
-    user-select: none;
-    pointer-events: none;
-    touch-action: none;
-    interactivity: inert;
-}   
-.compass-widget-transition-enter-to, .compass-widget-transition-leave-from {
-    opacity: 1;
-    transform: translateY(0px);
 }
 </style>

@@ -30,7 +30,9 @@
     <WebCover v-if="showFsWebCover" :zIndex="500" />
     <WebFooter v-if="!fullScreenSet" />
     <ParticlesBackground :particles-options="DOCUMENT_BACKGROUND" />
+
     <FileWidgets />
+    <PageNumberWidget v-if="(pages > 1)" />
     <DocumentPageContextMenu />
 
     <DocumentMenu />

@@ -263,7 +263,26 @@ button {
 .fade-context-menu-transition-leave-to { @include mohit-fade-leaveTo(); }
 .fade-context-menu-transition-enter-to, .fade-context-menu-transition-leave-from { opacity: 1; }
 
+.primary-widgets-transition-enter-active, .primary-widgets-transition-leave-active {
+    transition: opacity 0.5s, transform 0.5s !important;
+}
+.primary-widgets-transition-enter-from {
+    opacity: 0;
+    transform: translateY(74px);
+}
+.primary-widgets-transition-leave-to {
+    transform: translateY(74px);
+    @include mohit-fade-leaveTo();
+}
+.primary-widgets-transition-enter-to, .primary-widgets-transition-leave-from {
+    opacity: 1;
+    transform: translateY(0px);
+}
+
 .long-dev-transitions {
     .fade-transition-enter-active, .fade-transition-leave-active { transition: opacity 1.5s; }
     .fade-exit-transition-leave-active { transition: opacity 1.5s; }
+    .primary-widgets-transition-enter-active, .primary-widgets-transition-leave-active {
+        transition: opacity 5s, transform 5s !important;
+    }
 }

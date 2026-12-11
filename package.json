@@ -31,14 +31,14 @@
         "test": "npx jest"
     },
     "dependencies": {
-        "@comark/vue": "^0.10.0",
+        "@comark/vue": "^0.10.1",
         "@fortawesome/fontawesome-svg-core": "^7.3.1",
         "@fortawesome/free-brands-svg-icons": "^7.3.1",
         "@fortawesome/free-solid-svg-icons": "^7.3.1",
         "@fortawesome/vue-fontawesome": "^3.3.3",
         "@libpdf/core": "^0.5.4",
         "@nuxt/fonts": "^1.2.2",
-        "@nuxtjs/robots": "^7.2.0",
+        "@nuxtjs/robots": "^7.3.0",
         "@nuxtjs/sitemap": "^9.4.0",
         "@pinia/nuxt": "^1.0.3",
         "@tsparticles/slim": "4.6.0",
@@ -61,7 +61,7 @@
         "validator": "^13.15.35",
         "vue": "^3.5.47",
         "vue-qrcode-reader": "^5.7.3",
-        "vue-router": "^5.7.0"
+        "vue-router": "^5.7.1"
     },
     "devDependencies": {
         "@aws-sdk/client-cloudfront": "^3.1189.0",
