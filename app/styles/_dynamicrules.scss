@@ -13,7 +13,7 @@
     }
 
     html[less-equal-width-bp-#{$value}] { @content; }
-    html:not(.js__active) {
+    html:not(.js__breakpoints__active) {
         @media (max-width: #{$value}px) { @content; }
     }
 }
@@ -30,7 +30,7 @@
     }
 
     html[greater-equal-width-bp-#{$value}] { @content; }
-    html:not(.js__active) {
+    html:not(.js__breakpoints__active) {
         @media (min-width: #{$value}px) { @content; }
     }
 }
@@ -47,7 +47,7 @@
     }
 
     html[less-equal-height-bp-#{$value}] { @content; }
-    html:not(.js__active) {
+    html:not(.js__breakpoints__active) {
         @media (max-height: #{$value}px) { @content; }
     }
 }
@@ -64,7 +64,7 @@
     }
 
     html[greater-equal-height-bp-#{$value}] { @content; }
-    html:not(.js__active) {
+    html:not(.js__breakpoints__active) {
         @media (min-height: #{$value}px) { @content; }
     }
 }

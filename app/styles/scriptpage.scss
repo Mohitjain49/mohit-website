@@ -29,7 +29,7 @@
     padding: 20px;
     margin: 8px auto 15px auto;
     border-radius: 10px;
-    max-width: 1250px;
+    max-width: 1260px;
     width: calc(100% - 70px);
     height: fit-content;
     min-height: var(--body-height);
@@ -37,7 +37,7 @@
     scroll-margin-top: 200px;
 }
 :fullscreen .mohit-main-script {
-    width: calc(100% - 50px);
+    width: calc(100% - 50px) !important;
     height: fit-content;
     padding: 11px;
     min-width: 0px;
@@ -391,4 +391,12 @@
 }
 .code-file-loadingError {
     color: red;
+}
+
+@include dynamic-greater-equal-width-rule-noScopedBlock(1500) {
+    .mohit-main-script {
+        max-width: none;
+        width: calc(var(--true-100vw-safe) - 240px);
+
+    }
 }

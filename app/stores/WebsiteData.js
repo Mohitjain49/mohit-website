@@ -8,6 +8,9 @@ export const WEBSITE_MENUS = [
     { id: "mohit-metadata-docMenu", num: DOCUMENT_METADATA_MENU }
 ];
 
+/** This flag determines whether the "Enter" key has an effect when repeated on buttons. */
+const PREVENT_REPEATED_ENTER_CLICKS = true;
+
 /** This is the general pinia store for the website that manages general components like the website menus. */
 export const useWebsiteDataStore = defineStore("web-data", () => {
     const router = useRouter();
@@ -155,6 +158,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         window.addEventListener("animation-resize", () => { onWebResize(); }, { signal });
         window.addEventListener("unhandledrejection", (event) => { onUnhandledRejection(event); }, { signal });
         window.addEventListener("keydown", (event) => { onKeyDown(event); }, { signal, capture: true });
+        window.addEventListener("keydown", (event) => { preventRepeatedEnterClick(event); }, { signal, capture: true });
 
         window.addEventListener("click", (event) => { onDocumentBodyClick(event); }, { signal });
         window.addEventListener("touchend", (event) => { onTouchEnd(event); }, { signal, capture: true });
@@ -301,6 +305,15 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
                 setMenuOpen(NAVIGATION_MENU, true);
             }
         }
+    }
+
+    /**
+     * This function runs whenever the user hits the enter key to prevent the default action of a held down enter key.
+     * @param {KeyboardEvent} event The event given by the listener.
+     */
+    function preventRepeatedEnterClick(event = null) {
+        if(!PREVENT_REPEATED_ENTER_CLICKS || !event || !event.key) { return; }
+        if(event.key.toLowerCase() === "enter" && Boolean(event.repeat)) { event.preventDefault(); }
     }
 
     /** This function handles unhandled rejections. */

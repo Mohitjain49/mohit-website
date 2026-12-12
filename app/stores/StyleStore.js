@@ -14,6 +14,7 @@ export const useStyleStore = defineStore("style-store", () => {
 
     const CSS_LAYOUT_ID = "invisible-css-layout";
     const TOUCH_SCREEN_CLASS = "mohit-touchScreen";
+    const BREAKPOINTS_JS_CLASS = "js__breakpoints__active";
 
     const fullScreenStore = useFullScreenStore();
     const { fullScreenSet } = storeToRefs(fullScreenStore);
@@ -40,11 +41,11 @@ export const useStyleStore = defineStore("style-store", () => {
     const mouseX = shallowRef(0);
     const mouseY = shallowRef(0);
 
-    /** @type {Number | null} This variable holds the animation frame number for the CSS Viewport Raf. */
     var windowSizeAnimationFrame = null;
+    var breakpointsAnimationFrame = null;
 
     /** @type {MutationObserver} This observer is designed to read any changes that occur to the document element's CSS Variables. */
-    var cssVarObserver = null;
+    var documentHeadObserver = null;
 
     /** @type {MutationObserver} This observer is designed to read any changes that occur to the element that records the website's true CSS viewport dimensions. */
     var cssLayoutElementObserver = null;
@@ -759,7 +760,27 @@ export const useStyleStore = defineStore("style-store", () => {
     /** This function enables the website's dynamic breakpoints. */
     async function enableBreakpoints() {
         if(breakpointsEnabled.value) { return; }
-        await setDynamicBreakpointsEventListener();
+        if(breakpointsAbortController != null) { breakpointsAbortController.abort(); }
+        if(documentHeadObserver != null) { documentHeadObserver.disconnect(); }
+
+        breakpointsAbortController = new AbortController();
+        cancelCurrentBreakpointsAnimationFrame();
+
+        await nextTick();
+        await sleep(10);
+        if(!validateClientMode()) { return; }
+
+        const signal = breakpointsAbortController.signal;
+        window.addEventListener("animation-resize", () => { setDynamicBreakpointsOneFrameMax(); }, { signal });
+        window.addEventListener("router-before-change", () => { setDynamicBreakpointsOneFrameMax(); }, { signal });
+        window.addEventListener("router-after-change", () => { setDynamicBreakpointsOneFrameMax(); }, { signal });
+
+        documentHeadObserver = new MutationObserver(() => { setDynamicBreakpointsOneFrameMax(); });
+        documentHeadObserver.observe(document.documentElement, { childList: true });
+
+        await sleep(50);
+        setDynamicBreakpointsOneFrameMax();
+        document.documentElement.classList.add(BREAKPOINTS_JS_CLASS);
         breakpointsEnabled.value = true;
     }
 
@@ -767,10 +788,12 @@ export const useStyleStore = defineStore("style-store", () => {
     function disableBreakpoints() {
         if(!breakpointsEnabled.value) { return; }
         if(breakpointsAbortController != null) { breakpointsAbortController.abort(); }
-        if(cssVarObserver != null) { cssVarObserver.disconnect(); }
+        if(documentHeadObserver != null) { documentHeadObserver.disconnect(); }
 
         breakpointsAbortController = null;
-        cssVarObserver = null;
+        documentHeadObserver = null;
+
+        cancelCurrentBreakpointsAnimationFrame();
         unsetDynamicBreakpoints();
         breakpointsEnabled.value = false;
     }
@@ -781,27 +804,19 @@ export const useStyleStore = defineStore("style-store", () => {
         await enableBreakpoints();
     }
 
-    /** This sets the resize event listener that sets all the breakpoint attributes for the website's document element. */
-    async function setDynamicBreakpointsEventListener() {
-        if(breakpointsAbortController != null) { breakpointsAbortController.abort(); }
-        if(cssVarObserver != null) { cssVarObserver.disconnect(); }
-        breakpointsAbortController = new AbortController();
+    /** This function sets the website's dynamic breakpoints at most once every frame. */
+    function setDynamicBreakpointsOneFrameMax() {
+        if(breakpointsAnimationFrame != null) { return; }
+        breakpointsAnimationFrame = requestAnimationFrame(() => {
+            try { setDynamicBreakpoints(); } catch(e) {}
+            breakpointsAnimationFrame = null;
+        });
+    }
 
-        await nextTick();
-        await sleep(10);
-        if(!validateClientMode()) { return; }
-
-        const signal = breakpointsAbortController.signal;
-        window.addEventListener("animation-resize", () => { setDynamicBreakpoints(); }, { signal });
-        window.addEventListener("router-before-change", () => { setDynamicBreakpoints(); }, { signal });
-        window.addEventListener("router-after-change", () => { setDynamicBreakpoints(); }, { signal });
-
-        cssVarObserver = new MutationObserver(() => { setDynamicBreakpoints(); });
-        cssVarObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
-
-        await sleep(50);
-        setDynamicBreakpoints();
-        document.documentElement.classList.add("js__active");
+    /** This function properly cancels the ongoing animation frame to set the dynamic breakpoints. */
+    function cancelCurrentBreakpointsAnimationFrame() {
+        if(breakpointsAnimationFrame != null) { cancelAnimationFrame(breakpointsAnimationFrame); }
+        breakpointsAnimationFrame = null;
     }
 
     /** This function sets breakpoints on the website as attributes for the website's document element based on the window's dimensions. */
@@ -815,8 +830,8 @@ export const useStyleStore = defineStore("style-store", () => {
         const lessEqualHeightVars = [-1];
         const greaterEqualHeightVars = [-1];
 
-        var windowWidth = (window.innerWidth * cssToWindowWidthRatio.value);
-        var windowHeight = (window.innerHeight * cssToWindowHeightRatio.value);
+        const breakpointViewportWidth = cssViewportWidth.value;
+        const breakpointViewportHeight = cssViewportHeight.value;
         
         for(let i = 0; i < htmlStyles.length; i++) {
             const property = htmlStyles.item(i);
@@ -836,7 +851,7 @@ export const useStyleStore = defineStore("style-store", () => {
             const dimensionNum = lessEqualWidthVars[j];
             const dimensionAttribute = ("less-equal-width-bp-" + String(dimensionNum));
 
-            if(dimensionNum >= windowWidth) {
+            if(dimensionNum >= breakpointViewportWidth) {
                 htmlDocumentElement.setAttribute(dimensionAttribute, "");
             } else {
                 htmlDocumentElement.removeAttribute(dimensionAttribute);
@@ -848,7 +863,7 @@ export const useStyleStore = defineStore("style-store", () => {
             const dimensionNum = greaterEqualWidthVars[j];
             const dimensionAttribute = ("greater-equal-width-bp-" + String(dimensionNum));
 
-            if(dimensionNum <= windowWidth) {
+            if(dimensionNum <= breakpointViewportWidth) {
                 htmlDocumentElement.setAttribute(dimensionAttribute, "");
             } else {
                 htmlDocumentElement.removeAttribute(dimensionAttribute);
@@ -860,7 +875,7 @@ export const useStyleStore = defineStore("style-store", () => {
             const dimensionNum = lessEqualHeightVars[j];
             const dimensionAttribute = ("less-equal-height-bp-" + String(dimensionNum));
 
-            if(dimensionNum >= windowHeight) {
+            if(dimensionNum >= breakpointViewportHeight) {
                 htmlDocumentElement.setAttribute(dimensionAttribute, "");
             } else {
                 htmlDocumentElement.removeAttribute(dimensionAttribute);
@@ -872,7 +887,7 @@ export const useStyleStore = defineStore("style-store", () => {
             const dimensionNum = greaterEqualHeightVars[j];
             const dimensionAttribute = ("greater-equal-height-bp-" + String(dimensionNum));
 
-            if(dimensionNum <= windowHeight) {
+            if(dimensionNum <= breakpointViewportHeight) {
                 htmlDocumentElement.setAttribute(dimensionAttribute, "");
             } else {
                 htmlDocumentElement.removeAttribute(dimensionAttribute);
@@ -883,6 +898,9 @@ export const useStyleStore = defineStore("style-store", () => {
     /** This function unsets any dynamic breakpoints as attributes on the website. */
     function unsetDynamicBreakpoints() {
         if(!validateClientMode()) { return; }
+        cancelCurrentBreakpointsAnimationFrame();
+        document.documentElement.classList.remove(BREAKPOINTS_JS_CLASS);
+
         const allDocumentElementAttrs = document.documentElement.attributes;
         const documentElementBpAttrs = [""];
         const BpAttrsPrefixes = ["less-equal-width-bp-", "greater-equal-width-bp-", "less-equal-height-bp-", "greater-equal-height-bp-"];
