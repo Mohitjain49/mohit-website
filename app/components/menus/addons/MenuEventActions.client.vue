@@ -14,6 +14,12 @@ const SWIPE_THRESHOLD = 75;
 const SWIPE_THRESHOLD_THREE_EIGHTHS = Math.ceil(SWIPE_THRESHOLD * 0.375);
 var transitionRafId = null;
 
+/** These are the elements the actions read and change. */
+const props = defineProps({
+    websiteMenuElement: { type: HTMLDivElement, required: true },
+    websiteMenuContents: { type: HTMLDivElement, required: true }
+});
+
 const emit = defineEmits({
     /** @param {Boolean} status The new status on whether the website menu is scrollable or not. */
     scrollableChange: (status) => { return (typeof status === "boolean"); }
@@ -26,18 +32,10 @@ const scrollStore = useScrollStore();
 const { websiteMenuMode, touchEndSupported, pointerEventsSupported } = storeToRefs(webData);
 const { mouseY, cssToWindowHeightRatio } = storeToRefs(styleStore);
 
-const websiteMenuElementChild = useTemplateRef('addon-reference');
-const websiteMenuScrollbarThumb = useTemplateRef('web-menu-scrollbar-thumb');
-const websiteMenuScrollbarBody = useTemplateRef('web-menu-scrollbar-body');
-
-/** @type {ShallowRef<HTMLDivElement>} This is the main website menu element to use for this component. */
-const websiteMenuElement = shallowRef(null);
-
-/** @type {ShallowRef<HTMLDivElement>} This is the website menu element that stores its contents. */
-const websiteMenuContents = shallowRef(null);
-
 /** @type {ShallowRef<HTMLElement>} This is the website menu element this is clickable and focused on during the swipe action. */
 const websiteMenuSwipeActionClickable = shallowRef(null);
+const websiteMenuScrollbarThumb = useTemplateRef('web-menu-scrollbar-thumb');
+const websiteMenuScrollbarBody = useTemplateRef('web-menu-scrollbar-body');
 
 /**
  * @type {Ref<"any" | "up" | "down" | "any-restrict" | "up-restrict" | "down-restrict">}
@@ -62,6 +60,7 @@ const menuClientInView = ref(0);
 
 /** @type {AbortController} This abort controller manages aborting the event listeners for this component. */
 var eventsAbortController = null;
+const dimensionsRafFpsLimit = computed(() => { return (scrollbarThumbPressed.value ? null : 30); });
 
 /** This is the style for the website menu scrollbar thumb. */
 const scrollbarThumbStyle = computed(() => {
@@ -76,7 +75,7 @@ const menuScrollbarBodyClasses = computed(() => {
 });
 
 /** This manages a Raf Loop that sets certain elements in this component given the Website Menu's Properties. */
-const menuDimensionsRaf = useRafFn(() => { changeElementsOnMenuDimensions(false); }, { immediate: false, fpsLimit: 20 });
+const menuDimensionsRaf = useRafFn(() => { changeElementsOnMenuDimensions(false); }, { immediate: false, fpsLimit: dimensionsRafFpsLimit });
 
 // This watches the website menu mode so it can reset the styles if necessary.
 watch(websiteMenuMode, () => {
@@ -100,17 +99,12 @@ async function mountWebsiteMenuEventActions() {
         mounting.value = true;
         await nextTick();
 
-        if(!Boolean(websiteMenuElementChild.value)) { throw new Error("Website Menu Reference Not Found.") }
-        websiteMenuElement.value = websiteMenuElementChild.value.closest(".mohit-navMenu");
-
         if(checkMenuElementNotRecorded()) { throw new Error("Website Menu Element Not Found."); }
-        const webMenu = websiteMenuElement.value;
-        resetWebsiteMenuTransitionStyles(false);
-
-        websiteMenuContents.value = webMenu.querySelector(".mohit-navMenu-contents");
         if(checkContentsNotRecorded()) { throw new Error("Website Menu Contents Element Not Found."); }
-        websiteMenuContents.value.tabIndex = -1;
-        websiteMenuContents.value.scrollTo({ top: 0, left: 0, behavior: "instant" });
+
+        resetWebsiteMenuTransitionStyles(false);
+        props.websiteMenuContents.tabIndex = -1;
+        props.websiteMenuContents.scrollTo({ top: 0, left: 0, behavior: "instant" });
 
         if(eventsAbortController != null) { eventsAbortController.abort(); }
         eventsAbortController = new AbortController();
@@ -123,7 +117,7 @@ async function mountWebsiteMenuEventActions() {
 
         if(pointerEventsSupported.value) {
             // This sets a group of event listeners that can close the website menu on a swipe.
-            webMenu.addEventListener("pointerdown", (event) => { onMenuPointerDown(event); }, { signal });
+            props.websiteMenuElement.addEventListener("pointerdown", (event) => { onMenuPointerDown(event); }, { signal });
             window.addEventListener("pointerup", () => { onMenuPointerUp(); }, { signal });
             window.addEventListener("pointermove", (event) => { onMenuPointerMove(event); }, { signal, passive: false });
 
@@ -182,10 +176,10 @@ async function resetWebsiteMenuEventActions() {
 }
 
 /** This function returns true if the main website menu element is not recorded. */
-function checkMenuElementNotRecorded() { return !(Boolean(websiteMenuElement.value)); }
+function checkMenuElementNotRecorded() { return !(Boolean(props.websiteMenuElement) && Boolean(props.websiteMenuElement.isConnected)); }
 
 /** This function returns true if the website menu contents element is not recorded. */
-function checkContentsNotRecorded() { return !(Boolean(websiteMenuContents.value)); }
+function checkContentsNotRecorded() { return !(Boolean(props.websiteMenuContents) && Boolean(props.websiteMenuContents.isConnected)); }
 
 /**
  * This function changes elements in this component based on menu dimensions.
@@ -193,7 +187,7 @@ function checkContentsNotRecorded() { return !(Boolean(websiteMenuContents.value
  */
 function changeElementsOnMenuDimensions(firstRun = false) {
     if(checkMenuElementNotRecorded() || checkContentsNotRecorded()) { return; }
-    const webMenuContents = websiteMenuContents.value;
+    const webMenuContents = props.websiteMenuContents;
 
     const scrollHeight = webMenuContents.scrollHeight;
     const clientHeight = webMenuContents.clientHeight;
@@ -236,8 +230,8 @@ function onMenuPointerDown(event = null) {
         return;
     } else if(webMenuScrollable.value) {
         if(webMenuSwipeWithTouch) {
-            const contentsScrollTop = websiteMenuContents.value.scrollTop;
-            const contentsScrollMax = (websiteMenuContents.value.scrollHeight - websiteMenuContents.value.clientHeight - 2);
+            const contentsScrollTop = props.websiteMenuContents.scrollTop;
+            const contentsScrollMax = (props.websiteMenuContents.scrollHeight - props.websiteMenuContents.clientHeight - 2);
 
             if(contentsScrollTop <= 2) {
                 swipeDirectionAllowed.value = "down";
@@ -307,7 +301,7 @@ function onMenuPointerMove(event = null) {
     if(firstWebsiteMode) {
         newCloseSwipePct = roundNumber((mouseDifference / (SWIPE_THRESHOLD / cssToWindowHeightRatio.value)), 2);
     } else {
-        const mouseDifferenceDivisor = ((styleStore.viewportHeight + (websiteMenuContents.value.clientHeight / cssToWindowHeightRatio.value)) * 0.25);
+        const mouseDifferenceDivisor = ((styleStore.viewportHeight + (props.websiteMenuContents.clientHeight / cssToWindowHeightRatio.value)) * 0.25);
         newCloseSwipePct = roundNumber((mouseDifference / mouseDifferenceDivisor), 2);
     }
 
@@ -379,8 +373,8 @@ function cancelMenuTransitionStyleUpdate() {
  */
 function setWebsiteMenuTransitionStyles(opacity = 1, transform = 0) {
     if(checkMenuElementNotRecorded()) { return; }
-    websiteMenuElement.value.style.setProperty("--nav-menu-opacity", String(opacity));
-    websiteMenuElement.value.style.setProperty("--nav-menu-transform", "translateY(" + String(transform) + "px)");
+    props.websiteMenuElement.style.setProperty("--nav-menu-opacity", String(opacity));
+    props.websiteMenuElement.style.setProperty("--nav-menu-transform", "translateY(" + String(transform) + "px)");
     transitionRafId = null;
 }
 
@@ -390,7 +384,7 @@ function setWebsiteMenuTransitionStyles(opacity = 1, transform = 0) {
  */
 function resetWebsiteMenuTransitionStyles(addTransitionToReset = false) {
     if(checkMenuElementNotRecorded()) { return; }
-    websiteMenuElement.value.style.setProperty("--nav-menu-transition-seconds", (addTransitionToReset ? "0.15s" : "0s"));
+    props.websiteMenuElement.style.setProperty("--nav-menu-transition-seconds", (addTransitionToReset ? "0.15s" : "0s"));
     cancelMenuTransitionStyleUpdate();
     setWebsiteMenuTransitionStyles();
 }
@@ -429,7 +423,7 @@ function setEventLocks(disable = true) {
  */
 function focusOnMenuContents(event = null) {
     if(!event || checkContentsNotRecorded()) { return; }
-    websiteMenuContents.value.focus();
+    props.websiteMenuContents.focus();
     event.preventDefault();
     event.stopPropagation();
 }
@@ -453,12 +447,12 @@ function onScrollbarBodyPointerDown(event = null) {
     focusOnMenuContents(event);
 
     const yPoint = (event.offsetY * styleStore.cssToWindowHeightRatio);
-    const scrollHeight = websiteMenuContents.value.scrollHeight;
-    const clientHeight = websiteMenuContents.value.clientHeight;
+    const scrollHeight = props.websiteMenuContents.scrollHeight;
+    const clientHeight = props.websiteMenuContents.clientHeight;
     
     const scrollPositionPct = roundNumber(((yPoint / clientHeight) - (menuClientInView.value / 200)), 2);
     const finalScrollPosition = clampNumber((scrollPositionPct * scrollHeight), 0, (scrollHeight - clientHeight));
-    websiteMenuContents.value.scrollTo({ top: finalScrollPosition, left: 0, behavior: "smooth" });
+    props.websiteMenuContents.scrollTo({ top: finalScrollPosition, left: 0, behavior: "smooth" });
 }
 
 /**
@@ -469,7 +463,7 @@ function onScrollbarThumbPointerDown(event = null) {
     if(stopScrollbarAction(event)) { return; }
     scrollbarThumbPressed.value = true;
     startY.value = (event.clientY || mouseY.value);
-    startScrollTop.value = websiteMenuContents.value.scrollTop;
+    startScrollTop.value = props.websiteMenuContents.scrollTop;
 
     setEventLocks(true);
     webData.bypassBodyClick();
@@ -487,7 +481,7 @@ function cancelWebsiteMenuScrollbarActions() {
 /** This function scrolls the Website Menu when the mouse moves. */
 function scrollWebMenuOnMouseMove() {
     if(!scrollbarThumbPressed.value || checkContentsNotRecorded()) { return; }
-    const webMenuContents = websiteMenuContents.value;
+    const webMenuContents = props.websiteMenuContents;
 
     webMenuContents.scrollTop = styleStore.calculateNewScrollTop(
         startY.value,

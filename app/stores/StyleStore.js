@@ -1,6 +1,8 @@
 import Bowser from "bowser";
+
 const DYNAMIC_ZOOM_ON_ANY = false; // Default Value should be the boolean "false".
 const ZOOM_FACTOR_HEIGHT = 450; // Default Value should be the boolean "450".
+const SMALL_VIEWPORT_ZOOM_FACTOR = 0.70; // Default Value should be "0.70".
 const LONG_DEV_TRANSITIONS = false; // Default Value should be the boolean "false".
 
 /** This store manages everything related to dynamically changing the styles of the website with JavaScript. */
@@ -115,8 +117,6 @@ export const useStyleStore = defineStore("style-store", () => {
 
         mounting.value = true;
         await nextTick();
-
-        // This checks if the zoom CSS Attribute that the zoom factor relies on actually exists.
         zoomCssSupported.value = CSS.supports("zoom", "1");
 
         // This determines whether the user is using a phone to view this website or not.
@@ -533,7 +533,7 @@ export const useStyleStore = defineStore("style-store", () => {
         const baseViewportHeight = (viewportHeight.value <= ZOOM_FACTOR_HEIGHT);
         const mobileDevice = (onMobileDevice.value || DYNAMIC_ZOOM_ON_ANY);
 
-        const newZoomFactor = ((properOrientationType && baseViewportHeight && mobileDevice) ? 0.5 : 1.0);
+        const newZoomFactor = ((properOrientationType && baseViewportHeight && mobileDevice) ? SMALL_VIEWPORT_ZOOM_FACTOR : 1.0);
         if(newZoomFactor == zoomFactor.value) { return; }
 
         document.documentElement.style.setProperty(ZOOM_CSS_PROPERTY, newZoomFactor);

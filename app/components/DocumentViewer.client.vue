@@ -1,5 +1,5 @@
 <template>
-<main id="mohit-hosted-document-page">
+<main id="mohit-hosted-document-page" ref="document-viewer-webpage">
     <div class="pdf-doc-mohit-container">
         <DocumentTopBar />
         <div class="pdf-page-innerContainer" v-for="page in docPages" :id="('page_' + page.num)" :page-num="page.num" ref="pageRefs">
@@ -22,7 +22,7 @@
     </div>
     
     <template v-if="fullScreenSet">
-        <FullScreenScrollBar :fs-element-id="'mohit-hosted-document-page'" />
+        <FullScreenScrollBar :fs-element="webpageRef" />
         <QrcodeTool v-if="webData.showSharePopup" />
         <VolumeWidget />
     </template>
@@ -63,6 +63,8 @@ const webData = useWebsiteDataStore();
 const documentStore = useDocumentStore();
 const styleStore = useStyleStore();
 const scrollStore = useScrollStore();
+
+const webpageRef = useTemplateRef('document-viewer-webpage');
 const fullScreenSet = getFullScreenSet();
 
 const props = defineProps({

@@ -297,6 +297,12 @@ export const useScriptsStore = defineStore("scripts-store", () => {
         scriptAbortController = (status ? new AbortController() : null);
     }
 
+    /**
+     * --------------------------------------------------------------------------------------------------
+     * These functions handle the event listeners for the script line numbers on a hosted script webpage.
+     * --------------------------------------------------------------------------------------------------
+     */
+
     /** This function sets fresh event listeners for the script line numbers. */
     async function setLineNumberEventListeners() {
         try {
@@ -613,9 +619,14 @@ export const useScriptsStore = defineStore("scripts-store", () => {
     /** Based on the current status of the "wrapCode" boolean, this function sets the styles for wrapping the code text. */
     function setWrapCodeStyles() {
         const preElement = document.getElementById(SCRIPT_HTML_ID);
-        if(Boolean(preElement)) {
-            preElement.style.textWrap = (wrapCode.value ? "wrap" : "nowrap");
-            preElement.style.overflowWrap = (wrapCode.value ? "break-word" : "normal");
+        if(!Boolean(preElement)) { return; }
+
+        if(wrapCode.value) {
+            preElement.classList.add("mohit-wrap-code");
+            preElement.classList.remove("mohit-nowrap-code");
+        } else {
+            preElement.classList.remove("mohit-wrap-code");
+            preElement.classList.add("mohit-nowrap-code");
         }
     }
 

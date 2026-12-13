@@ -3,7 +3,7 @@
 </style>
 
 <template>
-<main id="script-page" class="personal-web-body">
+<main id="script-page" class="personal-web-body" ref="hosted-script-webpage">
     <div id="mohit-main-script" :class="['mohit-main-script', (webData.fullyMounted ? 'client-mode' : '')]">
         <ScriptTopBar />
         <div ref="script-html" class="code-file-inHTML" v-html="html"></div>
@@ -12,7 +12,7 @@
 
     <template v-if="fullScreenSet">
         <QrcodeTool v-if="(webData.showSharePopup)" />
-        <FullScreenScrollBar :fs-element-id="'script-page'" />
+        <FullScreenScrollBar :fs-element="webpageRef" />
         <VolumeWidget />
     </template>
 
@@ -34,6 +34,7 @@ const webData = useWebsiteDataStore();
 const fullScreenSet = getFullScreenSet();
 
 const props = defineProps({ index: { type: Number, required: true } });
+const webpageRef = useTemplateRef('hosted-script-webpage');
 const scriptHTML = useTemplateRef('script-html');
 
 onAfterMounted(() => { scriptsStore.mountScriptPage(numLines); });

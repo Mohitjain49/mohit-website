@@ -1,10 +1,15 @@
 <template>
 <Transition :name="webData.websiteMenuTransition">
-    <div v-show="webMenuOpen" :inert="!webMenuOpen" :class="webMenuClasses" :id="menuId">
-        <MenuEventActions v-if="(webMenuOpen && webData.fullyMounted)" @scrollable-change="(status) => { setMenuScrollable(status); }" />
+    <div v-show="webMenuOpen" :inert="!webMenuOpen" :class="webMenuClasses" :id="menuId" ref="website-menu-element-ref">
         <div class="mohit-navMenu-closing-cover" v-show="!webMenuOpen"></div>
 
-        <div class="mohit-navMenu-contents" data-lenis-prevent>
+        <MenuEventActions v-if="(webMenuOpen && webData.fullyMounted)"
+            :website-menu-element="websiteMenuElement"
+            :website-menu-contents="websiteMenuContents"
+            @scrollable-change="(status) => { setMenuScrollable(status); }"
+        />
+
+        <div class="mohit-navMenu-contents" ref="website-menu-contents-ref" data-lenis-prevent>
             <div class="mohit-navMenu-top">
                 <div class="mohit-navBar-icons menu-top left">
                     <RouterLink to="/" :class="['mohit-navBar-banner', (onHomepage ? 'focused' : '')]" title="Home Page" v-pulse-loop>
@@ -47,6 +52,9 @@ const props = defineProps({
 const router = useRouter();
 const webData = useWebsiteDataStore();
 const isMenuScrollable = ref(false);
+
+const websiteMenuElement = useTemplateRef('website-menu-element-ref');
+const websiteMenuContents = useTemplateRef('website-menu-contents-ref');
 
 const webMenuOpen = computed(() => { return (webData.menuOpen == props.menuNumber); });
 const onHomepage = computed(() => { return (router.currentRoute.value.path === "/"); });

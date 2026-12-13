@@ -73,6 +73,19 @@
     flex-direction: column;
 }
 
+.mohit-wrap-code {
+    @at-root #{chain-selector(&, 2)} {
+        text-wrap: wrap;
+        overflow-wrap: normal;
+    }
+}
+.mohit-nowrap-code {
+    @at-root #{chain-selector(&, 2)} {
+        text-wrap: nowrap;
+        overflow-wrap: break-word;
+    }
+}
+
 .mohit-scriptPage-code-line {
     width: 100%;
     height: fit-content;

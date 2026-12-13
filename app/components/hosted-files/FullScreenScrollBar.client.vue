@@ -44,8 +44,7 @@ var pointerHoldTimeout = null;
 var autoscrollClassTimeout = null;
 var lastTime = -1;
 
-/** @type {ShallowRef<HTMLElement>} This is the HTML Element in Full Screen Mode. */
-const fsElement = shallowRef(null);
+const mounting = ref(false);
 const mousePressedOnThumb = ref(false);
 const mousePressedOnArrow = ref(0);
 
@@ -59,8 +58,9 @@ const fsAtBottom = ref(false);
 const verticalScrollPercent = ref(0);
 const fsClientInView = ref(0);
 
-const props = defineProps({ fsElementId: { type: String, required: true } });
+const props = defineProps({ fsElement: { type: HTMLElement, required: true } });
 const wholeFileInView = useState("whole-hosted-file-in-view", () => { return false; });
+const dimensionsRafFpsLimit = computed(() => { return ((mousePressedOnThumb.value || mousePressedOnArrow.value) ? null : 30); });
 
 /** This sets the style for the scrollbar's thumb based on how far the user scrolled down. */
 const scrollbarThumbStyle = computed(() => {
@@ -84,7 +84,7 @@ const bottomArrowClasses = computed(() => {
 });
 
 /** This manages a Raf Loop that sets certain elements in this component given the Full Screen Element's Properties. */
-const fsElementDimensionsRaf = useRafFn(() => { onFsElementDimensionsChange(false); }, { immediate: false, fpsLimit: 20 });
+const fsElementDimensionsRaf = useRafFn(() => { onFsElementDimensionsChange(false); }, { immediate: false, fpsLimit: dimensionsRafFpsLimit });
 
 // This watcher watches the mouse Y position so the Full Screen Element can be scrolled on a mouse move.
 watch(mouseY, (newY, oldY) => { scrollFsElementOnMouseMove(newY, oldY); });
@@ -92,66 +92,85 @@ watch(mouseY, (newY, oldY) => { scrollFsElementOnMouseMove(newY, oldY); });
 // This watcher watches the scroll progress to set a specific class for the scrollbar.
 watch(scrollProgress, (newValue, oldValue) => { onScrollProgressChange(newValue.show, oldValue.show); }, { deep: true })
 
-// This sets a few variables after the component is mounted.
-onMounted(async () => {
-    await webData.waitForFullyMounted();
-    await nextTick();
+// These hooks manage the event listeners that define the actions for this component.
+onMounted(async () => { await mountFsScrollbar(); });
+onBeforeUnmount(() => { unmountFsScrollbar(); });
+watch(() => props.fsElement, () => { resetFsScrollbarActions(); });
 
-    removeOverflowClass();
-    fsElement.value = getFsElement();
+/** This function mounts the full screen scroll bar and all its event listeners. */
+async function mountFsScrollbar() {
+    try {
+        if(mounting.value) { return; }
+        mounting.value = true;
 
-    if(checkFsElementNotRecorded()) { throw new Error("Full Screen Element Not Detected."); }
-    fsElement.value.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    fsElement.value.tabIndex = -1;
+        await webData.waitForFullyMounted();
+        await nextTick();
+        removeOverflowClass();
 
-    eventsAbortController = new AbortController();
-    const signal = eventsAbortController.signal;
+        if(checkFsElementNotRecorded()) { throw new Error("Full Screen Element Not Detected."); }
+        props.fsElement.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        props.fsElement.tabIndex = -1;
 
-    // This starts a Raf Loop that sets certain elements in this component given the Full Screen Element's Properties.
-    onFsElementDimensionsChange(true);
-    fsElementDimensionsRaf.resume();
-    signal.addEventListener("abort", () => { fsElementDimensionsRaf.pause(); }, { once: true });
+        eventsAbortController = new AbortController();
+        const signal = eventsAbortController.signal;
 
-    // Does not set event listeners if pointer events do not exist.
-    if(!webData.pointerEventsSupported) { return; }
+        // This starts a Raf Loop that sets certain elements in this component given the Full Screen Element's Properties.
+        onFsElementDimensionsChange(true);
+        fsElementDimensionsRaf.resume();
+        signal.addEventListener("abort", () => { fsElementDimensionsRaf.pause(); }, { once: true });
 
-    // This section sets up the event listeners so that users can use the scroll bar like a normal website scroll bar.
-    const scrollbarBodyElement = document.getElementById(SCROLLBAR_BODY_ID);
-    const thumbElement = document.getElementById(SCROLLBAR_THUMB_ID);
-    const arrowDownElement = document.getElementById(SCROLLBAR_BOTTOM_BUTTON_ID);
-    const arrowUpElement = document.getElementById(SCROLLBAR_TOP_BUTTON_ID);
+        if(webData.pointerEventsSupported) {
+            // This section sets up the event listeners so that users can use the scroll bar like a normal website scroll bar.
+            const scrollbarBodyElement = document.getElementById(SCROLLBAR_BODY_ID);
+            const thumbElement = document.getElementById(SCROLLBAR_THUMB_ID);
+            const arrowDownElement = document.getElementById(SCROLLBAR_BOTTOM_BUTTON_ID);
+            const arrowUpElement = document.getElementById(SCROLLBAR_TOP_BUTTON_ID);
 
-    if(Boolean(scrollbarBodyElement)) {
-        scrollbarBodyElement.addEventListener("pointerdown", (event) => { onScrollbarBodyPointerDown(event); }, { signal });
+            if(Boolean(scrollbarBodyElement)) {
+                scrollbarBodyElement.addEventListener("pointerdown", (event) => { onScrollbarBodyPointerDown(event); }, { signal });
+            }
+            if(Boolean(thumbElement)) {
+                thumbElement.addEventListener("pointerdown", (event) => { onFsThumbDown(event); }, { signal });
+            }
+            if(Boolean(arrowDownElement)) {
+                arrowDownElement.addEventListener("pointerdown", (event) => { onArrowButtonPointerDown(event, "down"); }, { signal });
+            }
+            if(Boolean(arrowUpElement)) {
+                arrowUpElement.addEventListener("pointerdown", (event) => { onArrowButtonPointerDown(event, "up"); }, { signal });
+            }
+
+            window.addEventListener("pointerup", () => { cancelScrollbarAction(); }, { signal });
+            window.addEventListener("pointercancel", () => { cancelScrollbarAction(); }, { signal });
+            window.addEventListener("dragstart", () => { cancelScrollbarAction(); }, { signal });
+            window.addEventListener("blur", () => { cancelScrollbarAction(); }, { signal });
+        } else {
+            window.addEventListener("pointerdown", () => { resetFsScrollbarActions(); }, { signal });
+        }
+    } catch(e) {
+        if(import.meta.dev) { console.error(e); }
+    } finally {
+        mounting.value = false;
     }
-    if(Boolean(thumbElement)) {
-        thumbElement.addEventListener("pointerdown", (event) => { onFsThumbDown(event); }, { signal });
-    }
-    if(Boolean(arrowDownElement)) {
-        arrowDownElement.addEventListener("pointerdown", (event) => { onArrowButtonPointerDown(event, "down"); }, { signal });
-    }
-    if(Boolean(arrowUpElement)) {
-        arrowUpElement.addEventListener("pointerdown", (event) => { onArrowButtonPointerDown(event, "up"); }, { signal });
-    }
+}
 
-    window.addEventListener("pointerup", () => { cancelScrollbarAction(); }, { signal });
-    window.addEventListener("pointercancel", () => { cancelScrollbarAction(); }, { signal });
-    window.addEventListener("dragstart", () => { cancelScrollbarAction(); }, { signal });
-    window.addEventListener("blur", () => { cancelScrollbarAction(); }, { signal });
-});
+/** This function unmounts the full screen scroll bar and all its actions. */
+async function unmountFsScrollbar() {
+    await waitForBoolean(() => { return !(mounting.value); }, 15, 7000);
+    await sleep(5);
 
-// This unsets a few variables before removing the component.
-onBeforeUnmount(() => {
     cancelScrollbarAction();
     removeOverflowClass();
     if(eventsAbortController != null) { eventsAbortController.abort(); }
-});
+}
 
-/** This function returns the Full Screen element for it to be adjusted by the Full Screen Element. */
-function getFsElement() { return document.getElementById(props.fsElementId); }
+/** This function resets the scrollbar's actions and event listeners. */
+async function resetFsScrollbarActions() {
+    await unmountFsScrollbar();
+    await mountFsScrollbar();
+}
 
 /** This returns a boolean on whether the Full Screen Element is Present and Connected. */
-function checkFsElementNotRecorded() { return !(Boolean(fsElement.value) && Boolean(fsElement.value.isConnected)); }
+function checkFsElementNotRecorded() { return !(Boolean(props.fsElement) && Boolean(props.fsElement.isConnected)); }
 
 /**
  * This function returns a boolean on whether to stop a scrollbar action based on the pointerdown event and other actions.
@@ -166,7 +185,7 @@ function stopScrollbarAction(event = null) {
 /** This function scrolls the FS Element when the mouse moves. */
 function scrollFsElementOnMouseMove() {
     if(checkFsElementNotRecorded() || !mousePressedOnThumb.value || scrollProgress.value.show) { return; }
-    const element = fsElement.value;
+    const element = props.fsElement;
     element.scrollTop = styleStore.calculateNewScrollTop(startY.value, element.scrollHeight, element.clientHeight, startScrollTop.value);
 }
 
@@ -185,10 +204,9 @@ function setEventLocks(disable = true) {
  * @param {Boolean} firstRun This marks the function as its first time being run for the component.
  */
 function onFsElementDimensionsChange(firstRun = false) {
-    if(checkFsElementNotRecorded()) { fsElement.value = getFsElement(); }
     if(checkFsElementNotRecorded()) { return; }
 
-    const fsElementRaw = fsElement.value;
+    const fsElementRaw = props.fsElement;
     const clientHeight = fsElementRaw.clientHeight;
     const scrollHeight = fsElementRaw.scrollHeight;
     const scrollTop = fsElementRaw.scrollTop;
@@ -200,7 +218,7 @@ function onFsElementDimensionsChange(firstRun = false) {
     if(fsScrollable.value) {
         if(diffStatus) {
             wholeFileInView.value = false;
-            fsElement.value.classList.remove(NO_OVERFLOW_CLASS);
+            props.fsElement.classList.remove(NO_OVERFLOW_CLASS);
         }
 
         fsAtTop.value = (scrollTop <= 0);
@@ -223,8 +241,7 @@ function onFsElementDimensionsChange(firstRun = false) {
 /** This function removes the overflow class for the full screen element. */
 function removeOverflowClass() {
     wholeFileInView.value = false;
-    const element = getFsElement();
-    if(Boolean(element)) { element.classList.remove(NO_OVERFLOW_CLASS); }
+    if(!checkFsElementNotRecorded()) { props.fsElement.classList.remove(NO_OVERFLOW_CLASS); }
 }
 
 /** This function has the webpage scroll by an increment each frame while the user presses down an arrow. */
@@ -246,8 +263,8 @@ function onScrollbarBodyPointerDown(event = null) {
     focusOnFsElement(event);
 
     const yPoint = ((event.clientY || mouseY.value) * styleStore.cssToWindowHeightRatio);
-    const scrollHeight = fsElement.value.scrollHeight;
-    const clientHeight = fsElement.value.clientHeight;
+    const scrollHeight = props.fsElement.scrollHeight;
+    const clientHeight = props.fsElement.clientHeight;
     
     const scrollPositionPct = roundNumber(((yPoint / clientHeight) - (fsClientInView.value / 200)), 2);
     const finalScrollPosition = clampNumber((scrollPositionPct * scrollHeight), 0, (scrollHeight - clientHeight));
@@ -262,7 +279,7 @@ function onFsThumbDown(event) {
     if(stopScrollbarAction(event)) { return; }
     mousePressedOnThumb.value = true;
     startY.value = (event.clientY || mouseY.value);
-    startScrollTop.value = fsElement.value.scrollTop;
+    startScrollTop.value = props.fsElement.scrollTop;
 
     setEventLocks(true);
     focusOnFsElement(event);
@@ -309,11 +326,8 @@ function cancelScrollbarAction() {
  * @param {PointerEvent} event The Pointer Down event.
  */
 function focusOnFsElement(event = null) {
-    if(!Boolean(event)) { return; }
-    const element = getFsElement();
-    if(!Boolean(element)) { return; }
-
-    element.focus();
+    if(!Boolean(event) || checkFsElementNotRecorded()) { return; }
+    props.fsElement.focus();
     event.preventDefault();
     event.stopPropagation();
 }

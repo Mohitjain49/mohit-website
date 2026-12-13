@@ -45,7 +45,7 @@
                         <button :id="CONTACT_DROPDOWN_SHARE_ID" :title="contact.shareBtn" class="start-contactBtn-dropdown-button"
                             @click="() => { shareContactLink(contact.link); }"
                             @pointerenter="() => { contactDropdownShareHover = true; }"
-                            @pointerleave="() => { contactDropdownShareHover = false; }">
+                            @pointerleave="() => { unsetContactDropdownShareButton(); }">
 
                             <span> Share </span>
                             <FontAwesomeIcon icon="fa-share-from-square" />
@@ -96,12 +96,8 @@ const startContent = useTemplateRef('startContent');
 const startContactObj = ref("");
 const contactDropdownShareHover = ref(false);
 
-/** This manages an Raf loop that records whether the user is hovering over the contact dropdown share button or not. */
-useRafFn(() => {
-    const currentMouseElement = styleStore.mouseElement;
-    if(Boolean(currentMouseElement) && Boolean(currentMouseElement.closest("#" + CONTACT_DROPDOWN_SHARE_ID))) { return; }
-    contactDropdownShareHover.value = false;
-}, { immediate: true });
+/** This manages an interval loop that records whether the user is hovering over the contact dropdown share button or not. */
+const contactDropdownShareButtonWatcher = useIntervalFn(() => { checkHoveringOverShare(); }, 500, { immediate: false });
 
 // This sets up event listeners that close the contact dropdown when the user clicks outside the dropdown itself or an assoicated button for it.
 onMounted(async() => {
@@ -127,6 +123,11 @@ onMounted(async() => {
             currentContactButton.addEventListener("dblclick", (event) => { onContactBtnDblClick(event); }, { signal });
             currentContactButton.addEventListener("keydown", (event) => { onContactBtnKeydown(event); }, { signal });
         }
+
+        // This sets a watcher that ensures that the user is hovering over the contact dropdown share button.
+        checkHoveringOverShare();
+        contactDropdownShareButtonWatcher.resume();
+        signal.addEventListener("abort", () => { contactDropdownShareButtonWatcher.pause(); }, { once: true });
     } catch(e) {
         if(import.meta.dev) { console.error(e); }
     }
@@ -135,7 +136,11 @@ onMounted(async() => {
 // These are other utilities used by the homepage start section.
 onBeforeUnmount(() => { if(abortController != null) { abortController.abort(); }});
 useIntersectionObserver(startContent, ([{ isIntersecting }]) => { setNameTransitions(isIntersecting); });
-watch(startContactObj, () => { contactDropdownShareHover.value = false; });
+watch(startContactObj, () => { unsetContactDropdownShareButton(); });
+
+
+/** This function sets the reference boolean "contactDropdownShareHover" to false. */
+function unsetContactDropdownShareButton() { contactDropdownShareHover.value = false; }
 
 /**
  * Given an element, this closes the open Contact Button Dropdown if the element is not a valid element to click.
@@ -152,6 +157,13 @@ function checkContactDropdownStayVisible(event) {
     if(contactDropdownElement == null || !(contactDropdownElement instanceof Element)) { return; }
     if(contactDropdownElement === element || contactDropdownElement.contains(element) || element.closest(".start-buttonRow-btn")) { return; }
     hideStartContactDropdown();
+}
+
+/** This function checks if the user is hovering over the contact dropdown share button. If not, this function records it. */
+function checkHoveringOverShare() {
+    const currentMouseElement = styleStore.mouseElement;
+    if(Boolean(currentMouseElement) && Boolean(currentMouseElement.closest("#" + CONTACT_DROPDOWN_SHARE_ID))) { return; }
+    unsetContactDropdownShareButton();
 }
 
 /**
