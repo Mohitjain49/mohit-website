@@ -302,7 +302,7 @@ const shareImageTitle = computed(() => {
 });
 
 /** This manages a Raf Loop that sets certain variables in this component for the link text. */
-const linkTextDimensionsRaf = useRafFn(() => { setLinkTextScrollbar(false); }, { immediate: false, fpsLimit: 20 });
+const linkTextDimensionsRaf = useRafFn(() => { setLinkTextScrollbar(false); }, { immediate: false, fpsLimit: 45 });
 
 // This mounts the share popup and all of its functionality.
 onMounted(async() => { await mountSharePopup(); });

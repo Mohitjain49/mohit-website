@@ -2,8 +2,8 @@ import Mohit_Jain_Resume from "/Mohit_Jain_Resume.pdf";
 import Generative_Artificial_Intelligence_Transforming_Industries_Research_Paper from "/Generative_Artificial_Intelligence_Transforming_Industries_Research_Paper.pdf";
 import Create_Github_Repo from "/Create_Github_Repo.pdf";
 
-import workerSrcUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import pdfViewerStyles from 'pdfjs-dist/web/pdf_viewer.css?inline';
+import workerSrcUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
+import pdfViewerStyles from 'pdfjs-dist/legacy/web/pdf_viewer.css?inline';
 
 import { ofetch } from 'ofetch';
 import Bowser from "bowser";
@@ -736,11 +736,19 @@ export const useDocumentStore = defineStore("document-store", () => {
         setWindowSizeWatchers(true);
     }
 
-    /** This function checks if the PDF.js Worker Source has been added yet. If not, this function adds it. */
-    async function checkPdfjsWorker() {
-        if(workerSrcAdded.value) { return; }
-        (await import("pdfjs-dist")).GlobalWorkerOptions.workerSrc = workerSrcUrl;
-        workerSrcAdded.value = true;
+    /** This function returns the necessary PDF.js Components necessary for Rendering PDFs. */
+    async function getPdfjsComponents() {
+        const coreLibrary = (await import("pdfjs-dist/legacy/build/pdf.mjs"));
+        const viewerLibrary = (await import("pdfjs-dist/legacy/web/pdf_viewer.mjs"));
+
+        // This sets the worker source if it has not already been set.
+        if(!workerSrcAdded.value) {
+            coreLibrary.GlobalWorkerOptions.workerSrc = workerSrcUrl;
+            workerSrcAdded.value = true;
+        }
+
+        // This returns both of the libraries for a PDF Rendering Function to use.
+        return { coreLibrary, viewerLibrary }
     }
 
     /** This function initializes a token client for OAuth 2 necessary for the "Save To Google Drive" Feature. */
@@ -1012,7 +1020,7 @@ export const useDocumentStore = defineStore("document-store", () => {
         downloadDoc, saveDoc, shareDoc, printDoc, callCustomPrint, requestGoogleToUploadDoc, onHostedDocumentPageKeydown, openMetadataMenuOnKeydown,
         awaitDocLoaded, toggleDocumentFullScreen, setPdfSize, scrollToPage, setCurrentObservedPage, setContextMenuPageNumber, setDocumentLoadedPercent,
         initGoogleTokenClient, initGooglePickerAPI, mountDocumentStore, mountDocumentPage, mountCustomDocumentPage, unmountDocumentPage,
-        checkPdfjsWorker, getPdfjsStylesheet, getCurrentDocumentMetadata, checkValidPageNumber, checkDocNotLoaded, onHostedDocumentPageCopy
+        getPdfjsComponents, getPdfjsStylesheet, getCurrentDocumentMetadata, checkValidPageNumber, checkDocNotLoaded, onHostedDocumentPageCopy
     }
 });
 

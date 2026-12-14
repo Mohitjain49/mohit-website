@@ -60,7 +60,6 @@ const menuClientInView = ref(0);
 
 /** @type {AbortController} This abort controller manages aborting the event listeners for this component. */
 var eventsAbortController = null;
-const dimensionsRafFpsLimit = computed(() => { return (scrollbarThumbPressed.value ? null : 30); });
 
 /** This is the style for the website menu scrollbar thumb. */
 const scrollbarThumbStyle = computed(() => {
@@ -75,7 +74,7 @@ const menuScrollbarBodyClasses = computed(() => {
 });
 
 /** This manages a Raf Loop that sets certain elements in this component given the Website Menu's Properties. */
-const menuDimensionsRaf = useRafFn(() => { changeElementsOnMenuDimensions(false); }, { immediate: false, fpsLimit: dimensionsRafFpsLimit });
+const menuDimensionsRaf = useRafFn(() => { changeElementsOnMenuDimensions(false); }, { immediate: false, fpsLimit: null });
 
 // This watches the website menu mode so it can reset the styles if necessary.
 watch(websiteMenuMode, () => {

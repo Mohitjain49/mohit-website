@@ -108,6 +108,7 @@ const showFsWebCover = computed(() => {
     return ((Math.floor(webData.menuOpen) == DOCUMENT_MENU) || webData.showSharePopupImmediate || webData.sharePopupToMenu);
 });
 
+// This activates the components event listeners and renders the PDF into HTML.
 onMounted(async() => {
     try {
         if(renderAborted()) { return; }
@@ -137,6 +138,8 @@ onMounted(async() => {
         if(import.meta.dev) { console.error(e); }
     }
 });
+
+// This cancels any ongoing PDF.js Render task and stops any active event listeners.
 onBeforeUnmount(() => {
     renderAbortController.abort();
     eventAbortController.abort();
@@ -165,10 +168,10 @@ async function renderPDF() {
     documentStore.setDocumentLoadedPercent(2);
     if(renderAborted()) { return; }
 
-    const { getDocument, TextLayer, AnnotationLayer } = await import("pdfjs-dist");
-    const { PDFLinkService, EventBus } = await import("pdfjs-dist/web/pdf_viewer.mjs");
+    const pdfjsComponents = await documentStore.getPdfjsComponents();
+    const { getDocument, TextLayer, AnnotationLayer } = pdfjsComponents.coreLibrary;
+    const { PDFLinkService, EventBus } = pdfjsComponents.viewerLibrary;
 
-    await documentStore.checkPdfjsWorker();
     documentStore.setDocumentLoadedPercent(7);
     if(renderAborted()) { return; }
 

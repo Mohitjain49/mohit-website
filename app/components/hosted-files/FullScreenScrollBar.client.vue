@@ -60,7 +60,6 @@ const fsClientInView = ref(0);
 
 const props = defineProps({ fsElement: { type: HTMLElement, required: true } });
 const wholeFileInView = useState("whole-hosted-file-in-view", () => { return false; });
-const dimensionsRafFpsLimit = computed(() => { return ((mousePressedOnThumb.value || mousePressedOnArrow.value) ? null : 30); });
 
 /** This sets the style for the scrollbar's thumb based on how far the user scrolled down. */
 const scrollbarThumbStyle = computed(() => {
@@ -84,7 +83,7 @@ const bottomArrowClasses = computed(() => {
 });
 
 /** This manages a Raf Loop that sets certain elements in this component given the Full Screen Element's Properties. */
-const fsElementDimensionsRaf = useRafFn(() => { onFsElementDimensionsChange(false); }, { immediate: false, fpsLimit: dimensionsRafFpsLimit });
+const fsElementDimensionsRaf = useRafFn(() => { onFsElementDimensionsChange(false); }, { immediate: false, fpsLimit: null });
 
 // This watcher watches the mouse Y position so the Full Screen Element can be scrolled on a mouse move.
 watch(mouseY, (newY, oldY) => { scrollFsElementOnMouseMove(newY, oldY); });

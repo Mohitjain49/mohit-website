@@ -23,7 +23,6 @@ export async function renderCustomPrintIframe(url = "", signal = null, onComplet
 
     if(renderAborted()) { return; }
     const documentStore = useDocumentStore();
-    await documentStore.checkPdfjsWorker();
     onProgress(3);
 
     if(renderAborted()) { return; }
@@ -35,10 +34,11 @@ export async function renderCustomPrintIframe(url = "", signal = null, onComplet
     /** This is the IFrame where the HTML should be rendered onto. */
     printIframe = await createIFrameForPrint({ id: PRINT_IFRAME_ID, attribute: "none", value: "", signal });
     onProgress(6);
-
     if(renderAborted()) { return; }
-    const { getDocument, TextLayer, AnnotationLayer } = await import("pdfjs-dist");
-    const { PDFLinkService, EventBus } = await import("pdfjs-dist/web/pdf_viewer.mjs");
+
+    const pdfjsComponents = await documentStore.getPdfjsComponents();
+    const { getDocument, TextLayer, AnnotationLayer } = pdfjsComponents.coreLibrary;
+    const { PDFLinkService, EventBus } = pdfjsComponents.viewerLibrary;
     onProgress(10);
 
     const defaultLinkService = new PDFLinkService({ eventBus: new EventBus(), externalLinkTarget: 2 });
