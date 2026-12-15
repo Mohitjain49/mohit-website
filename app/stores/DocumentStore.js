@@ -80,6 +80,8 @@ export const useDocumentStore = defineStore("document-store", () => {
     const googleDrivePickerAPILoaded = ref(false);
     const googleDriveOptionAvailable = computed(() => { return (googleDriveOptAvailable.value >= 0); });
 
+    const mounted = ref(false);
+    const mounting = ref(false);
     const docLoaded = ref(false);
     const docTotalPages = ref(0);
     const docLoadedPct = ref(0);
@@ -106,6 +108,9 @@ export const useDocumentStore = defineStore("document-store", () => {
     /** @type {HTMLIFrameElement} This variable stores the iframe element used for printing a document. */
     var printIFrame = null;
     var chooseGoogleDriveFolderForUpload = false;
+
+    /** @type {HTMLIFrameElement} This variable stores the styling element used for applying the PDF.js stylesheet. */
+    var pdfViewerStyleBlock = null
 
     /** @type {AbortController} This abort controller manages aborting the render print IFrame task when necessary. */
     var renderIFrameController = null;
@@ -657,6 +662,9 @@ export const useDocumentStore = defineStore("document-store", () => {
 
     /** This function sets certain variables in the document store and DOM to ensure it runs properly. */
     function mountDocumentStore() {
+        if(mounted.value) { return; }
+        mounting.value = true;
+
         // If certain Google Cloud frontend keys are not present, this function disables the Google Drive functionality.
         const publicRuntimeConfig = useRuntimeConfig().public;
         GOOGLE_CLOUD_OAUTH_CLIENT_ID = publicRuntimeConfig.GOOGLE_CLOUD_OAUTH_CLIENT_ID;
@@ -681,17 +689,27 @@ export const useDocumentStore = defineStore("document-store", () => {
         onSafari.value = (browserNameExists ? (parsedUserAgent.browser.name === "Safari") : true);
 
         // This adds the PDF.js Viewer Styles to the DOM to ensure the rendered documents are visually appealing.
-        const pdfViewerStyleBlock = document.createElement("style");
+        pdfViewerStyleBlock = document.createElement("style");
         pdfViewerStyleBlock.textContent = getPdfjsStylesheet();
         document.head.appendChild(pdfViewerStyleBlock);
 
         // This sets event listeners to delete the print IFrame when the user focuses on the window and a print action is available.
         setWindowFocusEventListeners(true);
+        mounted.value = true;
+        mounting.value = false;
+    }
 
-        // This checks to see all possible image types a canvas can be converted into.
-        const tempCanvas = document.createElement("canvas");
-        tempCanvas.width = 1;
-        tempCanvas.height = 1;
+    /** This function unmounts the document store. */
+    function unmountDocumentStore() {
+        if(!mounted.value) { return; }
+        mounting.value = true;
+
+        setWindowFocusEventListeners(false);
+        if(pdfViewerStyleBlock != null) { pdfViewerStyleBlock.remove(); }
+        pdfViewerStyleBlock = null;
+
+        mounted.value = false;
+        mounting.value = false;
     }
 
     /** This function mounts a page that hosts a document. */
@@ -1019,7 +1037,7 @@ export const useDocumentStore = defineStore("document-store", () => {
         customPdfWidth, customPdfHeight, customPdfMaxWidth, customPdfMinWidth, onDocumentRoute, onResumeRoute, onCreateGithubRepoRoute, onResearchPaperRoute,
         downloadDoc, saveDoc, shareDoc, printDoc, callCustomPrint, requestGoogleToUploadDoc, onHostedDocumentPageKeydown, openMetadataMenuOnKeydown,
         awaitDocLoaded, toggleDocumentFullScreen, setPdfSize, scrollToPage, setCurrentObservedPage, setContextMenuPageNumber, setDocumentLoadedPercent,
-        initGoogleTokenClient, initGooglePickerAPI, mountDocumentStore, mountDocumentPage, mountCustomDocumentPage, unmountDocumentPage,
+        initGoogleTokenClient, initGooglePickerAPI, mountDocumentStore, unmountDocumentStore, mountDocumentPage, mountCustomDocumentPage, unmountDocumentPage,
         getPdfjsComponents, getPdfjsStylesheet, getCurrentDocumentMetadata, checkValidPageNumber, checkDocNotLoaded, onHostedDocumentPageCopy
     }
 });

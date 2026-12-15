@@ -101,6 +101,9 @@ export function getScrollY() {
     return (Boolean(document.fullscreenElement) ? document.fullscreenElement.scrollTop : window.scrollY);
 }
 
+/** This function returns true if "document.visibilityState" returns "visible", else it returns false. */
+export function checkWebpageVisible() { return (import.meta.client && document && (document.visibilityState === "visible")); }
+
 /**
  * This function removes all animation classes from a specific element.
  * @param {HTMLElement} element The element to remove the classes from.

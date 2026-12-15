@@ -461,7 +461,7 @@ function resizePdfViewer() {
 
 /** This function uses client rects to check which page is most visible.  */
 function setVisiblePageManually() {
-    if(document.visibilityState === "hidden") { return; }
+    if(!checkWebpageVisible()) { return; }
     const renderedPages = pageRefs.value;
     const viewportHeight = styleStore.viewportHeight;
 

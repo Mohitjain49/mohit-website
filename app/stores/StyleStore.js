@@ -915,10 +915,10 @@ export const useStyleStore = defineStore("style-store", () => {
         }
     }
 
-    return { mounted, hideOverflow, hideCursor, disableUserSelect, zoomFactor, mouseX, mouseY, mouseElement,
-        onTouchScreen, viewportRafRanOnce, breakpointsEnabled, trueViewportVariablesEnabled, touchScreenWatcherEnabled,
+    return { mounted, hideOverflow, hideCursor, disableUserSelect, zoomFactor, mouseX, mouseY, mouseElement, onTouchScreen,
+        viewportRafRanOnce, breakpointsEnabled, trueViewportVariablesEnabled, touchScreenWatcherEnabled,
         mousePositionRecorderEnabled, viewportRafEnabled, cssLayoutObserverEnabled, viewportWidth, viewportHeight,
-        recordedDevicePixelRatio, cssViewportWidth, cssViewportHeight, cssToWindowWidthRatio, cssToWindowHeightRatio, 
+        recordedDevicePixelRatio, recordedOrientation, cssViewportWidth, cssViewportHeight, cssToWindowWidthRatio, cssToWindowHeightRatio, 
         mountStyleStore, unmountStyleStore, setHideOverflowArray, setHideCursorArray, setDisableUserSelectArray,
         enableTrueViewportVariables, disableTrueViewportVariables, resetTrueViewportVariables,
         enableDynamicZoomFactor, disableDynamicZoomFactor, resetDynamicZoomFactor,

@@ -12,13 +12,13 @@
             <div class="inner" :style="linkTextScrollbarStyle"></div>
         </div>
 
-        <button id="mohit-qrcode" v-show="qrCodeDisplay"
+        <div id="mohit-qrcode" ref="share-popup-main-qrcode" v-show="qrCodeDisplay"
             @focus="setImageOptions(true)"
             @click="(e) => { focusOnQrcode(e); }"
             @contextmenu="(e) => { focusOnQrcode(e); }"
             title="Select QR Code"
             tabindex="0" :style="qrcodeBg" no-sound>
-        </button>
+        </div>
         <div id="mohit-qrcode-waiting" v-if="!qrCodeDisplay">
             <div class="cover"> <FontAwesomeIcon icon="fa-spinner" :spin-pulse="true" /> </div>
         </div>
@@ -189,9 +189,10 @@ const router = useRouter();
 const webData = useWebsiteDataStore();
 const styleStore = useStyleStore();
 const resumeStore = useResumeStore();
+const fullScreenSet = getFullScreenSet();
 
 const linkTextRef = useTemplateRef('popup-shareLink');
-const fullScreenSet = getFullScreenSet();
+const qrcodeContainerRef = useTemplateRef('share-popup-main-qrcode');
 
 /** @type {Lenis} This lenis instance manages the autoscroll mechanic for the link. */
 var lenis = null;
@@ -424,7 +425,7 @@ async function setQRCodeLink() {
     }
 
     if(qrcode.value != null) {
-        const formerQrcode = getQrcodeContainer()?.querySelector("canvas, svg");
+        const formerQrcode = qrcodeContainerRef.value?.querySelector("canvas, svg");
         if(formerQrcode) { formerQrcode.remove(); }
     }
 
@@ -463,7 +464,7 @@ async function setQRCodeLink() {
     });
 
     // This appends the newly created QR Code.
-    qrcode.value.append(getQrcodeContainer());
+    qrcode.value.append(qrcodeContainerRef.value);
     qrCodeDisplay.value = true;
 
     try {
@@ -555,7 +556,7 @@ function focusOnQrcode(event = undefined) {
         if(event && event.type && event.type.toLowerCase() === "contextmenu" && event.ctrlKey) { return; }
         if(event) { event.preventDefault(); }
 
-        getQrcodeContainer().focus({ preventScroll: true, focusVisible: true });
+        qrcodeContainerRef.value?.focus({ preventScroll: true, focusVisible: true });
         setImageOptions(true);
         if((event.pointerId || -1) != -1) { triggerClickSound(); }
     } catch(e) {
@@ -594,7 +595,7 @@ function onSharePopupKeydown(event = undefined) {
         }
 
         if(!event || !event.ctrlKey || event.repeat || !qrcodeBlobCreated.value) { return; }
-        const qrcodeActiveElement = (document.activeElement === getQrcodeContainer());
+        const qrcodeActiveElement = (document.activeElement === qrcodeContainerRef.value);
         const keyLetter = event.key.toLowerCase();
 
         if(keyLetter === "c") {
@@ -889,9 +890,6 @@ function getImageFilename() { return (DEFAULT_IMAGE_FILENAME + "." + qrcodeImage
 /** This function returns a formatted phone number for the share popup to display. */
 function formatPhoneNumber() { return ParsePhoneNumber(qrCodeLink.value.substring(4), "US").formatNational(); }
 
-/** This function returns the QR Code Canvas Container. */
-function getQrcodeContainer() { return document.getElementById("mohit-qrcode"); }
-
 /** This function returns the current full URL as a string with the QR Data search parameter removed. */
 function getParsedUrl() {
     const tempUrl = new URL(PERSONAL_WEBSITE_LINK + router.currentRoute.value.fullPath.substring(1));
@@ -925,7 +923,7 @@ function setLinkTextScrollbar(firstRun = false) {
 </script>
 
 <style lang="scss">
-$share-popup-min-edge: 675;
+$share-popup-min-edge: 700;
 
 html {
     --mohit-share-popup-scale: min(
@@ -936,15 +934,16 @@ html {
 }
 
 .qrcode-mainPopup {
+    --mohit-share-popup-edge: 600px;
     position: fixed;
-    top: calc((100% - 585px) / 2);
-    left: calc((100% - 585px) / 2);
+    top: calc((100% - var(--mohit-share-popup-edge)) / 2);
+    left: calc((100% - var(--mohit-share-popup-edge)) / 2);
     display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: column;
     overflow: visible;
-    width: 585px;
+    width: var(--mohit-share-popup-edge);
     height: auto;
     aspect-ratio: 1 / 1;
     scale: var(--mohit-share-popup-scale, 1);
@@ -973,8 +972,8 @@ html {
 
 #mohit-qrcode, #mohit-qrcode-waiting {
     margin: 10px 0px 7px 0px;
-    width: 450px;
-    height: 450px;
+    width: 480px;
+    height: 480px;
     border-radius: 15px;
     overflow: hidden;
     border: 2px dashed black;
@@ -987,15 +986,21 @@ html {
     cursor: pointer;
     outline: none;
 }
-#mohit-qrcode-waiting > .cover {
-    position: relative;
-    width: 450px;
-    height: 450px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: rgba(0, 0, 0, 0.8);
-    border-radius: 15px;
+#mohit-qrcode-waiting {
+    cursor: default;
+    & > .cover {
+        cursor: default;
+        position: relative;
+        top: -2px;
+        left: -2px;
+        width: calc(100% + 4px);
+        height: calc(100% + 4px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: rgba(0, 0, 0, 0.8);
+        border-radius: 15px;
+    }
 }
 
 #mohit-qrcode canvas, #mohit-qrcode svg {
@@ -1163,7 +1168,7 @@ html {
 
 .qrcode-image-options {
     position: absolute;
-    top: calc(100% - 5px);
+    top: 100%;
     height: fit-content;
     width: fit-content;
     padding: 3px 5px;

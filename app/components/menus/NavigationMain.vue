@@ -137,7 +137,7 @@
                 <span> Share Webpage Link </span>
             </button>
         </div>
-        <div class="mohit-navMenu-opt" :style="getColorStyles('var(--vibrant-flame)')">
+        <div v-if="webData.wakeLock.isSupported" class="mohit-navMenu-opt" :style="getColorStyles('var(--vibrant-flame)')">
             <button class="mohit-navMenu-mainOpt"
                 @click="(event) => { webData.onWakeLockButtonClick(event); }"
                 :title="webData.wakeLockTitle" v-pulse-loop>

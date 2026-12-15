@@ -63,10 +63,10 @@ async function onWebpageVisibilityChange() {
         if(!preliminaryChecksPassed.value) { return }
         await waitForParticles();
 
-        if(document.visibilityState === "hidden") {
-            tsparticlesContainer.value.pause();
-        } else {
+        if(checkWebpageVisible()) {
             tsparticlesContainer.value.play();
+        } else {
+            tsparticlesContainer.value.pause();
         }
     } catch(e) {
         if(import.meta.dev) { console.error(e); }

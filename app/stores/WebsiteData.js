@@ -157,11 +157,12 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
 
         await audioStore.setupClickAudio();
         signal.addEventListener("abort", () => { audioStore.unmountAudioStore(); }, { once: true });
-        mounted.value = 1.6;
 
         documentStore.mountDocumentStore();
+        signal.addEventListener("abort", () => { documentStore.unmountDocumentStore(); }, { once: true });
         scriptsStore.mountScriptsStore();
 
+        mounted.value = 1.6;
         touchEndSupported.value = (('ontouchend' in window) && Boolean(window.TouchEvent));
         pointerEventsSupported.value = (Boolean(window.PointerEvent) && ('onpointerdown' in window));
 

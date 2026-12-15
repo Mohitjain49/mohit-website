@@ -11,14 +11,22 @@ import usePageTemplates from "./page-templates.config";
 
 /** This is my website's version number. */
 const VERSION_NUMBER: string = (JSON.parse(readFileSync("./package.json", "utf8")).version || "4.0.0");
+const PERSONAL_MAIN_WEBSITE = "https://www.mohit-jain.com";
+const DEV_SERVER_PORT_NUMBER = 5700;
+
 const RUNNING_DOCKER_ENV = (process.env.DOCKER_SCRIPT === "true");
 const USING_MOBILE_EMULATOR = (process.env.MOBILE_EMULATOR === "true");
 const SOURCEMAPS_ENABLED = (process.env.SOURCEMAPS_ENABLED === "true");
-const PERSONAL_MAIN_WEBSITE = "https://www.mohit-jain.com";
 
 const GOOGLE_CLOUD_OAUTH_CLIENT_ID: string = (process.env.GOOGLE_CLOUD_OAUTH_CLIENT_ID || "");
 const GOOGLE_DRIVE_PICKER_DEVELOPER_KEY: string = (process.env.GOOGLE_DRIVE_PICKER_DEVELOPER_KEY || "");
 const GOOGLE_DRIVE_PICKER_APP_ID: string = (process.env.GOOGLE_DRIVE_PICKER_APP_ID || "");
+
+/**
+ * ------------------------------------------------------------------------------------------------------------------------------------
+ * Note: To use the Mobile Emulator, set the env variable "MOBILE_EMULATOR" to "true" and go to "10.0.2.2:5700" on the mobile emulator.
+ * ------------------------------------------------------------------------------------------------------------------------------------
+ */
 
 /** This fetches all the Vue.js Directive Plugins that this project uses so they are registered here. */
 const VUE_DIRECTIVE_PLUGINS = globSync("app/directives/**/*.{ts,js}", {
@@ -81,13 +89,16 @@ export default defineNuxtConfig({
     compatibilityDate: '2026-10-05',
     devtools: { enabled: false },
     ssr: true,
-    devServer: { port: 5700, host: ((USING_MOBILE_EMULATOR || RUNNING_DOCKER_ENV) ? "0.0.0.0" : "localhost") },
+    devServer: {
+        port: DEV_SERVER_PORT_NUMBER,
+        host: ((USING_MOBILE_EMULATOR || RUNNING_DOCKER_ENV) ? "0.0.0.0" : "localhost")
+    },
     app: {
         baseURL: "/",
         head: {
             htmlAttrs: { lang: "en-US" },
             script: [{ type: 'text/javascript', tagPosition: 'head', innerHTML: NO_SCROLL_FUNCTION }],
-            meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
+            meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=contain' }],
             link: [{ rel: 'manifest', href: '/manifest.webmanifest' }]
         }
     },
@@ -177,8 +188,8 @@ export default defineNuxtConfig({
             ws: {
                 protocol: (RUNNING_DOCKER_ENV ? 'ws' : undefined),
                 host: (RUNNING_DOCKER_ENV ? '0.0.0.0' : undefined),
-                port: (RUNNING_DOCKER_ENV ? 5700 : undefined),
-                clientPort: (RUNNING_DOCKER_ENV ? 5700 : undefined)
+                port: (RUNNING_DOCKER_ENV ? DEV_SERVER_PORT_NUMBER : undefined),
+                clientPort: (RUNNING_DOCKER_ENV ? DEV_SERVER_PORT_NUMBER : undefined)
             },
             watch: {
                 usePolling: (RUNNING_DOCKER_ENV ? true : undefined),

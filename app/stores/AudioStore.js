@@ -133,7 +133,7 @@ export const useAudioStore = defineStore("audio-store", () => {
 
     /** This function loads the audio files on a document visibility change. */
     function loadAudioOnWebsiteFocus() {
-        if(document.visibilityState === "visible" && mainAudioContext.state === "suspended") { mainAudioContext.resume(); }
+        if(checkWebpageVisible() && mainAudioContext.state === "suspended") { mainAudioContext.resume(); }
     }
 
     /** This function changes the audio volume based on the "volumeInput" variable. */

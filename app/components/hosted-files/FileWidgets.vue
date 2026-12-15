@@ -48,8 +48,8 @@ function exitFS() {
 <style scoped lang="scss">
 #minimizeScreen-widget {
     position: fixed;
-    bottom: 12px;
-    left: 12px;
+    bottom: 16px;
+    left: 16px;
     background-color: var(--dark-background);
     border: 2px solid var(--lightning-yellow);
     color: var(--lightning-yellow);
@@ -71,8 +71,8 @@ function exitFS() {
 
 #download-file-widget {
     position: fixed;
-    bottom: 12px;
-    left: 12px;
+    bottom: 16px;
+    left: 16px;
     background-color: var(--dark-background);
     border: 2px solid var(--website-light-text);
     color: var(--website-light-text);
