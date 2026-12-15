@@ -3,8 +3,10 @@
     <div v-show="showMainPopup" :inert="!showMainPopup" id="share-popup" class="qrcode-mainPopup">
         <div v-show="webData.sharePopupClosing" class="share-popup-closing-cover"></div>
 
-        <button ref="popup-shareLink" class="popup-qr-text" @click="copyQRCodeLink()" :title="copyLinkTitle" v-action-cursor="actions.copy">
-            <p> {{ qrCodeFormattedLink }} </p>
+        <button v-if="webData.copyTextSupported" ref="popup-shareLink" class="popup-qr-text"
+            @click="copyQRCodeLink()" :title="copyLinkTitle"
+            v-action-cursor="actions.copy"
+            v-html="('<p>' + qrCodeFormattedLink + '</p>')">
         </button>
         <div v-if="linkTextScrollable" class="popup-qr-text-scrollBar">
             <div class="inner" :style="linkTextScrollbarStyle"></div>
@@ -38,7 +40,8 @@
                 :handleClick="(event) => { navigateToInternalShareLink(event); }"
             />
 
-            <AnimatedActionIconButton class="qrcode-mainPopup-btn light" :baseIcon="'fa-link'" :title="copyLinkTitle"
+            <AnimatedActionIconButton v-if="webData.copyTextSupported" class="qrcode-mainPopup-btn light"
+                :baseIcon="'fa-link'" :title="copyLinkTitle"
                 :handleClick="() => { copyQRCodeLink(); }"
                 :status="actions.copy" v-action-cursor="actions.copy"
             />
@@ -642,7 +645,7 @@ function onSharePopupClick(event) {
 
 /** This function copies the QR Code Link currently visible. */
 async function copyQRCodeLink() {
-    if(actions.value.copy > 0) { return; }
+    if(!webData.copyTextSupported || actions.value.copy > 0) { return; }
     actions.value.copy = 1;
 
     try {

@@ -31,7 +31,7 @@
         <div class="top-section">
             <h3> {{ focusedMetadata.header }} </h3>
             <div class="metadata-docMenu-focused-options">
-                <button class="copy" @click="copyMetadataField()" :title="('Copy ' + focusedMetadata.header)"
+                <button v-if="webData.copyTextSupported" class="copy" @click="copyMetadataField()" :title="('Copy ' + focusedMetadata.header)"
                     v-action-cursor="metadataCopyState" v-pulse-loop>
 
                     <FontAwesomeActionIcon :baseIcon="'fa-copy'" :status="metadataCopyState" />
@@ -94,7 +94,7 @@ function setFocusedMetadata(show = false, header = "", content = "") {
 
 /** This function copies the QR Code Link currently visible. */
 async function copyMetadataField() {
-    if(metadataCopyState.value > 0) { return; }
+    if(!webData.copyTextSupported || metadataCopyState.value > 0) { return; }
     metadataCopyState.value = 1;
 
     try {

@@ -52,6 +52,8 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
 
     const shareSupported = ref(false);
     const copyImageSupported = ref(false);
+    const copySupported = ref(false);
+    const copyTextSupported = ref(false);
     const copySvgSupported = ref(false);
     const saveAsSupported = ref(false);
     const touchEndSupported = ref(false);
@@ -131,8 +133,17 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
 
         mounted.value = 1.2;
         shareSupported.value = (Boolean(navigator) && hasVariable(navigator, 'canShare') && hasVariable(navigator, 'share'));
-        copyImageSupported.value = ClipboardItem.supports("image/png");
-        copySvgSupported.value = ClipboardItem.supports("image/svg+xml");
+        copySupported.value = (Boolean(navigator) && hasVariable(navigator, 'clipboard'));
+
+        if(copySupported.value) {
+            copyTextSupported.value = hasVariable(navigator, 'clipboard.writeText');
+            const advancedCopySupported = (hasVariable(navigator, 'clipboard.write') && Boolean(ClipboardItem));
+
+            if(advancedCopySupported) {
+                copyImageSupported.value = ClipboardItem.supports("image/png");
+                copySvgSupported.value = ClipboardItem.supports("image/svg+xml");
+            }
+        }
 
         setMainAbortController(true);
         const signal = controller.signal;
@@ -517,12 +528,11 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     }
 
     return { mounted, fullyMounted, websiteMenuMode, websiteMenuTransition, showWebpageCoverForMenu, navFooterPresent, disableWebCoverEvents,
-        copyImageSupported, copySvgSupported, saveAsSupported, touchEndSupported, pointerEventsSupported, menuChangeFresh, sharePopupToMenu,
+        copySupported, copyTextSupported, copyImageSupported, copySvgSupported, saveAsSupported, shareSupported, touchEndSupported, pointerEventsSupported,
         menuOpen, noMenuOpen, navMenuOpen, compassMenuOpen, documentMenuOpen, scriptsMenuOpen, resumeMenuOpen, documentMetadataMenuOpen,
-        shareSupported, showSharePopup, showSharePopupImmediate, sharePopupClosing, sharePopupOpening, webFooter, webFooterVisibility,
+        menuChangeFresh, sharePopupToMenu, showSharePopup, showSharePopupImmediate, sharePopupClosing, sharePopupOpening, webFooter, webFooterVisibility,
         wakeLock, wakeLockIcon, wakeLockStatement, wakeLockTitle, wakeLockChangeFresh, compassMenuMounted, compassMenuAvailable,
-        setMenuOpen, closeNavMenu, toggleWakeLock, onWakeLockButtonClick, checkMenuKeybind,
-        setQRCodePopup, openQRCodePopup, getWebsiteMenuElement, bypassBodyClick,
-        shareText, shareLink, shareFile, mountStore, unmountStore, waitForFullyMounted
+        setMenuOpen, closeNavMenu, toggleWakeLock, onWakeLockButtonClick, checkMenuKeybind, setQRCodePopup, openQRCodePopup,
+        bypassBodyClick, shareText, shareLink, shareFile, mountStore, unmountStore, waitForFullyMounted
     }
 });

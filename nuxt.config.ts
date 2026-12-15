@@ -12,6 +12,7 @@ import usePageTemplates from "./page-templates.config";
 /** This is my website's version number. */
 const VERSION_NUMBER: string = (JSON.parse(readFileSync("./package.json", "utf8")).version || "4.0.0");
 const RUNNING_DOCKER_ENV = (process.env.DOCKER_SCRIPT === "true");
+const USING_MOBILE_EMULATOR = (process.env.MOBILE_EMULATOR === "true");
 const SOURCEMAPS_ENABLED = (process.env.SOURCEMAPS_ENABLED === "true");
 const PERSONAL_MAIN_WEBSITE = "https://www.mohit-jain.com";
 
@@ -80,7 +81,7 @@ export default defineNuxtConfig({
     compatibilityDate: '2026-10-05',
     devtools: { enabled: false },
     ssr: true,
-    devServer: { port: 5700, host: "localhost" },
+    devServer: { port: 5700, host: ((USING_MOBILE_EMULATOR || RUNNING_DOCKER_ENV) ? "0.0.0.0" : "localhost") },
     app: {
         baseURL: "/",
         head: {

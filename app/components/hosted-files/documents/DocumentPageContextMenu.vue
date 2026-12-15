@@ -21,7 +21,7 @@
             </div>
         </div>
 
-        <button @click="copyPageLink()" v-action-cursor="copyStatus">
+        <button v-if="webData.copyTextSupported" @click="copyPageLink()" v-action-cursor="copyStatus">
             <span> Copy Page Link </span> <FontAwesomeActionIcon :baseIcon="'fa-copy'" :status="copyStatus" />
         </button>
         <button class="share" @click="sharePageLink()">
@@ -153,7 +153,7 @@ function sharePageLink() {
 
 /** This function lets the user copy the Page Link. */
 async function copyPageLink() {
-    if(copyStatus.value != 0) { return; }
+    if(!webData.copyTextSupported || copyStatus.value != 0) { return; }
     copyStatus.value = 1;
 
     try {

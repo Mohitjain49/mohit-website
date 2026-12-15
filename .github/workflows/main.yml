@@ -33,6 +33,7 @@ jobs:
           GOOGLE_DRIVE_PICKER_DEVELOPER_KEY: ${{ secrets.GOOGLE_DRIVE_PICKER_DEVELOPER_KEY }}
           GOOGLE_DRIVE_PICKER_APP_ID: ${{ secrets.GOOGLE_DRIVE_PICKER_APP_ID }}
           DOCKER_SCRIPT: ${{ 'false' }}
+          MOBILE_EMULATOR: ${{ 'false' }}
           SOURCEMAPS_ENABLED: ${{ 'false' }}
         run: npm run build
 

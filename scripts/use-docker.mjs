@@ -17,7 +17,7 @@ const PORT_URL = ("http://localhost:" + PORT_NUM);
 
 const DOCKER_IMAGE = "mohit_website";
 const DOCKER_CONTAINER = "mohit_website_main_docker_container";
-const DOCKER_START_ENV_ARGS = (`--env PORT=${PORT_NUM} --env HOST=0.0.0.0 --env HOST_PLATFORM=${platform} --env DOCKER_SCRIPT=true`);
+const DOCKER_START_ENV_ARGS = (`--env PORT=${PORT_NUM} --env HOST_PLATFORM=${platform} --env DOCKER_SCRIPT=true`);
 const DOCKER_START_ARGS = (`--env-file .env ${DOCKER_START_ENV_ARGS} -p ${PORT_NUM}:${PORT_NUM} -v "${process.cwd()}:/app" -v /app/node_modules`);
 
 const DOCKER_BUILD_COMMAND = ("docker build -t " + DOCKER_IMAGE + " .");

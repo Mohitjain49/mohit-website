@@ -69,7 +69,7 @@
     padding-bottom: 80px;
     z-index: 10;
 }
-:fullscreen .pdf-doc-mohit-container {
+#mohit-hosted-document-page:fullscreen .pdf-doc-mohit-container {
     min-height: 0px;
     padding-bottom: 20px;
 }
@@ -81,7 +81,7 @@
     width: fit-content;
     margin: 0px auto;
 }
-:fullscreen .pdf-page-innerContainer {
+#mohit-hosted-document-page:fullscreen .pdf-page-innerContainer {
     scroll-margin-top: 20px;
 }
 

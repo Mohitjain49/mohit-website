@@ -19,7 +19,7 @@
                 <span> Save Code Script </span>
             </button>
         </div>
-        <div class="mohit-navMenu-opt hosted-file-save-opt">
+        <div v-if="webData.copyTextSupported" class="mohit-navMenu-opt hosted-file-save-opt">
             <button class="mohit-navMenu-mainOpt" @click="scriptsStore.copyScript()"
                 :title="scriptsStore.copyTitle"
                 v-action-cursor="scriptsStore.scriptCopyStatus" v-pulse-loop>
@@ -28,7 +28,7 @@
                 <span> Copy Raw Code Script </span>
             </button>
         </div>
-        <div class="mohit-navMenu-opt hosted-file-save-opt">
+        <div v-if="webData.copyTextSupported" class="mohit-navMenu-opt hosted-file-save-opt">
             <button class="mohit-navMenu-mainOpt" @click="scriptsStore.copyFileSize()"
                 :title="scriptsStore.fileSizeCopyTitle"
                 v-action-cursor="scriptsStore.fileSizeCopyStatus" v-pulse-loop>

@@ -25,7 +25,7 @@
         "pdf-metadata": "node scripts/pdf-metadata.mjs",
         "docker:run": "node scripts/use-docker.mjs",
         "docker:build": "docker build -t mohit_website .",
-        "docker:start": "docker run --env-file .env --env PORT=5700 --env HOST=0.0.0.0 -p 5700:5700 --name mohit_website_main_docker_container mohit_website",
+        "docker:start": "docker run --env-file .env --env PORT=5700 --env DOCKER_SCRIPT=true -p 5700:5700 --name mohit_website_main_docker_container mohit_website",
         "docker:stop": "docker stop mohit_website_main_docker_container",
         "docker:rm": "docker rm mohit_website_main_docker_container",
         "test": "npx jest"
@@ -64,8 +64,8 @@
         "vue-router": "^5.7.1"
     },
     "devDependencies": {
-        "@aws-sdk/client-cloudfront": "^3.1189.0",
-        "@aws-sdk/client-s3": "^3.1189.0",
+        "@aws-sdk/client-cloudfront": "^3.1190.0",
+        "@aws-sdk/client-s3": "^3.1190.0",
         "@stefanobartoletti/nuxt-social-share": "^3.3.3",
         "@types/gapi": "^0.0.47",
         "@types/google.accounts": "^0.0.18",
@@ -75,7 +75,7 @@
         "@types/validator": "^13.15.11",
         "@types/wicg-file-system-access": "^2023.10.7",
         "dotenv": "^18.0.10",
-        "glob": "^15.0.3",
+        "glob": "^15.0.5",
         "jest": "^30.5.2",
         "mime-types": "^3.0.2",
         "sass": "^1.109.0",

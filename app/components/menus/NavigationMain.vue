@@ -195,7 +195,9 @@ const showWakeLockWidget = computed(() => {
 
 const showDocumentOptionsBtn = computed(() => { return (documentStore.onDocumentRoute && documentStore.showDocumentViewer); });
 const showScriptOptionsBtn = computed(() => { return (scriptsStore.onScriptRoute && webData.fullyMounted); });
-const showCopyLinkButton = computed(() => { return (webData.compassMenuMounted || showDocumentOptionsBtn.value || showScriptOptionsBtn.value); });
+const showCopyLinkButton = computed(() => {
+    return (webData.copyTextSupported && (webData.compassMenuMounted || showDocumentOptionsBtn.value || showScriptOptionsBtn.value));
+});
 
 const showCenterLoadingBar = computed(() => { return (documentStore.onDocumentRoute && (documentStore.docLoadedPct > 0) && webData.noMenuOpen); });
 const showNavLeftWidgets = computed(() => { return (isMounted.value && (showWakeLockWidget.value || resumeStore.showQueryReloadButton)); });
@@ -220,7 +222,7 @@ onAfterMounted(() => {
 
 /** This function lets users copy the webpage link  */
 async function copyWebpageLink() {
-    if(copyStatus.value != 0) { return; }
+    if(!webData.copyTextSupported || copyStatus.value != 0) { return; }
     copyStatus.value = 1;
 
     try {

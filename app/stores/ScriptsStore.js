@@ -129,7 +129,7 @@ export const useScriptsStore = defineStore("scripts-store", () => {
 
     /** This function lets users copy a script. */
     async function copyScript() {
-        if(scriptCopyStatus.value != 0) { return; }
+        if(!webData.copyTextSupported || scriptCopyStatus.value != 0) { return; }
         scriptCopyStatus.value = 1;
 
         try {
@@ -147,7 +147,7 @@ export const useScriptsStore = defineStore("scripts-store", () => {
 
     /** This function lets users copy the current script's file size. */
     async function copyFileSize() {
-        if(fileSizeCopyStatus.value != 0) { return; }
+        if(!webData.copyTextSupported || fileSizeCopyStatus.value != 0) { return; }
         fileSizeCopyStatus.value = 1;
 
         try {
@@ -499,7 +499,7 @@ export const useScriptsStore = defineStore("scripts-store", () => {
      * @param {"text" | "link"} attribute The attribute to copy.
      */
     async function copyLineAttribute(attribute = "text") {
-        if(lineOptions.value.copyStatus == 1) { return; }
+        if(!webData.copyTextSupported || lineOptions.value.copyStatus == 1) { return; }
         if(codeLineCopyTimeout != null) { clearTimeout(codeLineCopyTimeout); }
         codeLineCopyTimeout = null;
         

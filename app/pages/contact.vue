@@ -109,7 +109,7 @@
                     <a :href="social.link" class="social-tab-link"> {{ social.displayLink }} </a>
 
                     <div class="social-tab-options">
-                        <button @click="copyLink(social.displayLink)" :title="social.copyBtn" v-pulse-loop>
+                        <button v-if="webData.copyTextSupported" @click="copyLink(social.displayLink)" :title="social.copyBtn" v-pulse-loop>
                             <font-awesome-icon icon="fa-copy" />
                         </button>
                         <button @click="openSocialQrcode(social.link)" :title="social.shareBtn" v-pulse-loop>
@@ -118,7 +118,10 @@
                         <a :href="social.link" target="_blank" :title="social.linkBtn" v-pulse-loop>
                             <font-awesome-icon icon="fa-up-right-from-square" />
                         </a>
-                        <button v-if="social.showCopyUsername" title="Copy Username" @click="copyUsername(social.username)" v-pulse-loop>
+                        <button v-if="(social.showCopyUsername && webData.copyTextSupported)"
+                            title="Copy Username" v-pulse-loop
+                            @click="copyUsername(social.username)">
+
                             <font-awesome-icon icon="fa-signature" />
                         </button>
                     </div>
@@ -340,7 +343,9 @@ function setAlertBox(text = "") {
  * @param {String} link The link to copy.
  */
 function copyLink(link = "") {
+    if(!webData.copyTextSupported) { return; }
     const navLink = ((link === SOCIALS[0].displayLink) ? SOCIALS[0].link : link);
+
     navigator.clipboard.writeText(link).then(() => {
         setAlertBox("Copied Link: " + getLinkString(navLink, link));
     }).catch(() => {
@@ -353,6 +358,7 @@ function copyLink(link = "") {
  * @param name The username to copy.
  */
 function copyUsername(name = "") {
+    if(!webData.copyTextSupported) { return; }
     navigator.clipboard.writeText(name).then(() => {
         setAlertBox("Copied Username: <u>" + name + "</u>");
     }).catch(() => {

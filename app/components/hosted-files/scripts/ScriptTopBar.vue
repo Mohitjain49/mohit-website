@@ -15,13 +15,13 @@
                 
                 <FontAwesomeActionIcon :baseIcon="SCRIPT_SAVE_BASE_ICON" :status="scriptsStore.scriptSaveStatus" />
             </button>
-            <button class="script-save-opt" @click="scriptsStore.copyScript()"
+            <button v-if="webData.copyTextSupported" class="script-save-opt" @click="scriptsStore.copyScript()"
                 :title="scriptsStore.copyTitle"
                 v-action-cursor="scriptsStore.scriptCopyStatus" v-pulse-loop>
 
                 <FontAwesomeActionIcon :baseIcon="SCRIPT_COPY_BASE_ICON" :status="scriptsStore.scriptCopyStatus" />
             </button>
-            <button class="script-save-opt" @click="scriptsStore.copyFileSize()"
+            <button v-if="webData.copyTextSupported" class="script-save-opt" @click="scriptsStore.copyFileSize()"
                 :title="scriptsStore.fileSizeCopyTitle"
                 v-action-cursor="scriptsStore.fileSizeCopyStatus" v-pulse-loop>
 
