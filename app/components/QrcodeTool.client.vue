@@ -949,6 +949,7 @@ html {
     scale: var(--mohit-share-popup-scale, 1);
     border-radius: 10px;
     z-index: 1501;
+    transform: scale(1);
     background: linear-gradient(
         150deg,
         var(--blue-zero) -8%,
@@ -985,6 +986,7 @@ html {
     transition: border 0.2s, box-shadow 0.2s;
     cursor: pointer;
     outline: none;
+    transform: scale(1);
 }
 #mohit-qrcode-waiting {
     cursor: default;
@@ -1032,6 +1034,7 @@ html {
     text-align: center;
     overflow: hidden;
     scroll-behavior: auto;
+    transform: scale(1);
 }
 .popup-qr-text p {
     width: max-content;
@@ -1040,7 +1043,7 @@ html {
     font-family: 'Roboto', sans-serif;
     font-size: 16px;
     font-weight: bold;
-    padding: 0px 3px;
+    padding: 1px 3px 0px 3px;
     white-space: nowrap;
 }
 .popup-qr-text:hover {
@@ -1085,6 +1088,7 @@ html {
     background: var(--dark-background);
     color: var(--website-text);
     border-color: var(--website-text);
+    transform: scale(1);
 }
 
 .qrcode-mainPopup-btn svg {
@@ -1127,6 +1131,7 @@ html {
     height: 29px;
     border-radius: 10px;
     border: 1px solid white;
+    transform: scale(1);
     &:hover { box-shadow: 0px 0px 20px 3px black; }
 }
 .qrcode-mainPopup-close svg {
@@ -1140,6 +1145,7 @@ html {
     display: flex;
     justify-content: center;
     align-items: center;
+    transform: scale(1);
 }
 .qrcode-mainPopup-btn_v3 {
     padding: 0px;
@@ -1156,6 +1162,7 @@ html {
     font-size: 12px;
     font-weight: bold;
     transition: box-shadow 0.2s;
+    transform: scale(1);
 }
 
 .qrcode-mainPopup-btn_v3:hover {
@@ -1168,7 +1175,7 @@ html {
 
 .qrcode-image-options {
     position: absolute;
-    top: 100%;
+    top: calc(100% + 10px);
     height: fit-content;
     width: fit-content;
     padding: 3px 5px;
@@ -1180,6 +1187,7 @@ html {
     flex-direction: row;
     background: var(--blue-one);
     box-shadow: 0px 0px 20px 2px black;
+    transform: scale(1);
 }
 .qrcode-image-options::before {
     content: '';

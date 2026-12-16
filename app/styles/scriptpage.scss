@@ -150,6 +150,10 @@
     scroll-margin-top: 94px;
     scroll-margin-bottom: 24px;
 }
+#script-page:fullscreen .mohit-scriptPage-code-line {
+    scroll-margin-top: 24px;
+}
+
 .mohit-scriptPage-code-line-content {
     width: fit-content;
     height: auto;
@@ -157,7 +161,6 @@
     transition: background-color 0.2s;
     border-radius: 0px 3px 3px 0px;
 }
-
 .mohit-scriptPage-code-lineNum {
     position: relative;
     height: auto;
@@ -193,7 +196,8 @@
     color: white;
     font-family: 'Roboto', sans-serif;
     scroll-margin-top: 90px;
-    scroll-margin-bottom: 20px;
+    scroll-margin-bottom: 64px;
+    #script-page:fullscreen & { scroll-margin-top: 20px; }
     transition: var(--default-transition);
 }
 .mohit-scriptPage-code-lineNum-innerButton:hover,

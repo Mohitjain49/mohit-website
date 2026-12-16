@@ -72,6 +72,7 @@ export default {
             }
 
             // These are the two stores required for making a unique autoscroll.
+            const webData = useWebsiteDataStore($pinia);
             const scrollStore = useScrollStore($pinia);
             const documentStore = useDocumentStore($pinia);
 
@@ -80,11 +81,11 @@ export default {
 
             // Checks the conditions and waits for the scroll store to be mounted.
             if(-1 != NO_SCROLL_CONDITIONS.findIndex((item) => { return item; })) { return false; }
-            await scrollStore.waitForMounted(TASKS_PENDING_WAIT_MILLISECONDS);
+            await webData.waitForFullyMounted(TASKS_PENDING_WAIT_MILLISECONDS + 1000);
 
             // This function cancels any ongoing autoscroll.
             if(scrollStore.isAutoScrolling) { scrollStore.cancelAutoscroll(); }
-            useWebsiteDataStore($pinia).closeNavMenu();
+            webData.closeNavMenu();
 
             if(hashExists) {
                 await scrollStore.scrollToId(hash);

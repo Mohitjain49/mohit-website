@@ -129,7 +129,7 @@ onMounted(async() => {
         // This sets event listeners to handle autoscroll, resize, and copy events.
         document.addEventListener("copy", (event) => { documentStore.onHostedDocumentPageCopy(event); }, { signal });
         window.addEventListener("mohit-hosted-document-resize", () => { resizePdfViewer(); }, { signal });
-        window.addEventListener("mohit-pdf-destination-scroll", () => { scrollToCurrentPdfDest(false); }, { signal });
+        window.addEventListener("mohit-pdf-destination-scroll", () => { scrollToCurrentPdfDest(); }, { signal });
 
         // This sets a flag indicating that the custom scroll event listener is active for the Hosted Document Viewer.
         documentStore.documentScrollEventListenerEnabled = true;
@@ -363,7 +363,7 @@ async function renderPDF() {
     await sleep(5);
 
     sleep(250).then(() => { documentStore.setDocumentLoadedPercent(0); });
-    scrollToCurrentPdfDest(true);
+    scrollStore.waitForMounted(7000).then(() => { scrollToCurrentPdfDest(); });
 
     if(renderAborted()) { return; }
     rerenderCanvases();
@@ -576,13 +576,9 @@ function scrollToPdfDest(pageNumber = 1, y = 0) {
     scrollStore.scrollToTarget(top);
 }
 
-/**
- * This function lets the user scroll to the current PDF Destination using the URL.
- * @param {Boolean} afterPageLoad A boolean that inidcates if this is called right after the pages have finished rendering.
- */
-async function scrollToCurrentPdfDest(afterPageLoad = false) {
+/** This function lets the user scroll to the current PDF Destination using the URL. */
+async function scrollToCurrentPdfDest() {
     try {
-        if(afterPageLoad) { await scrollStore.waitForMounted(); }
         const linkUrl = new URL(router.currentRoute.value.fullPath.substring(1), PERSONAL_WEBSITE_LINK);
         const searchParams = linkUrl.searchParams;
         const hashPageNumber = parseInt(linkUrl.hash.replaceAll("#page_", ""));
