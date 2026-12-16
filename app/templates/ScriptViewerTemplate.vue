@@ -4,11 +4,18 @@
 
 <template>
 <main id="script-page" class="personal-web-body" ref="hosted-script-webpage">
-    <div id="mohit-main-script" :class="hostedScriptBodyClasses">
+    <div class="hosted-script-fs-padding" v-if="fullScreenSet"></div>
+    <div id="mohit-main-script" :class="['mohit-main-script', (webData.fullyMounted ? 'client-mode' : '')]">
         <ScriptTopBar />
         <div ref="script-html" class="code-file-inHTML" v-html="html"></div>
         <HostedFileBottomBar v-if="fullScreenSet" />
     </div>
+
+    <template v-if="fullScreenSet">
+        <div class="hosted-script-fs-padding bottom"></div>
+        <div class="hosted-script-fs-side-padding"></div>
+        <div class="hosted-script-fs-side-padding right"></div>
+    </template>
 
     <template v-if="fullScreenSet">
         <QrcodeTool v-if="(webData.showSharePopup)" />
@@ -30,7 +37,6 @@
 
 <script setup>
 const scriptsStore = useScriptsStore();
-const styleStore = useStyleStore();
 const webData = useWebsiteDataStore();
 const fullScreenSet = getFullScreenSet();
 
@@ -47,16 +53,6 @@ const { html, success, numLines } = await renderCodeScript(script.code, script.s
 
 // This throws an error if the HTML could not be rendered properly for the script.
 if(!success) { throw createError({ status: 500, message: "Could Not Render HTML For Script." }); }
-
-/** These are the classes for the hosted script body. */
-const hostedScriptBodyClasses = computed(() => {
-    const clientModeClass = (webData.fullyMounted ? 'client-mode' : '');
-    const orientationType = styleStore.recordedOrientation;
-
-    const mainLandscapeClass = (orientationType.includes("landscape") ? "landscape-mode" : "");
-    const secondLandscapeClass = ((orientationType === "landscape-secondary") ? "second-landscape" : "");
-    return ['mohit-main-script', clientModeClass, mainLandscapeClass, secondLandscapeClass];
-})
 
 /** This determines if the Full Screen Web Cover should be visible or not. */
 const showFsWebCover = computed(() => {

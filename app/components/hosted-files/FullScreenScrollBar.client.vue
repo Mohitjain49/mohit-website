@@ -1,6 +1,6 @@
 <template>
 <Transition name="fs-scroll-transition" fade>
-    <div v-if="scrollProgress.show" :class="['mohit-fs-autoscroll-progressBar', (onTouchScreen ? 'touch' : '')]">
+    <div v-if="scrollProgress.show" :class="autoscrollBarClasses">
         <div class="inner" :style="('width:' + scrollProgress.pct + '%')"></div>
     </div>
 </Transition>
@@ -9,25 +9,21 @@
 </Transition>
 
 <div v-show="fsScrollable" :class="mainScrollbarClasses" @contextmenu="(event) => { onScrollBarContextMenu(event); }">
-    <button :id="SCROLLBAR_TOP_BUTTON_ID" :class="topArrowClasses" no-sound>
+    <button ref="fs-scrollbar-top-button" :class="topArrowClasses" no-sound>
         <FontAwesomeIcon icon="fa-play" :rotation="'270'" />
     </button>
-    <div :id="SCROLLBAR_BODY_ID" class="mohit-scrollBar-body">
-        <div :id="SCROLLBAR_THUMB_ID" class="mohit-scrollBar-thumb-wrapper" :style="scrollbarThumbStyle">
+    <div ref="fs-scrollbar-main-body" class="mohit-scrollBar-body">
+        <div ref="fs-scrollbar-thumb" class="mohit-scrollBar-thumb-wrapper" :style="scrollbarThumbStyle">
             <div :class="thumbClasses"></div>
         </div>
     </div>
-    <button :id="SCROLLBAR_BOTTOM_BUTTON_ID" :class="bottomArrowClasses" no-sound>
+    <button ref="fs-scrollbar-bottom-button" :class="bottomArrowClasses" no-sound>
         <FontAwesomeIcon icon="fa-play" :rotation="'90'" />
     </button>
 </div>
 </template>
 
 <script setup>
-const SCROLLBAR_BODY_ID = "fs-scrollbar-main-body";
-const SCROLLBAR_THUMB_ID = "fs-scrollbar-thumb";
-const SCROLLBAR_TOP_BUTTON_ID = "fs-scrollbar-top-button";
-const SCROLLBAR_BOTTOM_BUTTON_ID = "fs-scrollbar-bottom-button";
 const NO_OVERFLOW_CLASS = "fullscreen-noOverflow";
 
 const styleStore = useStyleStore();
@@ -36,6 +32,12 @@ const webData = useWebsiteDataStore();
 
 const { scrollProgress, isScrolling } = storeToRefs(scrollStore);
 const { mouseY, onTouchScreen } = storeToRefs(styleStore);
+const { onScriptRoute } = storeToRefs(useScriptsStore());
+
+const scrollbarBodyElement = useTemplateRef('fs-scrollbar-main-body');
+const scrollbarThumbElement = useTemplateRef('fs-scrollbar-thumb');
+const arrowDownElement = useTemplateRef('fs-scrollbar-bottom-button');
+const arrowUpElement = useTemplateRef('fs-scrollbar-top-button');
 
 /** @type {AbortController} The Abort controller for this component's events. */
 var eventsAbortController = null;
@@ -68,19 +70,28 @@ const scrollbarThumbStyle = computed(() => {
     return { height: (inView + "%"), transform: ("translateY(" + topNum + "%)") }
 });
 
+const scrollbarTouchClass = computed(() => { return (onTouchScreen.value ? 'touch' : ''); });
+const scrollbarOpaqueClass = computed(() => { return (onScriptRoute.value ? 'opaque' : ''); });
+
 const mainScrollbarClasses = computed(() => {
-    return ['mohit-scrollBar', (onTouchScreen.value ? 'touch' : ''), (isAutoscrollingClass.value ? 'is-autoscrolling' : '')];
+    const actualAutoscrollClass = (scrollProgress.value.show ? "is-actually-autoscrolling" : "");
+    const autoscrollEffectClass = (isAutoscrollingClass.value ? 'is-autoscrolling' : '');
+    return ['mohit-scrollBar', scrollbarTouchClass.value, scrollbarOpaqueClass.value, autoscrollEffectClass, actualAutoscrollClass];
 });
 const thumbClasses = computed(() => {
     const isScrollingClass = ((isScrolling.value || scrollProgress.value.show) ? 'is-scrolling' : '')
     return ['inner', (mousePressedOnThumb.value ? 'active' : ''), isScrollingClass];
 });
+
 const topArrowClasses = computed(() => {
     return ['top', ((mousePressedOnArrow.value == -1) ? 'active' : ''), (fsAtTop.value ? 'no-action' : '')];
 });
 const bottomArrowClasses = computed(() => {
     return ['bottom', ((mousePressedOnArrow.value == 1) ? 'active' : ''), (fsAtBottom.value ? 'no-action' : '')];
 });
+const autoscrollBarClasses = computed(() => {
+    return ['mohit-fs-autoscroll-progressBar', scrollbarTouchClass.value, scrollbarOpaqueClass.value];
+})
 
 /** This manages a Raf Loop that sets certain elements in this component given the Full Screen Element's Properties. */
 const fsElementDimensionsRaf = useRafFn(() => { onFsElementDimensionsChange(false); }, { immediate: false, fpsLimit: null });
@@ -118,24 +129,19 @@ async function mountFsScrollbar() {
         fsElementDimensionsRaf.resume();
         signal.addEventListener("abort", () => { fsElementDimensionsRaf.pause(); }, { once: true });
 
+        // This section sets up the event listeners so that users can use the scroll bar like a normal website scroll bar.
         if(webData.pointerEventsSupported) {
-            // This section sets up the event listeners so that users can use the scroll bar like a normal website scroll bar.
-            const scrollbarBodyElement = document.getElementById(SCROLLBAR_BODY_ID);
-            const thumbElement = document.getElementById(SCROLLBAR_THUMB_ID);
-            const arrowDownElement = document.getElementById(SCROLLBAR_BOTTOM_BUTTON_ID);
-            const arrowUpElement = document.getElementById(SCROLLBAR_TOP_BUTTON_ID);
-
-            if(Boolean(scrollbarBodyElement)) {
-                scrollbarBodyElement.addEventListener("pointerdown", (event) => { onScrollbarBodyPointerDown(event); }, { signal });
+            if(Boolean(scrollbarBodyElement.value)) {
+                scrollbarBodyElement.value.addEventListener("pointerdown", (event) => { onScrollbarBodyPointerDown(event); }, { signal });
             }
-            if(Boolean(thumbElement)) {
-                thumbElement.addEventListener("pointerdown", (event) => { onFsThumbDown(event); }, { signal });
+            if(Boolean(scrollbarThumbElement.value)) {
+                scrollbarThumbElement.value.addEventListener("pointerdown", (event) => { onFsThumbDown(event); }, { signal });
             }
-            if(Boolean(arrowDownElement)) {
-                arrowDownElement.addEventListener("pointerdown", (event) => { onArrowButtonPointerDown(event, "down"); }, { signal });
+            if(Boolean(arrowDownElement.value)) {
+                arrowDownElement.value.addEventListener("pointerdown", (event) => { onArrowButtonPointerDown(event, "down"); }, { signal });
             }
-            if(Boolean(arrowUpElement)) {
-                arrowUpElement.addEventListener("pointerdown", (event) => { onArrowButtonPointerDown(event, "up"); }, { signal });
+            if(Boolean(arrowUpElement.value)) {
+                arrowUpElement.value.addEventListener("pointerdown", (event) => { onArrowButtonPointerDown(event, "up"); }, { signal });
             }
 
             window.addEventListener("pointerup", () => { cancelScrollbarAction(); }, { signal });
@@ -373,16 +379,21 @@ function onScrollProgressChange(newValue, oldValue) {
     overflow: hidden;
 }
 .mohit-scrollBar.touch {
-    background-color: #1C1C1C00;
+    background-color: rgba(0, 0, 0, 0);
     width: 4px;
     height: 100%;
     top: 0px;
     z-index: 4000;
+    transition: background-color 0.1s;
 
     &.is-autoscrolling {
         height: calc(100% - 4px);
         top: 4px;
     }
+
+    &.is-actually-autoscrolling { background-color: rgba(0, 0, 0, 0.75); }
+    &.opaque.is-actually-autoscrolling { background-color: rgba(0, 0, 0, 1); }
+    &:not(.is-actually-autoscrolling) { transition: background-color 0.5s; }
 }
 
 .mohit-scrollBar-body {
@@ -468,7 +479,7 @@ function onScrollProgressChange(newValue, oldValue) {
     position: fixed;
     top: 0px;
     right: 0px;
-    background-color: black;
+    background-color: rgba(128, 128, 128, 1);
     width: 4px;
     height: 4px;
     z-index: 15;
@@ -480,7 +491,7 @@ function onScrollProgressChange(newValue, oldValue) {
     left: 0px;
     width: calc(100% - var(--custom-fs-scrollbar-width));
     height: 4px;
-    background: #1C1C1C;
+    background: black;
     display: flex;
     justify-content: flex-start;
     align-items: center;
@@ -490,6 +501,8 @@ function onScrollProgressChange(newValue, oldValue) {
     z-index: 3000;
     --fs-autoscroll-opacity: 0.75;
     opacity: var(--fs-autoscroll-opacity);
+
+    &.opaque { --fs-autoscroll-opacity: 1; }
     &.touch { width: calc(100% - 4px); }
 }
 .mohit-fs-autoscroll-progressBar > .inner {

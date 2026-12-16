@@ -13,16 +13,17 @@
 }
 
 #script-page:fullscreen {
-    padding: 0px var(--custom-fs-scrollbar-width) 0px 0px;
-    width: calc(100% - var(--custom-fs-scrollbar-width));
+    --side-padding-thickness: 10px;
+    padding: 0px var(--custom-fs-scrollbar-width) 0px var(--side-padding-thickness);
+    width: calc(100% - var(--custom-fs-scrollbar-width) - var(--side-padding-thickness));
     overflow-y: auto;
     overflow-x: hidden;
     z-index: 1;
     scrollbar-width: none !important;
 }
 .mohit-touchScreen #script-page:fullscreen {
-    width: 100%;
-    padding-right: 0px;
+    width: calc(100% - var(--side-padding-thickness) - var(--side-padding-thickness));
+    padding-right: var(--side-padding-thickness);
 }
 
 .mohit-main-script {
@@ -58,9 +59,54 @@
     }
 }
 
-.mohit-touchScreen #script-page:fullscreen .mohit-main-script.client-mode.landscape-mode {
-    width: calc(100% - 60px);
-    &.second-landscape { margin-left: 30px; }
+.hosted-script-fs-padding {
+    --inner-padding-radius: 10px;
+    --inner-padding-color: #1C1C1C;
+    position: relative;
+    height: 20px;
+    width: 100%;
+    z-index: 1;
+    background: var(--inner-padding-color);
+    &.bottom { transform: rotate(180deg); }
+}
+.hosted-script-fs-padding::before, .hosted-script-fs-padding::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    width: var(--inner-padding-radius);
+    height: var(--inner-padding-radius);
+    pointer-events: none;
+}
+
+.hosted-script-fs-padding::before {
+    left: 0;
+    background: radial-gradient(
+        circle at 100% 100%,
+        transparent var(--inner-padding-radius),
+        var(--inner-padding-color) calc(var(--inner-padding-radius) + 0.5px)
+    );
+}
+.hosted-script-fs-padding::after {
+    right: 0;
+    background: radial-gradient(
+        circle at 0% 100%,
+        transparent var(--inner-padding-radius),
+        var(--inner-padding-color) calc(var(--inner-padding-radius) + 0.5px)
+    );
+}
+
+.hosted-script-fs-side-padding {
+    position: fixed;
+    height: 100%;
+    width: var(--side-padding-thickness);
+    top: 0px;
+    left: 0px;
+    background-color: #1C1C1C;
+}
+.hosted-script-fs-side-padding.right {
+    right: 0px;
+    left: auto;
+    html:not(.mohit-touchScreen) & { display: none; }
 }
 
 #mohit-scriptPage-code {
