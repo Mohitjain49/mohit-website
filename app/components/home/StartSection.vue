@@ -173,7 +173,7 @@ function checkHoveringOverShare() {
 function onContactBtnClick(event) {
     try {
         if(!event || !event.target || (event.pointerId == -1) || !event.type) { return; }
-        if(event.type.toLowerCase() === "contextmenu" && event.ctrlKey) { return; }
+        if(event.type.toLowerCase() === "contextmenu" && webData.checkActionCtrlOrMeta(event, false)) { return; }
         const buttonAttributes = getContactButtonAttributes(event.target);
 
         if(!Boolean(buttonAttributes.id)) { return; }
@@ -181,7 +181,7 @@ function onContactBtnClick(event) {
 
         if(event.altKey) {
             if(Boolean(buttonAttributes.link)) { shareContactLink(buttonAttributes.link); }
-        } else if(event.ctrlKey) {
+        } else if(webData.onAppleOS ? (event.shiftKey && event.metaKey) : event.ctrlKey) {
             if(Boolean(buttonAttributes.link)) {
                 window.open(buttonAttributes.link, (buttonAttributes.link.startsWith("mailto:") ? "_blank" : "_self"));
             }
@@ -250,7 +250,7 @@ function onContactBtnKeydown(event) {
         }
 
         // This stops all other actions if the CTRL key is not pressed.
-        if(event.ctrlKey) { return; }
+        if(webData.checkActionCtrlOrMeta(event, true)) { return; }
         var buttonFocusNumber = -1;
 
         if(key === "arrowup" || key === "w") {

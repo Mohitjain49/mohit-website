@@ -1,3 +1,5 @@
+import Bowser from "bowser";
+
 /** A catalog of all the website menus that can be open. */
 export const WEBSITE_MENUS = [
     { id: "mohit-navMenu", num: NAVIGATION_MENU },
@@ -21,7 +23,6 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     var webMenuTimeout = null;
     var sharePopupClosingTimeout = null;
     var sharePopupOpeningTimeout = null;
-    var saveAsSupportedCheckInterval = null;
 
     const scriptsStore = useScriptsStore();
     const documentStore = useDocumentStore();
@@ -50,6 +51,9 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     const nullifyBodyClick = ref(false);
     const sharePopupToMenu = ref(false);
 
+    /** @type {ShallowRef<Bowser.Parser.ParsedResult>} This is a parsed user agent that gives info on the browser and OS. */
+    const parsedUserAgent = shallowRef(null);
+    const onAppleOS = ref(false);
     const shareSupported = ref(false);
     const copyImageSupported = ref(false);
     const copySupported = ref(false);
@@ -126,12 +130,16 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     async function mountStore() {
         if(mounted.value != 0) { return; }
         mounted.value = 1;
-        window.history.scrollRestoration = "manual";
-
         await nextTick();
-        setSaveAsSupported();
 
-        mounted.value = 1.2;
+        window.history.scrollRestoration = "manual";
+        saveAsSupported.value = (Boolean(window.isSecureContext) && typeof window.showSaveFilePicker === 'function');
+        parsedUserAgent.value = (("userAgent" in navigator) ? Bowser.parse(navigator.userAgent) : null);
+
+        const osName = (Boolean(parsedUserAgent.value) ? parsedUserAgent.value.os.name : undefined);
+        onAppleOS.value = (osName === "macOS" || osName === "iOS");
+
+        mounted.value = 1.25;
         shareSupported.value = (Boolean(navigator) && hasVariable(navigator, 'canShare') && hasVariable(navigator, 'share'));
         copySupported.value = (Boolean(navigator) && hasVariable(navigator, 'clipboard'));
 
@@ -150,7 +158,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
 
         await styleStore.mountStyleStore();
         signal.addEventListener("abort", () => { styleStore.unmountStyleStore(); }, { once: true });
-        mounted.value = 1.4;
+        mounted.value = 1.5;
 
         scrollStore.mountScrollStore();
         signal.addEventListener("abort", () => { scrollStore.unmountScrollStore(); }, { once: true });
@@ -162,7 +170,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         signal.addEventListener("abort", () => { documentStore.unmountDocumentStore(); }, { once: true });
         scriptsStore.mountScriptsStore();
 
-        mounted.value = 1.6;
+        mounted.value = 1.75;
         touchEndSupported.value = (('ontouchend' in window) && Boolean(window.TouchEvent));
         pointerEventsSupported.value = (Boolean(window.PointerEvent) && ('onpointerdown' in window));
 
@@ -176,10 +184,6 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         window.addEventListener("touchend", (event) => { onTouchEnd(event); }, { signal, capture: true });
         window.addEventListener("pointerdown", (event) => { onPointerDown(event); }, { signal, capture: true });
         document.addEventListener("fullscreenchange", () => { onFullScreenModeChange(); }, { signal });
-
-        mounted.value = 1.8;
-        saveAsSupportedCheckInterval = setInterval(() => { setSaveAsSupported(); }, 1000);
-        signal.addEventListener("abort", () => { clearInterval(saveAsSupportedCheckInterval); }, { once: true });
 
         // This sets the website stores as mounted and ready for use.
         mounted.value = 2;
@@ -266,6 +270,22 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     }
 
     /**
+     * This function takes in an event to check if an action presses the proper "ctrl" or "meta" key.
+     * @param {KeyboardEvent | PointerEvent} event The event to read.
+     * @param {Boolean} allowFalsePositives If true, this function returns true if either the meta key or ctrl key is pressed.
+     */
+    function checkActionCtrlOrMeta(event = null, allowFalsePositives = false) {
+        try {
+            if(!event || !(Boolean(event.ctrlKey) || Boolean(event.metaKey))) { return false; }
+            if(allowFalsePositives) { return (Boolean(event.ctrlKey) || Boolean(event.metaKey)); }
+            return (onAppleOS.value ? event.metaKey : event.ctrlKey);
+        } catch(e) {
+            if(import.meta.dev) { console.error(e); }
+            return false;
+        }
+    }
+
+    /**
      * This function runs whenever the user hits a key.
      * @param {KeyboardEvent} event The event given by the listener.
      */
@@ -289,7 +309,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
             triggerClickSound();
         }
 
-        if(event.ctrlKey && event.altKey) {
+        if(checkActionCtrlOrMeta(event) && event.altKey) {
             if(key === "w") {
                 toggleWakeLock();
                 triggerClickSound();
@@ -328,6 +348,15 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         if(event.key.toLowerCase() === "enter" && Boolean(event.repeat)) { event.preventDefault(); }
     }
 
+    /**
+     * This function checks if the menu keybind was triggered.
+     * @param {KeyboardEvent} event The Keyboard event.
+     */
+    function checkMenuKeybind(event = null) {
+        if(!event || !event.key || !Boolean(event.key.toLowerCase) || event.repeat) { return false; }
+        return ((event.key.toLowerCase() === "m") && (checkActionCtrlOrMeta(event) || event.altKey));
+    }
+
     /** This function handles unhandled rejections. */
     function onUnhandledRejection(event) {
         if(event.reason?.name === "AbortException") { event.preventDefault(); }
@@ -357,15 +386,6 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
      */
     async function waitForFullyMounted(timeout = 7000) {
         await waitForBoolean(() => { return fullyMounted.value; }, 25, timeout);
-    }
-
-    /**
-     * This function checks if the menu keybind was triggered.
-     * @param {KeyboardEvent} event The Keyboard event.
-     */
-    function checkMenuKeybind(event = null) {
-        if(!event || !event.key || !Boolean(event.key.toLowerCase) || event.repeat) { return false; }
-        return ((event.key.toLowerCase() === "m") && (event.ctrlKey || event.altKey));
     }
 
     /**
@@ -510,7 +530,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     async function onWakeLockButtonClick(event = null) {
         try {
             const routePath = router.currentRoute.value.path;
-            const properEvent = (event && event.ctrlKey && event.type === "click");
+            const properEvent = (event && checkActionCtrlOrMeta(event, false) && event.type === "click");
 
             if(properEvent && routePath !== "/wakelock" && routePath !== "/wakelock/") {
                 await router.push("/wakelock/");
@@ -522,18 +542,13 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         }
     }
 
-    /** This function sets whether "Save As" buttons are supported in their browser or not. */
-    function setSaveAsSupported() {
-        const newStatus = (Boolean(window.isSecureContext) && typeof window.showSaveFilePicker === 'function');
-        if(saveAsSupported.value !== newStatus) { saveAsSupported.value = newStatus; }
-    }
-
-    return { mounted, fullyMounted, websiteMenuMode, websiteMenuTransition, showWebpageCoverForMenu, navFooterPresent, disableWebCoverEvents,
-        copySupported, copyTextSupported, copyImageSupported, copySvgSupported, saveAsSupported, shareSupported, touchEndSupported, pointerEventsSupported,
-        menuOpen, noMenuOpen, navMenuOpen, compassMenuOpen, documentMenuOpen, scriptsMenuOpen, resumeMenuOpen, documentMetadataMenuOpen,
-        menuChangeFresh, sharePopupToMenu, showSharePopup, showSharePopupImmediate, sharePopupClosing, sharePopupOpening, webFooter, webFooterVisibility,
+    return { mounted, fullyMounted, websiteMenuMode, websiteMenuTransition, showWebpageCoverForMenu, navFooterPresent,
+        disableWebCoverEvents, parsedUserAgent, onAppleOS, copySupported, copyTextSupported, copyImageSupported,
+        copySvgSupported, saveAsSupported, shareSupported, touchEndSupported, pointerEventsSupported, menuOpen, noMenuOpen,
+        navMenuOpen, compassMenuOpen, documentMenuOpen, scriptsMenuOpen, resumeMenuOpen, documentMetadataMenuOpen, menuChangeFresh,
+        sharePopupToMenu, showSharePopup, showSharePopupImmediate, sharePopupClosing, sharePopupOpening, webFooter, webFooterVisibility,
         wakeLock, wakeLockIcon, wakeLockStatement, wakeLockTitle, wakeLockChangeFresh, compassMenuMounted, compassMenuAvailable,
         setMenuOpen, closeNavMenu, toggleWakeLock, onWakeLockButtonClick, checkMenuKeybind, setQRCodePopup, openQRCodePopup,
-        bypassBodyClick, shareText, shareLink, shareFile, mountStore, unmountStore, waitForFullyMounted
+        bypassBodyClick, checkActionCtrlOrMeta, shareText, shareLink, shareFile, mountStore, unmountStore, waitForFullyMounted
     }
 });

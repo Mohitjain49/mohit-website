@@ -204,7 +204,7 @@ export const useScriptsStore = defineStore("scripts-store", () => {
      */
     function onScriptPageKeydown(event) {
         try {
-            if(!event || !event.ctrlKey || event.repeat || !event.key || webData.showSharePopup) { return; }
+            if(!event || !webData.checkActionCtrlOrMeta(event, false) || event.repeat || !event.key || webData.showSharePopup) { return; }
             const keyLetter = event.key.toLowerCase();
 
             if(keyLetter === "c") {
@@ -359,14 +359,13 @@ export const useScriptsStore = defineStore("scripts-store", () => {
     function openLineOptionsMenu(event = null, lineNum = 0) {
         // console.log(event);
         if(!event || (event.pointerId == -1) || !event.type || !checkLineNumber(lineNum)) { return; }
+        const actionKeyPressed = webData.checkActionCtrlOrMeta(event, false);
 
-        if(event.type.toLowerCase() === "contextmenu") {
-            if(!event.ctrlKey) {
-                event.preventDefault();
-                setLineOptions(lineNum);
-                triggerClickSound();
-            }
-        } else if(event.ctrlKey) {
+        if(event.type.toLowerCase() === "contextmenu" && !actionKeyPressed) {
+            event.preventDefault();
+            setLineOptions(lineNum);
+            triggerClickSound();
+        } else if(actionKeyPressed) {
             closeLineOptions();
             router.push(router.currentRoute.value.path + "#L" + String(lineNum));
         } else if(event.shiftKey) {
@@ -385,7 +384,7 @@ export const useScriptsStore = defineStore("scripts-store", () => {
     function onLineNumberKeydown(event = null, lineNum = 0) {
         if(!event || !event.key || !checkLineNumber(lineNum)) { return; }
         const key = event.key.toLowerCase();
-        const ctrlKey = event.ctrlKey;
+        const ctrlKey = webData.checkActionCtrlOrMeta(event, false);
         const noRepeat = !event.repeat;
 
         if(key === "enter" && noRepeat) {

@@ -1,5 +1,3 @@
-import Bowser from "bowser";
-
 const DYNAMIC_ZOOM_ON_ANY = false; // Default Value should be the boolean "false".
 const ZOOM_FACTOR_HEIGHT = 450; // Default Value should be the boolean "450".
 const SMALL_VIEWPORT_ZOOM_FACTOR = 0.70; // Default Value should be "0.70".
@@ -18,6 +16,7 @@ export const useStyleStore = defineStore("style-store", () => {
     const TOUCH_SCREEN_CLASS = "mohit-touchScreen";
     const BREAKPOINTS_JS_CLASS = "js__breakpoints__active";
 
+    const webData = useWebsiteDataStore();
     const fullScreenStore = useFullScreenStore();
     const { fullScreenSet } = storeToRefs(fullScreenStore);
 
@@ -123,7 +122,7 @@ export const useStyleStore = defineStore("style-store", () => {
         if(DYNAMIC_ZOOM_ON_ANY) {
             onMobileDevice.value = true;
         } else {
-            const platformType = (("userAgent" in navigator) ? Bowser.parse(navigator.userAgent).platform.type : undefined);
+            const platformType = (Boolean(webData.parsedUserAgent) ? webData.parsedUserAgent.platform.type : undefined);
             onMobileDevice.value = (platformType === "mobile" || platformType === "tablet");
         }
 

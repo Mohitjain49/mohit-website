@@ -342,7 +342,7 @@ function focusOnFsElement(event = null) {
  * @param {PointerEvent} event The event fired with the right click.
  */
 function onScrollBarContextMenu(event) {
-    if(event && !event.ctrlKey) { event.preventDefault(); }
+    if(event && !webData.checkActionCtrlOrMeta(event, false)) { event.preventDefault(); }
 }
 
 /**

@@ -499,7 +499,7 @@ function onInnerWebsiteAnnotationClick(event) {
         /** @type {HTMLAnchorElement} The element that was clicked on. */
         const element = event.target;
         if(!element || event.defaultPrevented || (element.getAttribute('target') === '_blank')) { return; }
-        if(event.ctrlKey || event.metaKey || event.shiftKey) { return; }
+        if(webData.checkActionCtrlOrMeta(event, true) || event.shiftKey) { return; }
 
         event.preventDefault();
         router.push(element.getAttribute("href"));
@@ -547,7 +547,7 @@ async function onPdfContextMenu(event, pageNum = 1) {
     const selectedText = (selection ? selection.toString().trim() : "");
 
     // If the user does not right click on selected text or a link or holds the control key down, this function does nothing.
-    if(event.ctrlKey || element.closest("a")) { return; }
+    if(webData.checkActionCtrlOrMeta(event, false) || element.closest("a")) { return; }
     if(selection && selectedText.length > 0 && selection.containsNode(element, true)) { return; }
 
     // This opens the custom hosted document context menu.

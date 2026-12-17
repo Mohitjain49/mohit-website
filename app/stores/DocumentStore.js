@@ -6,7 +6,6 @@ import workerSrcUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 import pdfViewerStyles from 'pdfjs-dist/legacy/web/pdf_viewer.css?inline';
 
 import { ofetch } from 'ofetch';
-import Bowser from "bowser";
 import prettyBytes from "pretty-bytes";
 
 const DOCUMENT_ACTION_CURSORS = ["pointer", "wait", "var(--checkmark-cursor)", "not-allowed", "not-allowed", "not-allowed"];
@@ -271,7 +270,7 @@ export const useDocumentStore = defineStore("document-store", () => {
     function onHostedDocumentPageKeydown(event = null) {
         try {
             if(!event || webData.showSharePopup || !currentDocumentBlobCreated.value) { return; }
-            if(!event.key || !event.ctrlKey || event.repeat) { return; }
+            if(!event.key || !webData.checkActionCtrlOrMeta(event, false) || event.repeat) { return; }
             const keyLetter = event.key.toLowerCase();
 
             if(keyLetter === "p" && !event.shiftKey) {
@@ -676,8 +675,8 @@ export const useDocumentStore = defineStore("document-store", () => {
         if(!GOOGLE_DRIVE_PICKER_APP_ID || GOOGLE_DRIVE_PICKER_APP_ID === "") { googleDriveOptAvailable.value = -1; }
 
         // This sets whether the user is able to print a document on the website using the native PDF Viewer.
-        const userAgentExists = ("userAgent" in navigator);
-        const parsedUserAgent = (userAgentExists ? Bowser.parse(navigator.userAgent) : null)
+        const parsedUserAgent = webData.parsedUserAgent;
+        const userAgentExists = Boolean(parsedUserAgent);
 
         const notOnDesktop = (userAgentExists ? parsedUserAgent.platform.type !== "desktop" : true);
         browserPdfViewerPresent.value = ('pdfViewerEnabled' in navigator && navigator.pdfViewerEnabled && userAgentExists && !notOnDesktop);
@@ -927,9 +926,11 @@ export const useDocumentStore = defineStore("document-store", () => {
             if(!event.key || event.repeat) { return; }
 
             const openMetadataBase = (event.key.toLowerCase() === "i" && currentDocumentMetadataParsed.value && !event.shiftKey);
-            const altIOpen = (event.altKey && !event.ctrlKey);
-            const ctrlIOpen = (event.ctrlKey && !event.altKey && !onFirefox.value);
-            const ctrlAltIOpen = (event.ctrlKey && event.altKey && !onSafari.value);
+            const actionKeyPressed = webData.checkActionCtrlOrMeta(event, false);
+
+            const altIOpen = (event.altKey && !actionKeyPressed);
+            const ctrlIOpen = (actionKeyPressed && !event.altKey && !onFirefox.value);
+            const ctrlAltIOpen = (actionKeyPressed && event.altKey && !onSafari.value);
 
             if(openMetadataBase && (altIOpen || ctrlIOpen || ctrlAltIOpen)) {
                 event.preventDefault();

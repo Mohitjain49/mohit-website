@@ -277,7 +277,7 @@ function onNavMenuKeydown(event = null) {
     const key = event.key.toLowerCase();
     const arrowLeftKey = (key === "arrowleft");
 
-    if(event.ctrlKey && event.shiftKey && (key === ">" || key === "<")) {
+    if(webData.checkActionCtrlOrMeta(event, false) && event.shiftKey && (key === ">" || key === "<")) {
         focusOnVolumeInputBar = true;
     } else if(arrowLeftKey || key === "arrowright") {
         const activeElement = document.activeElement;

@@ -103,6 +103,7 @@ function onWidgetPageNumberChange(strict = false) {
 function onPageNumberKeydown(event) {
     if(!event || !event.key) { return; }
     const key = event.key.toLowerCase();
+    const actionKeyNotPressed = !(webData.checkActionCtrlOrMeta(event, false));
 
     if(key === "enter" && !event.repeat) {
         onWidgetPageNumberChange();
@@ -117,11 +118,11 @@ function onPageNumberKeydown(event) {
             documentStore.scrollToPage(editedNumber);
             triggerClickSound();
         }
-    } else if((key === "arrowup" || key === "w" || key === "arrowright" || key === "d") && !event.ctrlKey) {
+    } else if((key === "arrowup" || key === "w" || key === "arrowright" || key === "d") && actionKeyNotPressed) {
         event.preventDefault();
         if(widgetPageNumber.value < documentStore.docTotalPages) { widgetPageNumber.value++; }
         onWidgetPageNumberChange(false);
-    } else if((key === "arrowdown" || key === "s" || key === "arrowleft" || key === "a")  && !event.ctrlKey) {
+    } else if((key === "arrowdown" || key === "s" || key === "arrowleft" || key === "a")  && actionKeyNotPressed) {
         event.preventDefault();
         if(widgetPageNumber.value > 1) { widgetPageNumber.value--; }
         onWidgetPageNumberChange(false);

@@ -153,7 +153,7 @@ export const useAudioStore = defineStore("audio-store", () => {
      * @param {KeyboardEvent} event The event given by the listener.
      */
     function onKeydownForAudio(event) {
-        if(!event || !event.key || !event.ctrlKey || !event.shiftKey) { return; }
+        if(!event || !event.key || !webData.checkActionCtrlOrMeta(event, false) || !event.shiftKey) { return; }
         const key = event.key.toLowerCase();
         
         if(key === ">") {

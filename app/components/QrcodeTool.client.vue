@@ -553,7 +553,7 @@ function setImageTypesOptions(status = "toggle") {
  */
 function focusOnQrcode(event = undefined) {
     try {
-        if(event && event.type && event.type.toLowerCase() === "contextmenu" && event.ctrlKey) { return; }
+        if(event && event.type && (event.type.toLowerCase() === "contextmenu") && webData.checkActionCtrlOrMeta(event, false)) { return; }
         if(event) { event.preventDefault(); }
 
         qrcodeContainerRef.value?.focus({ preventScroll: true, focusVisible: true });
@@ -594,7 +594,7 @@ function onSharePopupKeydown(event = undefined) {
             return;
         }
 
-        if(!event || !event.ctrlKey || event.repeat || !qrcodeBlobCreated.value) { return; }
+        if(!event || !webData.checkActionCtrlOrMeta(event, false) || event.repeat || !qrcodeBlobCreated.value) { return; }
         const qrcodeActiveElement = (document.activeElement === qrcodeContainerRef.value);
         const keyLetter = event.key.toLowerCase();
 

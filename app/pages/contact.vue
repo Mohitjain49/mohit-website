@@ -226,7 +226,7 @@ function manageSocialTabGlow(oldValue = "") {
  * @param {KeyboardEvent} event The event of pressing the key.
  */
 function onContactPageKeydown(event = null) {
-    if(!event || event.repeat || event.key !== "Enter" || !event.ctrlKey) { return; }
+    if(!event || event.repeat || event.key !== "Enter" || !webData.checkActionCtrlOrMeta(event, false)) { return; }
     event.preventDefault();
     sendEmail();
 }

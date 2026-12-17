@@ -129,7 +129,7 @@ function checkComponentStayVisible(event = null) {
  * @param {PointerEvent} event The emitted event.
  */
 function onMenuRightClick(event) {
-    if(!event || !event.target || event.ctrlKey) { return; }
+    if(!event || !event.target || webData.checkActionCtrlOrMeta(event, false)) { return; }
     event.preventDefault();
     
     /** @type {HTMLElement} The element right clicked on. */
