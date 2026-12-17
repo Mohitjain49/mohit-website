@@ -16,9 +16,11 @@ const SCRIPT_SAVE_ACTION_TITLES = ["Save Code Script", "Saving Code Script...", 
 const SCRIPT_COPY_ACTION_TITLES = ["Copy Raw Code Script", "Copying Raw Code Script...", "Raw Code Script Copied!", "Error While Copying Raw Code Script."];
 const SCRIPT_FILE_SIZE_COPY_ACTION_TITLES = ["Copy File Size", "Copying File Size...", "File Size Copied!", "Error While Copying File Size."];
 
+export const LINE_COUNT_ID = "mohit-scriptPage-code-line-count";
+export const SCRIPT_HTML_ID = "mohit-scriptPage-code";
+
 /** This store specifically handles Code Scripts I include on my website. It has similar functions to the document store. */
 export const useScriptsStore = defineStore("scripts-store", () => {
-    const SCRIPT_HTML_ID = "mohit-scriptPage-code";
     const SCRIPT_LINE_BUTTON_CLASS = "mohit-scriptPage-code-lineNum-innerButton";
     const EXPECTED_LINE_OPTIONS_HEIGHT = 120;
 
@@ -261,16 +263,24 @@ export const useScriptsStore = defineStore("scripts-store", () => {
     /** This function mounts the scripts store so the website can properly use it. */
     function mountScriptsStore() { for(let i = 0; i < scripts.length; i++) { scripts[i].initBlob(); }}
 
-    /**
-     * This function mounts a page that hosts a script.
-     * @param {Number} numLinesInScript This is the number of lines in the script.
-     */
-    async function mountScriptPage(numLinesInScript = Number.MAX_SAFE_INTEGER) {
+    /** This function mounts a page that hosts a script. */
+    async function mountScriptPage() {
         if(!onScriptRoute.value) { return; }
-        maxLinesInScript.value = numLinesInScript;
+        const lineCountElement = document.getElementById(LINE_COUNT_ID);
 
-        const hashStr = router.currentRoute.value.hash.substring(1);
-        manageLineNumberFocus(parseInt(hashStr.substring(1), 10), -1, 0);
+        if(Boolean(lineCountElement)) {
+            const rawLineCount = (JSON.parse(lineCountElement.textContent)?.lineCount ?? null);
+            const validLineCount = ((typeof rawLineCount === "number") && Number.isInteger(rawLineCount) && rawLineCount > 0);
+            maxLinesInScript.value = (validLineCount ? rawLineCount : Number.MAX_SAFE_INTEGER);
+            // console.log(maxLinesInScript.value);
+        } else {
+            maxLinesInScript.value = Number.MAX_SAFE_INTEGER;
+        }
+
+        webData.waitForFullyMounted(7000).then(() => {
+            const hashStr = router.currentRoute.value.hash.substring(1);
+            manageLineNumberFocus(parseInt(hashStr.substring(1), 10), -1, 0);
+        }).catch((e) => {});
 
         setScriptAbortController(true);
         window.addEventListener("keydown",

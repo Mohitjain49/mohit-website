@@ -1,10 +1,15 @@
+<template>
+<div class="code-file-inHTML" v-html="html"></div>
+</template>
+
+<script setup>
 /**
  * This function returns a string consisting of HTML that can be displayed to a user.
  * @param {String} code This is the actual code that should be rendered into HTML.
  * @param {".mjs" | ".js" | ".cjs" | ".c"} suffix The suffix of the code file.
  * @param {String} path The path of the webpage.
  */
-export async function renderCodeScript(code = "", suffix = "", path) {
+async function renderCodeScript(code = "", suffix = "", path) {
     try {
         var numLines = 0;
         var highlightLang = "";
@@ -34,7 +39,7 @@ export async function renderCodeScript(code = "", suffix = "", path) {
             theme: "material-theme-ocean",
             lang: highlightLang,
             transformers: [{
-                pre(node) { node.properties.id = "mohit-scriptPage-code"; },
+                pre(node) { node.properties.id = SCRIPT_HTML_ID; },
                 code(node) { node.properties.id = "mohit-scriptPage-code-inner"; },
                 line(node, lineNum) {
                     transformCodeLine(this.addClassToHast, node, lineNum, path);
@@ -44,7 +49,8 @@ export async function renderCodeScript(code = "", suffix = "", path) {
         });
 
         mainShikiHightlighterCore.dispose();
-        return { success: true, html, numLines }
+        const numLinesElement = `<script id=\"${LINE_COUNT_ID}\" type=\"application\/json\">${JSON.stringify({ lineCount: numLines })}<\/script>`;
+        return { success: true, html: (html + numLinesElement), numLines }
     } catch(e) {
         console.error(e);
         return { success: false, html: "<pre></pre>", numLines: 0 }
@@ -60,10 +66,9 @@ export async function renderCodeScript(code = "", suffix = "", path) {
 function transformCodeLine(addClassToHast, node, lineNum, path) {
     addClassToHast(node, "mohit-scriptPage-code-line");
     const originalChildren = node.children;
-    const lineAsText = extractTextFromLine(originalChildren);
 
     node.properties['id'] = ("L" + String(lineNum));
-    node.properties['mohit-code-as-text'] = lineAsText;
+    node.properties['mohit-code-as-text'] = extractTextFromLine(originalChildren);
     node.properties['mohit-code-as-link'] = (PERSONAL_WEBSITE_LINK + path.substring(1) + "/#L" + String(lineNum));
 
     node.children = [{
@@ -110,3 +115,13 @@ function extractTextFromLine(children) {
         else { return ""; }
     }).join("");
 }
+
+const scriptsStore = useScriptsStore();
+const props = defineProps({ index: { type: Number, required: true } });
+
+const script = scriptsStore.scripts[props.index];
+const { html, success, numLines } = await renderCodeScript(script.code, script.suffix, script.path);
+
+// This throws an error if the HTML could not be rendered properly for the script.
+if(!success) { throw createError({ status: 500, message: "Could Not Render HTML For Script." }); }
+</script>

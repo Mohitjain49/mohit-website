@@ -139,6 +139,8 @@ export default defineNuxtConfig({
                     { name: "hasIn", as: "hasVariable" }
                 ]
             },
+
+            { from: 'validator/es/lib/isEmail', imports: [{ name: "default", as: "isStringEmail" }] },
             { from: 'validator/es/lib/isURL', imports: [{ name: "default", as: "isStringUrl" }] },
             { from: 'validator/es/lib/isMailtoURI.js', imports: [{ name: "default", as: "isStringMailtoUri" }] }
         ]
@@ -179,9 +181,16 @@ export default defineNuxtConfig({
     },
 
     sourcemap: SOURCEMAPS_ENABLED,
-    experimental: { appManifest: true, typedPages: true, payloadExtraction: false, webmcp: false, parallelBuild: false },
     socialShare: { baseUrl: PERSONAL_MAIN_WEBSITE },
     watch: ['./scripts/**', './tests/**', "./page-templates.config.ts", "./pwa.config.ts" ],
+    experimental: {
+        appManifest: true,
+        typedPages: true,
+        payloadExtraction: false,
+        componentIslands: true,
+        webmcp: false,
+        parallelBuild: false
+    },
 
     vite: {
         server: {
@@ -209,22 +218,13 @@ export default defineNuxtConfig({
             AUTO_ALT_PLUGIN,
             WINDOW_RELOAD_PLUGIN
         ],
-        optimizeDeps: {
-            entries: ['./app/**/*.vue', './app/**/*.ts', './app/**/*.js'],
-            include: ["shiki/wasm",
-                "shiki/dist/langs/javascript.mjs",
-                "shiki/dist/langs/c.mjs",
-                "shiki/dist/core.mjs",
-                "shiki/dist/engine-oniguruma.mjs",
-                "shiki/dist/themes/material-theme-ocean.mjs",
-                "validator/es/lib/isEmail"
-            ]
-        },
         css: {
             preprocessorOptions: { scss: { additionalData: '@use "@/styles/_dynamicrules.scss" as *;\n' }},
             lightningcss: { errorRecovery: true }
         },
-        build: { cssMinify: "lightningcss" }
+
+        optimizeDeps: { entries: ['./app/**/*.vue', './app/**/*.ts', './app/**/*.js'] },
+        build: { cssMinify: "lightningcss", minify: "terser" }
     },
 
     alias: { '@scripts': fileURLToPath(new URL('./scripts', import.meta.url)) },

@@ -7,7 +7,7 @@
     <div class="hosted-script-fs-padding" v-if="fullScreenSet"></div>
     <div id="mohit-main-script" :class="['mohit-main-script', (webData.fullyMounted ? 'client-mode' : '')]">
         <ScriptTopBar />
-        <div ref="script-html" class="code-file-inHTML" v-html="html"></div>
+        <ScriptCodeHtml :index="props.index" />
         <HostedFileBottomBar v-if="fullScreenSet" />
     </div>
 
@@ -42,17 +42,9 @@ const fullScreenSet = getFullScreenSet();
 
 const props = defineProps({ index: { type: Number, required: true } });
 const webpageRef = useTemplateRef('hosted-script-webpage');
-const scriptHTML = useTemplateRef('script-html');
 
-onAfterMounted(() => { scriptsStore.mountScriptPage(numLines); });
+onAfterMounted(() => { scriptsStore.mountScriptPage(); });
 onBeforeUnmount(() => { scriptsStore.unmountScriptPage(); });
-watch(scriptHTML, (newValue) => { if(Boolean(newValue)) { scriptsStore.setWrapCodeStyles(); } });
-
-const script = scriptsStore.scripts[props.index];
-const { html, success, numLines } = await renderCodeScript(script.code, script.suffix, script.path);
-
-// This throws an error if the HTML could not be rendered properly for the script.
-if(!success) { throw createError({ status: 500, message: "Could Not Render HTML For Script." }); }
 
 /** This determines if the Full Screen Web Cover should be visible or not. */
 const showFsWebCover = computed(() => {
