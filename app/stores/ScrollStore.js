@@ -59,19 +59,6 @@ export const useScrollStore = defineStore("scroll-store", () => {
     var cancelScrollTimeout = null;
     var hideScrollProgressTimeout = null;
 
-    // This sets a timeout to remotely cancel the autoscroll after 5 seconds to prevent errors in the website.
-    watch(isAutoScrolling, (newValue) => {
-        if(cancelScrollTimeout != null) { clearTimeout(cancelScrollTimeout); }
-        if(!newValue) { return; }
-
-        cancelScrollTimeout = setTimeout(() => {
-            clearInterval(calculateScrollInterval);
-            calculateScrollInterval = null;
-            cancelScrollTimeout = null;
-            scrollProgress.value = { show: false, pct: 0, duration: 0 }
-        }, 5000);
-    });
-
     /** This function mounts the scroll store. */
     function mountScrollStore() {
         if(mounted.value) { return; }
@@ -398,14 +385,18 @@ export const useScrollStore = defineStore("scroll-store", () => {
 
     /** This function cancels any ongoing autoscroll. */
     function cancelAutoscroll() {
-        if(lenis == null) { return; }
         if(calculateScrollInterval != null) { clearInterval(calculateScrollInterval); }
         if(hideScrollProgressTimeout != null) { clearTimeout(hideScrollProgressTimeout); }
+        if(cancelScrollTimeout != null) { clearTimeout(cancelScrollTimeout); }
         
+        setScrollLockArray(LockScroll.AUTOSCROLL_IN_PROGRESS, false);
         scrollProgress.value = { show: false, pct: 0, duration: 0 };
+
         calculateScrollInterval = null;
         hideScrollProgressTimeout = null;
+        cancelScrollTimeout = null;
 
+        if(lenis == null) { return; }
         lenis.stop();
         lenis.start();
     }
@@ -422,19 +413,31 @@ export const useScrollStore = defineStore("scroll-store", () => {
         if(start == 1 && calculateScrollInterval != null) {
             clearInterval(calculateScrollInterval);
             if(hideScrollProgressTimeout != null) { clearTimeout(hideScrollProgressTimeout); }
+            if(cancelScrollTimeout != null) { clearTimeout(cancelScrollTimeout); }
 
+            cancelScrollTimeout = null;
             calculateScrollInterval = null;
             scrollProgress.value.pct = 150;
 
             resolveFunc("Scroll Complete!");
             hideScrollProgressTimeout = setTimeout(() => {
+                setScrollLockArray(LockScroll.AUTOSCROLL_IN_PROGRESS, false);
                 scrollProgress.value = { show: false, pct: 0, duration: 0 };
                 hideScrollProgressTimeout = null;
             }, 250);
         } else if(start == 0 && calculateScrollInterval == null) {
             scrollStartTime = dayjs(new Date());
             calculateScrollInterval = setInterval(() => { calculateScrollProgress(); }, 10);
+
             scrollProgress.value.show = true;
+            setScrollLockArray(LockScroll.AUTOSCROLL_IN_PROGRESS, true);
+
+            // This cancels the scroll well past its duration in case an unexpected error occurs to prevent errors.
+            if(cancelScrollTimeout != null) { clearTimeout(cancelScrollTimeout); }
+            cancelScrollTimeout = setTimeout(() => {
+                cancelScrollTimeout = null;
+                cancelAutoscroll();
+            }, 5500);
         }
     }
 

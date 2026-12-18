@@ -126,6 +126,12 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     watch(showSharePopupImmediate, (newValue) => { onSharePopupImmediateChange(newValue); });
     watch(menuOpen, (newValue, oldValue) => { onMenuOpenChange(oldValue); });
 
+    /**
+     * -----------------------------------------------------------------------
+     * These functions mount the website's stores and primary event listeners.
+     * -----------------------------------------------------------------------
+     */
+
     /** This function mounts the website data store. */
     async function mountStore() {
         if(mounted.value != 0) { return; }
@@ -153,24 +159,18 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
             }
         }
 
-        setMainAbortController(true);
-        const signal = controller.signal;
-
         await styleStore.mountStyleStore();
-        signal.addEventListener("abort", () => { styleStore.unmountStyleStore(); }, { once: true });
         mounted.value = 1.5;
 
         scrollStore.mountScrollStore();
-        signal.addEventListener("abort", () => { scrollStore.unmountScrollStore(); }, { once: true });
-
-        await audioStore.setupClickAudio();
-        signal.addEventListener("abort", () => { audioStore.unmountAudioStore(); }, { once: true });
-
         documentStore.mountDocumentStore();
-        signal.addEventListener("abort", () => { documentStore.unmountDocumentStore(); }, { once: true });
         scriptsStore.mountScriptsStore();
+        await audioStore.mountAudioStore();
 
         mounted.value = 1.75;
+        setMainAbortController(true);
+        const signal = controller.signal;
+
         touchEndSupported.value = (('ontouchend' in window) && Boolean(window.TouchEvent));
         pointerEventsSupported.value = (Boolean(window.PointerEvent) && ('onpointerdown' in window));
 
@@ -190,10 +190,22 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     }
 
     /** This function unmounts the website data store. */
-    function unmountStore() {
-        if(mounted.value != 2) { return; }
-        setMainAbortController(false);
-        mounted.value = 0;
+    async function unmountStore() {
+        try {
+            if(mounted.value == 0) { return; }
+            if(mounted.value >= 1) { await waitForBoolean(() => { return (mounted.value >= 2); }, 15, 7000); }
+            await sleep(5);
+
+            styleStore.unmountStyleStore();
+            scrollStore.unmountScrollStore();
+            audioStore.unmountAudioStore();
+            documentStore.unmountDocumentStore();
+
+            setMainAbortController(false);
+            mounted.value = 0;
+        } catch(e) {
+            console.error(e);
+        }
     }
 
     /**
@@ -205,6 +217,12 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         if(controller != null) { controller.abort(); }
         controller = (status ? new AbortController() : null);
     }
+
+    /**
+     * ------------------------------------------------------------------------
+     * These are the functions called by the website's primary event listeners.
+     * ------------------------------------------------------------------------
+     */
 
     /** This sets the size of crucial components within the website. */
     function onWebResize() {
@@ -269,6 +287,35 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         return false;
     }
 
+    /** This function handles unhandled rejections. */
+    function onUnhandledRejection(event) {
+        if(event.reason?.name === "AbortException") { event.preventDefault(); }
+    }
+
+    /**
+     * This function runs when a touch end event fires and confirms that touch end events exist.
+     * @param {TouchEvent} event The event fired by the event listener.
+     */
+    function onTouchEnd(event = null) {
+        if(!event || !event.isTrusted || !(event instanceof TouchEvent)) { return; }
+        touchEndSupported.value = true;
+    }
+
+    /**
+     * This function runs when a pointer event fires and confirms that pointer events exist.
+     * @param {PointerEvent} event The event fired by the event listener.
+     */
+    function onPointerDown(event = null) {
+        if(!event || !event.isTrusted || !(event instanceof PointerEvent)) { return; }
+        pointerEventsSupported.value = true;
+    }
+
+    /**
+     * -------------------------------------------------------------------------------------------
+     * These functions help give functionality to many of the website's "keydown" event listeners.
+     * -------------------------------------------------------------------------------------------
+     */
+
     /**
      * This function takes in an event to check if an action presses the proper "ctrl" or "meta" key.
      * @param {KeyboardEvent | PointerEvent} event The event to read.
@@ -283,6 +330,15 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
             if(import.meta.dev) { console.error(e); }
             return false;
         }
+    }
+
+    /**
+     * This function checks if the menu keybind was triggered.
+     * @param {KeyboardEvent} event The Keyboard event.
+     */
+    function checkMenuKeybind(event = null) {
+        if(!event || !event.key || !Boolean(event.key.toLowerCase) || event.repeat) { return false; }
+        return ((event.key.toLowerCase() === "m") && (checkActionCtrlOrMeta(event) || event.altKey));
     }
 
     /**
@@ -349,36 +405,10 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     }
 
     /**
-     * This function checks if the menu keybind was triggered.
-     * @param {KeyboardEvent} event The Keyboard event.
+     * ---------------------------------------------------------------------------------------------------------------------------
+     * These functions are used to control many of the website's main components like its main menus, wake lock, share popup, etc.
+     * ---------------------------------------------------------------------------------------------------------------------------
      */
-    function checkMenuKeybind(event = null) {
-        if(!event || !event.key || !Boolean(event.key.toLowerCase) || event.repeat) { return false; }
-        return ((event.key.toLowerCase() === "m") && (checkActionCtrlOrMeta(event) || event.altKey));
-    }
-
-    /** This function handles unhandled rejections. */
-    function onUnhandledRejection(event) {
-        if(event.reason?.name === "AbortException") { event.preventDefault(); }
-    }
-
-    /**
-     * This function runs when a touch end event fires and confirms that touch end events exist.
-     * @param {TouchEvent} event The event fired by the event listener.
-     */
-    function onTouchEnd(event = null) {
-        if(!event || !event.isTrusted || !(event instanceof TouchEvent)) { return; }
-        touchEndSupported.value = true;
-    }
-
-    /**
-     * This function runs when a pointer event fires and confirms that pointer events exist.
-     * @param {PointerEvent} event The event fired by the event listener.
-     */
-    function onPointerDown(event = null) {
-        if(!event || !event.isTrusted || !(event instanceof PointerEvent)) { return; }
-        pointerEventsSupported.value = true;
-    }
 
     /**
      * This function lets another function wait for the website to mount its main functionality before performing its tasks.

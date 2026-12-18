@@ -74,7 +74,7 @@ export const useAudioStore = defineStore("audio-store", () => {
     watch(sttUtility.result, () => { sttUpdateFunc(sttUtility.result.value); });
 
     /** This function sets up the click audio for my website. */
-    async function setupClickAudio() {
+    async function mountAudioStore() {
         await waitForBoolean(() => { return !(mounting.value); }, 25, 7000);
         await sleep(5);
 
@@ -299,7 +299,7 @@ export const useAudioStore = defineStore("audio-store", () => {
         volumeInputIcon, volumeInputTitle, ttsAvailable, ttsPlaying, ttsIcon, ttsTitle,
         sttUtility, sttUtilityIcon, sttUtilityTitle,
         manageSTT, changeSTTUpdateFunc, checkTTSAvailable, manageTTS, cancelTTS, startTTS,
-        setupClickAudio, unmountAudioStore, setVolumeWidget, changeAudioVolume, confirmClickSound,
+        mountAudioStore, unmountAudioStore, setVolumeWidget, changeAudioVolume, confirmClickSound,
         addToVolume, setAudioMuted, playClickSound, playScanSound, onKeydownForAudio
     }
 });

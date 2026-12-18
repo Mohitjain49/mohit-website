@@ -48,7 +48,7 @@
         "animate.css": "^4.1.1",
         "bowser": "^2.15.1",
         "dayjs": "^1.11.23",
-        "lenis": "^1.3.31",
+        "lenis": "^1.3.32",
         "libphonenumber-js": "^1.13.19",
         "lodash-es": "^4.18.1",
         "nuxt": "4.7.1",
@@ -60,9 +60,9 @@
         "qr-code-styling": "^1.9.2",
         "serve-handler": "^6.1.8",
         "validator": "^13.15.35",
-        "vue": "^3.5.47",
+        "vue": "^3.5.48",
         "vue-qrcode-reader": "^5.7.3",
-        "vue-router": "^5.7.5"
+        "vue-router": "^5.7.6"
     },
     "devDependencies": {
         "@aws-sdk/client-cloudfront": "^3.1193.0",
@@ -76,7 +76,7 @@
         "@types/validator": "^13.15.11",
         "@types/wicg-file-system-access": "^2023.10.7",
         "dotenv": "^18.0.10",
-        "glob": "^15.0.7",
+        "glob": "^15.0.8",
         "jest": "^30.5.2",
         "mime-types": "^3.0.2",
         "sass": "1.109.0",

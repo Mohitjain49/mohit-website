@@ -20,6 +20,7 @@ export enum DisableUserSelect {
 }
 
 export enum LockScroll {
+    AUTOSCROLL_IN_PROGRESS,
     LOADING_DOCUMENT,
     FS_SCROLL_BAR,
     WEBSITE_MENU_EVENT_ACTIONS,
