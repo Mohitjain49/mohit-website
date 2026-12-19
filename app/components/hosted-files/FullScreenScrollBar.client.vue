@@ -91,7 +91,7 @@ const bottomArrowClasses = computed(() => {
 });
 const autoscrollBarClasses = computed(() => {
     return ['mohit-fs-autoscroll-progressBar', scrollbarTouchClass.value, scrollbarOpaqueClass.value];
-})
+});
 
 /** This manages a Raf Loop that sets certain elements in this component given the Full Screen Element's Properties. */
 const fsElementDimensionsRaf = useRafFn(() => { onFsElementDimensionsChange(false); }, { immediate: false, fpsLimit: null });

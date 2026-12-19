@@ -1,10 +1,19 @@
 /**
- * This function awaits the Next Tick after the component is mounted before running a callback.
+ * This function awaits the Next Tick after the component is MOUNTED before running a callback.
  * @param {() => void} callback The callback function that is triggered.
  */
 export function onAfterMounted(callback = () => {}) {
     if(!Boolean(callback) || typeof callback !== "function") { throw new Error("Callback is Not a Valid Function."); }
     onMounted(() => { nextTick(() => { callback(); }); });
+}
+
+/**
+ * This function awaits the Next Tick after the component is UNMOUNTED before running a callback.
+ * @param {() => void} callback The callback function that is triggered.
+ */
+export function onAfterUnmounted(callback = () => {}) {
+    if(!Boolean(callback) || typeof callback !== "function") { throw new Error("Callback is Not a Valid Function."); }
+    onUnmounted(() => { nextTick(() => { callback(); }); });
 }
 
 /** This function returns a computed instance of the route path with the query string. */

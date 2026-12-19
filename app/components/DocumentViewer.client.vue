@@ -31,7 +31,6 @@
     <WebFooter v-if="!fullScreenSet" />
     <ParticlesBackground :particles-options="DOCUMENT_BACKGROUND" />
 
-    <FileWidgets />
     <PageNumberWidget v-if="(pages > 1)" />
     <DocumentPageContextMenu />
 

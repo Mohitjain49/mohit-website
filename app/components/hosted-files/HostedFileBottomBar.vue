@@ -33,16 +33,8 @@ const documentStore = useDocumentStore();
 const scriptsStore = useScriptsStore();
 
 const { onDocumentRoute } = storeToRefs(documentStore);
-const hfBottomBarVisible = useState("hosted-file-bottom-bar-visible", () => { return false; });
 const wholeFileInView = useState("whole-hosted-file-in-view", () => { return false; });
-
-const bottomOptionsBar = useTemplateRef('hosted-file-bottom-options');
-const barVisible = useElementVisibility(bottomOptionsBar);
 const routePath = useRoutePathWithQuery();
-
-// These two functions update the state on whether the hosted file bottom bar is visible or not.
-onAfterMounted(() => { hfBottomBarVisible.value = barVisible.value; });
-watch(barVisible, (newValue) => { hfBottomBarVisible.value = newValue; });
 
 const hostedFileClass = computed(() => { return (onDocumentRoute.value ? "document" : "script"); });
 const minimizeTitle = computed(() => { return (onDocumentRoute.value ? "Minimize Document" : "Minimize Script"); });

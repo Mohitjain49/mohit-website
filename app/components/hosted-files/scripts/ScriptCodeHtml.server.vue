@@ -53,7 +53,7 @@ async function renderCodeScript(code = "", suffix = "", path) {
         return { success: true, html: (html + numLinesElement), numLines }
     } catch(e) {
         console.error(e);
-        return { success: false, html: "<pre></pre>", numLines: 0 }
+        return { success: false, html: `<pre id=\"${SCRIPT_HTML_ID}\"></pre>`, numLines: 0 }
     }
 }
 

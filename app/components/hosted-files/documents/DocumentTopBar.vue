@@ -68,7 +68,7 @@ const topBarRef = useTemplateRef('doc-top-bar');
 const topBarVisible = useElementVisibility(topBarRef);
 
 onAfterMounted(() => { documentStore.documentTopBarVisible = topBarVisible.value; });
-onBeforeUnmount(() => { documentStore.documentTopBarVisible = false; });
+onAfterUnmounted(() => { documentStore.documentTopBarVisible = false; });
 watch(topBarVisible, () => { documentStore.documentTopBarVisible = topBarVisible.value; });
 
 /** This function opens the document menu. */

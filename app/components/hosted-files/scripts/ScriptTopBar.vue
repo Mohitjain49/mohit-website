@@ -36,9 +36,6 @@
         <button class="largeSvg" @click="openScriptsMenu()" title="Open Script Options" v-pulse-loop>
             <FontAwesomeIcon icon="fa-file-export" />
         </button>
-        <button class="flame" @click="scriptsStore.setCodeWrapping('toggle')" :title="scriptsStore.wrapStatement" v-pulse-loop>
-            <FontAwesomeIcon :icon="scriptsStore.wrapIcon" />
-        </button>
         <button @click="scriptsStore.toggleScriptFullScreen()" :title="fullScreenStore.elementTitle" v-pulse-loop>
             <FontAwesomeIcon :icon="fullScreenStore.faIcon" />
         </button>
@@ -55,7 +52,7 @@ const topBarRef = useTemplateRef('script-top-bar');
 const topBarVisible = useElementVisibility(topBarRef);
 
 onAfterMounted(() => { scriptsStore.scriptTopBarVisible = topBarVisible.value; });
-onBeforeUnmount(() => { scriptsStore.scriptTopBarVisible = false; });
+onAfterUnmounted(() => { scriptsStore.scriptTopBarVisible = false; });
 watch(topBarVisible, () => { scriptsStore.scriptTopBarVisible = topBarVisible.value; });
 
 /** This function opens the scripts menu. */

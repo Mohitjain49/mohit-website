@@ -361,18 +361,22 @@ export const useScriptsStore = defineStore("scripts-store", () => {
         if(!event || (event.pointerId == -1) || !event.type || !checkLineNumber(lineNum)) { return; }
         const actionKeyPressed = webData.checkActionCtrlOrMeta(event, false);
 
-        if(event.type.toLowerCase() === "contextmenu" && !actionKeyPressed) {
-            event.preventDefault();
-            setLineOptions(lineNum);
-            triggerClickSound();
-        } else if(actionKeyPressed) {
-            closeLineOptions();
-            router.push(router.currentRoute.value.path + "#L" + String(lineNum));
-        } else if(event.shiftKey) {
-            closeLineOptions();
-            shareLinePermalink(lineNum);
+        if(event.type.toLowerCase() === "contextmenu") {
+            if(!actionKeyPressed) {
+                event.preventDefault();
+                setLineOptions(lineNum);
+                triggerClickSound();
+            }
         } else {
-            setLineOptions(lineNum);
+            if(actionKeyPressed) {
+                closeLineOptions();
+                router.push(router.currentRoute.value.path + "#L" + String(lineNum));
+            } else if(event.shiftKey) {
+                closeLineOptions();
+                shareLinePermalink(lineNum);
+            } else {
+                setLineOptions(lineNum);
+            }
         }
     }
 

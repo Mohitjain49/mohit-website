@@ -9,6 +9,7 @@
         <ScriptTopBar />
         <ScriptCodeHtml :index="props.index" />
         <HostedFileBottomBar v-if="fullScreenSet" />
+        <ScriptScrollBar />
     </div>
 
     <template v-if="fullScreenSet">
@@ -24,7 +25,6 @@
     </template>
 
     <template v-if="webData.fullyMounted">
-        <FileWidgets />
         <ScriptLineOptions />
         <ScriptsMenu />
     </template>

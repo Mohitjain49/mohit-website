@@ -109,12 +109,13 @@
 }
 
 #mohit-scriptPage-code {
+    position: relative;
     width: 100%;
     height: fit-content;
     overflow-y: hidden;
     overflow-x: auto;
     background-color: rgb(15, 17, 26) !important;
-    padding-bottom: 7px;
+    padding-bottom: 12px;
     margin: 0px;
     outline: none;
 }
@@ -126,16 +127,27 @@
     flex-direction: column;
 }
 
-.mohit-wrap-code {
+#mohit-scriptPage-code.mohit-wrap-code {
     @at-root #{chain-selector(&, 2)} {
         text-wrap: wrap;
         overflow-wrap: normal;
     }
 }
-.mohit-nowrap-code {
+#mohit-scriptPage-code.mohit-nowrap-code {
     @at-root #{chain-selector(&, 2)} {
         text-wrap: nowrap;
         overflow-wrap: break-word;
+    }
+}
+
+#mohit-scriptPage-code.is-scrollable {
+    @at-root #{chain-selector(&, 2)} {
+        padding-bottom: 12px;
+    }
+}
+#mohit-scriptPage-code.is-not-scrollable {
+    @at-root #{chain-selector(&, 2)} {
+        padding-bottom: 0px;
     }
 }
 
