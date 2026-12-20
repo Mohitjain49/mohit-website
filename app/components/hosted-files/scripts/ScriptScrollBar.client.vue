@@ -1,10 +1,10 @@
 <template>
-<Teleport :to="('#' + SCRIPT_HTML_ID)">
+<Teleport v-if="Boolean(codePreElement)" :to="codePreElement">
     <div id="mohit-scriptPage-horizontal-scrollbar" ref="script-horizontal-scrollbar" :style="mainScrollbarStyles">
         <div class="inner" :style="{ width: (String(scriptScrollWidth) + 'px') }"></div>
     </div>
 </Teleport>
-<Teleport to=".code-file-inHTML">
+<Teleport to="[data-scrollbar-indicator-teleport-dest]">
     <div class="mohit-scriptPage-main-scrollbar-indicator" ref="script-main-scrollbar-indicator"></div>
 </Teleport>
 </template>
@@ -18,6 +18,8 @@ var eventsAbortController = null;
 var scrollRafId = null;
 
 const webData = useWebsiteDataStore();
+const styleStore = useStyleStore();
+
 const scrollbarRef = useTemplateRef('script-horizontal-scrollbar');
 const mainScrollbarIndicator = useTemplateRef('script-main-scrollbar-indicator');
 const mainScrollbarVisible = useElementVisibility(mainScrollbarIndicator);
@@ -31,7 +33,11 @@ const scriptScrollWidth = ref(0);
 const scriptClientWidth = ref(0);
 
 const hideStickyScrollbar = computed(() => {
-    return (!scriptScrollable.value || mainScrollbarVisible.value || webData.webFooterVisibility);
+    return ((!scriptScrollable.value) ||
+        (mainScrollbarVisible.value) ||
+        (webData.webFooterVisibility && webData.navFooterPresent) ||
+        (styleStore.cssViewportHeight <= 200)
+    );
 });
 const mainScrollbarStyles = computed(() => { return {
     display: (hideStickyScrollbar.value ? "none" : ""),
@@ -57,6 +63,7 @@ async function mountScriptScrollbar() {
         codePreElement.value = document.getElementById(SCRIPT_HTML_ID);
 
         if(checkPreElementNotRecorded()) { throw new Error("Pre Element Not Detected."); }
+        await nextTick();
         if(!Boolean(scrollbarRef.value)) { throw new Error("Sticky Scrollbar Not Detected."); }
 
         codePreElement.value.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -175,8 +182,7 @@ function onScrollBarContextMenu(event) {
 }
 
 .mohit-scriptPage-main-scrollbar-indicator {
-    width: 90%;
-    max-width: 10px;
+    width: 100%;
     height: 2px;
     background: transparent;
     scrollbar-width:  none !important;

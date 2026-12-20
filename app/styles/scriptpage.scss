@@ -444,37 +444,6 @@
     width: calc(100% - 14px);
 }
 
-.code-file-loading-container {
-    max-width: 1000px;
-    width: calc(100% - 70px);
-    height: fit-content;
-    min-height: var(--body-height);
-    overflow-y: hidden;
-    overflow-x: auto;
-    left: 10px;
-    padding: 30px 0px;
-    border-left: 20px solid;
-    border-right: 20px solid;
-    border-color: rgb(15, 17, 26) !important;
-    border-radius: 15px;
-    margin: 20px auto;
-    background-color: rgb(15, 17, 26) !important;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    flex-direction: row;
-}
-.code-file-loading-container svg {
-    font-size: 50px;
-}
-
-.code-file-loadingSpinner {
-    color: var(--blue-zero);
-}
-.code-file-loadingError {
-    color: red;
-}
-
 @include dynamic-greater-equal-width-rule-noScopedBlock(1500) {
     .mohit-main-script {
         max-width: none;

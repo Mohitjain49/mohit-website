@@ -107,7 +107,7 @@ onAfterMounted(() => {
     copyrightText.value = ($websiteBuild.coprightYear + " Mohit Jain");
     websiteVersion.value = ("Version " + $websiteBuild.version);
 });
-onBeforeUnmount(() => {
+onAfterUnmounted(() => {
     webData.navFooterPresent = false;
     webData.webFooter = null;
 });

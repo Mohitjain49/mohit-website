@@ -1,5 +1,5 @@
 <template>
-<div class="code-file-inHTML" v-html="html"></div>
+<div class="code-file-inHTML" v-html="html" data-scrollbar-indicator-teleport-dest></div>
 </template>
 
 <script setup>
