@@ -8,7 +8,7 @@
     <div v-if="(scrollProgress.show && onTouchScreen)" class="mohit-scroll-topRight-square"></div>
 </Transition>
 
-<div v-show="fsScrollable" :class="mainScrollbarClasses" @contextmenu="(event) => { onScrollBarContextMenu(event); }">
+<div v-show="fsScrollable" :class="mainScrollbarClasses" ref="fs-scrollbar-container">
     <button ref="fs-scrollbar-top-button" :class="topArrowClasses" no-sound>
         <FontAwesomeIcon icon="fa-play" :rotation="'270'" />
     </button>
@@ -34,6 +34,7 @@ const { scrollProgress, isScrolling } = storeToRefs(scrollStore);
 const { mouseY, onTouchScreen } = storeToRefs(styleStore);
 const { onScriptRoute } = storeToRefs(useScriptsStore());
 
+const scrollbarContainerElement = useTemplateRef('fs-scrollbar-container');
 const scrollbarBodyElement = useTemplateRef('fs-scrollbar-main-body');
 const scrollbarThumbElement = useTemplateRef('fs-scrollbar-thumb');
 const arrowDownElement = useTemplateRef('fs-scrollbar-bottom-button');
@@ -44,6 +45,8 @@ var eventsAbortController = null;
 var scrollAnimationFrame = null;
 var pointerHoldTimeout = null;
 var autoscrollClassTimeout = null;
+
+var expectedScroll = 0;
 var lastTime = -1;
 
 const mounting = ref(false);
@@ -131,6 +134,10 @@ async function mountFsScrollbar() {
 
         // This section sets up the event listeners so that users can use the scroll bar like a normal website scroll bar.
         if(webData.pointerEventsSupported) {
+            if(Boolean(scrollbarContainerElement.value)) {
+                scrollbarContainerElement.value.addEventListener("contextmenu", (event) => { onScrollBarContextMenu(event); }, { signal });
+                scrollbarContainerElement.value.addEventListener("wheel", (event) => { onScrollBarWheel(event); }, { signal });
+            }
             if(Boolean(scrollbarBodyElement.value)) {
                 scrollbarBodyElement.value.addEventListener("pointerdown", (event) => { onScrollbarBodyPointerDown(event); }, { signal });
             }
@@ -335,6 +342,21 @@ function focusOnFsElement(event = null) {
     props.fsElement.focus();
     event.preventDefault();
     event.stopPropagation();
+}
+
+/**
+ * This function runs on a wheel event for the main scrollbar to scroll the document.
+ * @param {WheelEvent} event The event fired by the user action.
+ */
+function onScrollBarWheel(event = null) {
+    if(!event || scrollStore.lockScroll) { return; }
+    if(checkFsElementNotRecorded() || mousePressedOnThumb.value || (mousePressedOnArrow.value != 0)) { return; }
+
+    const deltaY = event?.deltaY;
+    if((deltaY == 0) || (typeof deltaY !== "number")) { return; }
+
+    event.preventDefault();
+    scrollStore.scrollByIncrement(deltaY, false);
 }
 
 /**

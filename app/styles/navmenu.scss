@@ -595,6 +595,7 @@
     background-color: transparent;
     border-radius: 0px;
     overflow: hidden;
+    overscroll-behavior: none;
 }
 .mohit-webMenu-scrollBar-body {
     height: calc(100% - 4px);

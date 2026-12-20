@@ -1,6 +1,6 @@
 <template>
 <div ref="addon-reference" class="mohit-navMenu-addon-child-element"></div>
-<div v-show="webMenuScrollable" class="mohit-webMenu-scrollBar" @contextmenu="(event) => { onScrollBarContextMenu(event); }">
+<div v-show="webMenuScrollable" class="mohit-webMenu-scrollBar" ref="web-menu-scrollbar-container">
     <div ref="web-menu-scrollbar-body" :class="menuScrollbarBodyClasses">
         <div ref="web-menu-scrollbar-thumb" class="webMenu-scrollbar-thumb-wrapper" :style="scrollbarThumbStyle">
             <div class="inner"></div>
@@ -34,8 +34,9 @@ const { mouseY, cssToWindowHeightRatio } = storeToRefs(styleStore);
 
 /** @type {ShallowRef<HTMLElement>} This is the website menu element this is clickable and focused on during the swipe action. */
 const websiteMenuSwipeActionClickable = shallowRef(null);
-const websiteMenuScrollbarThumb = useTemplateRef('web-menu-scrollbar-thumb');
+const websiteMenuScrollbarContainer = useTemplateRef('web-menu-scrollbar-container');
 const websiteMenuScrollbarBody = useTemplateRef('web-menu-scrollbar-body');
+const websiteMenuScrollbarThumb = useTemplateRef('web-menu-scrollbar-thumb');
 
 /**
  * @type {Ref<"any" | "up" | "down" | "any-restrict" | "up-restrict" | "down-restrict">}
@@ -133,6 +134,10 @@ async function mountWebsiteMenuEventActions() {
             window.addEventListener("blur", () => { cancelSwipeActionOnEvent(); }, { signal });
 
             // This sets a group of event listeners that can let the user interact with the menu's custom scrollbar.
+            if(!Boolean(websiteMenuScrollbarContainer.value)) { throw new Error("Website Menu Scrollbar Element Not Found."); }
+            websiteMenuScrollbarContainer.value.addEventListener("contextmenu", (event) => { onScrollBarContextMenu(event); }, { signal });
+            websiteMenuScrollbarContainer.value.addEventListener("wheel", (event) => { onScrollBarWheel(event); }, { signal });
+
             if(!Boolean(websiteMenuScrollbarBody.value)) { throw new Error("Website Menu Scrollbar Body Element Not Found."); }
             websiteMenuScrollbarBody.value.addEventListener("pointerdown", (event) => { onScrollbarBodyPointerDown(event); }, { signal });
 
@@ -488,6 +493,23 @@ function scrollWebMenuOnMouseMove() {
         webMenuContents.clientHeight,
         startScrollTop.value
     );
+}
+
+/**
+ * This function runs when a wheel event is fired with the scrollbar.
+ * @param {WheelEvent} event The wheel event.
+ */
+function onScrollBarWheel(event = null) {
+    if(!event || scrollStore.lockScroll) { return; }
+    if(checkContentsNotRecorded() || scrollbarThumbPressed.value) { return; }
+
+    const deltaY = event?.deltaY;
+    if((deltaY == 0) || (typeof deltaY !== "number")) { return; }
+    event.preventDefault();
+
+    const webMenuContents = props.websiteMenuContents;
+    const maxScroll = (webMenuContents.scrollHeight - webMenuContents.clientHeight);
+    webMenuContents.scrollTop = clampNumber((webMenuContents.scrollTop + deltaY), 0, maxScroll);
 }
 
 /**

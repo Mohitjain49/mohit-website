@@ -4,7 +4,7 @@
         <div class="inner" :style="{ width: (String(scriptScrollWidth) + 'px') }"></div>
     </div>
 </Teleport>
-<Teleport :to="('.code-file-inHTML')">
+<Teleport to=".code-file-inHTML">
     <div class="mohit-scriptPage-main-scrollbar-indicator" ref="script-main-scrollbar-indicator"></div>
 </Teleport>
 </template>
@@ -18,8 +18,6 @@ var eventsAbortController = null;
 var scrollRafId = null;
 
 const webData = useWebsiteDataStore();
-const styleStore = useStyleStore();
-
 const scrollbarRef = useTemplateRef('script-horizontal-scrollbar');
 const mainScrollbarIndicator = useTemplateRef('script-main-scrollbar-indicator');
 const mainScrollbarVisible = useElementVisibility(mainScrollbarIndicator);
@@ -37,8 +35,7 @@ const hideStickyScrollbar = computed(() => {
 });
 const mainScrollbarStyles = computed(() => { return {
     display: (hideStickyScrollbar.value ? "none" : ""),
-    width: (String(scriptClientWidth.value) + "px !important"),
-    height: (String(Math.round(17 * styleStore.cssToWindowHeightRatio)) + "px")
+    width: (String(scriptClientWidth.value) + "px !important")
 }});
 
 /** This manages a Raf Loop that sets certain elements in this component given the Pre Element's Properties. */
@@ -164,7 +161,7 @@ function onScrollBarContextMenu(event) {
     width: inherit;
     overflow-x: auto;
     overflow-y: hidden;
-    height: 18px;
+    height: calc((18px * var(--mohit-css-to-window-height-ratio-safe)) / var(--recorded-dvr-safe));
     background: transparent;
     z-index: 14;
     scrollbar-width: auto !important;
