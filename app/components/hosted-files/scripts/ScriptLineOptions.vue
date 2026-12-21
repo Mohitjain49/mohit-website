@@ -1,8 +1,8 @@
 <template>
 <Teleport :to="teleportQuery">
     <Transition name="fade-context-menu-transition">
-        <div v-show="showLineOptions" :inert="!showLineOptions" :id="LINE_OPTIONS_ELEMENT_ID" :class="lineOptionClasses">
-            <div class="mohit-script-lineOptions-top" ref="mohit-line-options-top">
+        <div v-show="showLineOptions" :inert="!showLineOptions" :class="lineOptionClasses" ref="mohit-line-options">
+            <div class="mohit-script-lineOptions-top">
                 <h3> Line <span id="lineOptions-num" v-html="viewableLineOptionsNum"></span> </h3>
                 <div class="mohit-script-lineOptions-topOpts">
                     <AnimatedIconButton class="web-menu" title="Open Scripts Menu" :faIcon="'fa-file-export'"
@@ -32,14 +32,14 @@
 </template>
 
 <script setup>
-const LINE_OPTIONS_ELEMENT_ID = "mohit-line-options";
-
 const webData = useWebsiteDataStore();
 const scriptsStore = useScriptsStore();
 const { lineOptions } = storeToRefs(scriptsStore);
+const lineOptionsMenuRef = useTemplateRef('mohit-line-options');
 
 /** This is the line options number displayed to the user so that it does not change to a non-existent number in the UI. */
 const viewableLineOptionsNum = ref(1);
+const mounting = ref(false);
 
 /** This is the teleport query that should be used by the Vue.js Teleport Component. */
 const teleportQuery = computed(() => { return ("#L" + String(viewableLineOptionsNum.value) + " .mohit-scriptPage-code-lineNum"); });
@@ -54,24 +54,53 @@ const copyingText = computed(() => { return (lineOptions.value.lastCopied === "t
 const copyingLink = computed(() => { return (lineOptions.value.lastCopied === "link"); });
 watch(lineOptionsNum, () => { onLineOptionsNumChange(); });
 
-// This mounts a few event listeners that help close the line options menu if the proper HTML Element is not clicked.
-onAfterMounted(() => {
-    lineOptionsAbortController = new AbortController();
-    const signal = lineOptionsAbortController.signal;
+// This mounts a few event listeners for the line options menu.
+onMounted(() => { mountLineOptions(); });
+onBeforeUnmount(() => { unmountLineOptions(); });
 
-    if('onpointerdown' in window) {
-        window.addEventListener("pointerdown", (event) => { checkComponentStayVisible(event); }, { signal });
-    } else {
-        window.addEventListener("mousedown", (event) => { checkComponentStayVisible(event); }, { signal });
-        window.addEventListener("touchstart", (event) => { checkComponentStayVisible(event); }, { signal, passive: false });
+/** This function mounts the line options menu by setting up the proper event listeners. */
+async function mountLineOptions() {
+    try {
+        if(mounting.value) { return; }
+        mounting.value = true;
+
+        await nextTick();
+        await webData.waitForFullyMounted();
+
+        lineOptionsAbortController = new AbortController();
+        const signal = lineOptionsAbortController.signal;
+
+        if(webData.pointerEventsSupported) {
+            window.addEventListener("pointerdown", (event) => { checkComponentStayVisible(event); }, { signal });
+        } else {
+            window.addEventListener("mousedown", (event) => { checkComponentStayVisible(event); }, { signal });
+            window.addEventListener("touchstart", (event) => { checkComponentStayVisible(event); }, { signal, passive: false });
+            window.addEventListener("pointerdown", () => { resetLineOptionsMenu(); }, { signal });
+        }
+
+        // This manages what happens if the user right clicks on the Line Options Menu.
+        if(lineOptionsMenuRef.value) {
+            lineOptionsMenuRef.value.addEventListener("contextmenu", (event) => { onMenuRightClick(event); }, { signal });
+        }
+    } catch(e) {
+        if(import.meta.dev) { console.error(e); }
+    } finally {
+        mounting.value = false;
     }
+}
 
-    // This manages what happens if the user right clicks on the Line Options Menu.
-    document.getElementById(LINE_OPTIONS_ELEMENT_ID).addEventListener("contextmenu", (event) => { onMenuRightClick(event); }, { signal });
-});
+/** This function unmounts the line options menu by aborting its set up event listeners. */
+async function unmountLineOptions() {
+    await waitForBoolean(() => { return !(mounting.value); }, 15, 7000);
+    await sleep(5);
+    if(lineOptionsAbortController != null) { lineOptionsAbortController.abort(); }
+}
 
-// This aborts the event listeners when the user leaves the webpage.
-onBeforeUnmount(() => { if(lineOptionsAbortController != null) { lineOptionsAbortController.abort(); }});
+/** This function resets the line options menu by calling its mount and unmount functions. */
+async function resetLineOptionsMenu() {
+    await unmountLineOptions();
+    await mountLineOptions();
+}
 
 /** This function opens the scripts menu. */
 function openScriptsMenu() {
@@ -106,7 +135,7 @@ function checkComponentStayVisible(event = null) {
 
     /** @type {Element} The element target from the event. */
     const element = event.target;
-    const lineOptionsElement = document.getElementById(LINE_OPTIONS_ELEMENT_ID);
+    const lineOptionsElement = lineOptionsMenuRef.value;
 
     if(lineOptionsElement == null || !(element instanceof Element)) { return; }
     if(lineOptionsElement === element || lineOptionsElement.contains(element)) { return; }

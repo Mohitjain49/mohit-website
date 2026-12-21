@@ -160,32 +160,3 @@ function onScrollBarContextMenu(event) {
     if(event && !webData.checkActionCtrlOrMeta(event, false)) { event.preventDefault(); }
 }
 </script>
-
-<style lang="scss" scoped>
-#mohit-scriptPage-horizontal-scrollbar {
-    position: fixed;
-    bottom: 0px;
-    width: inherit;
-    overflow-x: auto;
-    overflow-y: hidden;
-    height: calc((18px * var(--mohit-css-to-window-height-ratio-safe)) / var(--recorded-dvr-safe));
-    background: transparent;
-    z-index: 14;
-    scrollbar-width: auto !important;
-    scrollbar-color: white #1c1d24 !important;
-}
-#mohit-scriptPage-horizontal-scrollbar .inner {
-    height: 1px;
-    width: 100%;
-    background: linear-gradient(to right, white 0%, black 100%);
-    background: transparent !important;
-}
-
-.mohit-scriptPage-main-scrollbar-indicator {
-    width: 100%;
-    height: 2px;
-    background: transparent;
-    scrollbar-width:  none !important;
-    scrollbar-color: transparent transparent !important;
-}
-</style>

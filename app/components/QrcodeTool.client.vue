@@ -193,6 +193,7 @@ const fullScreenSet = getFullScreenSet();
 
 const linkTextRef = useTemplateRef('popup-shareLink');
 const qrcodeContainerRef = useTemplateRef('share-popup-main-qrcode');
+const mounting = ref(false);
 
 /** @type {Lenis} This lenis instance manages the autoscroll mechanic for the link. */
 var lenis = null;
@@ -325,45 +326,58 @@ watch(showSharePopupImmediate, (newValue) => {
 
 /** This function mounts the share popup. */
 async function mountSharePopup() {
-    webData.closeNavMenu();
-    styleStore.setHideOverflowArray(HideOverflow.SHARE_POPUP, true);
-    await nextTick();
+    try {
+        if(mounting.value) { return; }
+        mounting.value = true;
 
-    showMainPopup.value = true;
-    await nextTick();
-    await setQRCodeLink();
+        webData.closeNavMenu();
+        styleStore.setHideOverflowArray(HideOverflow.SHARE_POPUP, true);
+        await nextTick();
 
-    if(sharePopupAbortController != null) { sharePopupAbortController.abort(); }
-    sharePopupAbortController = new AbortController();
-    const signal = sharePopupAbortController.signal;
+        showMainPopup.value = true;
+        await nextTick();
+        await setQRCodeLink();
 
-    window.addEventListener("keydown", (event) => { onSharePopupKeydown(event); }, { signal, capture: true });
-    window.addEventListener("pointerdown", (event) => { onSharePopupClick(event); }, { signal });
+        if(sharePopupAbortController != null) { sharePopupAbortController.abort(); }
+        sharePopupAbortController = new AbortController();
+        const signal = sharePopupAbortController.signal;
 
-    const linkTextElement = linkTextRef.value;
-    if(!Boolean(linkTextRef.value)) { return; }
+        window.addEventListener("keydown", (event) => { onSharePopupKeydown(event); }, { signal, capture: true });
+        window.addEventListener("pointerdown", (event) => { onSharePopupClick(event); }, { signal });
 
-    // This starts a Raf Loop that sets certain variables in this component for the link text.
-    setLinkTextScrollbar(true);
-    linkTextDimensionsRaf.resume();
-    signal.addEventListener("abort", () => { linkTextDimensionsRaf.pause(); }, { once: true });
+        const linkTextElement = linkTextRef.value;
+        if(!Boolean(linkTextRef.value)) { return; }
 
-    // This creates the Lenis auto scrolling for this popup.
-    lenis = new Lenis({ autoRaf: true, orientation: "horizontal",
-        wrapper: linkTextElement,
-        content: linkTextElement.querySelector("p"),
-        easing: (x = 0) => { return x; }
-    });
+        // This starts a Raf Loop that sets certain variables in this component for the link text.
+        setLinkTextScrollbar(true);
+        linkTextDimensionsRaf.resume();
+        signal.addEventListener("abort", () => { linkTextDimensionsRaf.pause(); }, { once: true });
 
-    // This starts the Lenis auto scrolling for this popup.
-    manageLenisScrolling();
+        // This creates the Lenis auto scrolling for this popup.
+        lenis = new Lenis({ autoRaf: true, orientation: "horizontal",
+            wrapper: linkTextElement,
+            content: linkTextElement.querySelector("p"),
+            easing: (x = 0) => { return x; }
+        });
+
+        // This starts the Lenis auto scrolling for this popup.
+        manageLenisScrolling();
+    } catch(e) {
+        if(import.meta.dev) { console.error(e); }
+    } finally {
+        mounting.value = false;
+    }
 }
 
 /**
  * This function is used to unmount the share popup.
  * @param {Boolean} useTimeout If true, the last actions in the unmount process use a timeout to have them execute as late as possible.
  */
-function unmountSharePopup(useTimeout = true) {
+async function unmountSharePopup(useTimeout = true) {
+    const startUnmountTime = performance.now();
+    await waitForBoolean(() => { return !(mounting.value); }, 15, 7000);
+    await sleep(5);
+
     showShareOptions.value = -1;
     showMainPopup.value = false;
     styleStore.setHideOverflowArray(HideOverflow.SHARE_POPUP, false);
@@ -371,15 +385,17 @@ function unmountSharePopup(useTimeout = true) {
     if(lenis != null) { lenis.destroy(); }
     if(autoscrollTimeout != null) { clearTimeout(autoscrollTimeout); }
     if(unmountTimeout != null) { clearTimeout(unmountTimeout); }
-
     if(sharePopupAbortController != null) { sharePopupAbortController.abort(); }
-    sharePopupAbortController = null;
 
-    if(useTimeout) {
+    sharePopupAbortController = null;
+    await nextTick();
+    const timeDiff = Math.ceil(performance.now() - startUnmountTime);
+
+    if(useTimeout && (timeDiff < 450)) {
         unmountTimeout = setTimeout(() => {
             deleteCurrentQrcodeURL();
             unmountTimeout = null;
-        }, 450);
+        }, (450 - timeDiff));
     } else {
         deleteCurrentQrcodeURL();
         unmountTimeout = null;
@@ -388,7 +404,7 @@ function unmountSharePopup(useTimeout = true) {
 
 /** This function reverses a share popup unmount. */
 async function reverseSharePopupUnmount() {
-    unmountSharePopup(false);
+    await unmountSharePopup(false);
     await mountSharePopup();
 }
 
