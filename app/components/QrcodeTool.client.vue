@@ -147,7 +147,7 @@
             </div>
 
             <AnimatedIconButton :faIcon="webMenuButtonIcon" title="Open Website Menu"
-                :class="['qrcode-mainPopup-btn', 'light', (webMenuButtonDisabled ? 'no-action' : '')]"
+                :class="['qrcode-mainPopup-btn', 'light', (webMenuButtonDisabled ? NO_ACTION_CLASS : '')]"
                 :handleClick="() => { openWebsiteMenu(); }" no-sound
             />
         </div>
@@ -1129,8 +1129,10 @@ html {
     border-color: white;
 }
 .qrcode-mainPopup-btn.no-action {
-    opacity: 0.5;
-    cursor: not-allowed;
+    @at-root #{chain-selector(&, 2)} {
+        opacity: 0.5;
+        cursor: not-allowed !important;
+    }
 }
 
 .qrcode-mainPopup-close {

@@ -1,5 +1,4 @@
 <template>
-<div ref="addon-reference" class="mohit-navMenu-addon-child-element"></div>
 <div v-show="webMenuScrollable" class="mohit-webMenu-scrollBar" ref="web-menu-scrollbar-container">
     <div ref="web-menu-scrollbar-body" :class="menuScrollbarBodyClasses">
         <div ref="web-menu-scrollbar-thumb" class="webMenu-scrollbar-thumb-wrapper" :style="scrollbarThumbStyle">

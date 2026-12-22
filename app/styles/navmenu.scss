@@ -219,7 +219,6 @@
 }
 
 .mohit-navBar-statusIcon svg { width: 14px; }
-.mohit-navBar-statusIcon.noAction { cursor: default !important; }
 .mohit-navBar-statusIcon.share { background-color: rgba(0, 0, 0, 1); }
 
 .mohit-navBar-statusIcon.wakelock {
@@ -566,13 +565,6 @@
  * This section contains styles for a website menu's "event" addons, including a custom scrollbar;
  */
 
-.mohit-navMenu-addon-child-element {
-    position: absolute;
-    top: 0px;
-    left: 0px;
-    z-index: -1;
-    background: transparent;
-}
 .mohit-navMenu-closing-cover {
     display: block;
     position: absolute;

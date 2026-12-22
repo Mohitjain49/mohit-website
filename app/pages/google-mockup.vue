@@ -14,7 +14,34 @@
             </div>
         </template>
         <template v-if="directionsOpen">
-            <Markdown class="markdown-body animate__animated animate__fadeIn"> {{ googleMockupDirectionsMdFile }} </Markdown>
+            <div class="markdown-body animate__animated animate__fadeIn">
+                <h1><strong>Main Points</strong></h1>
+                <ul>
+                    <li><p>This Google Mockup Assignment is an easy way for new frontend developers to learn the basics of <a href="https://vuejs.org/">Vue.js</a> and frontend development. This is how I started, and I give this task to basically all aspiring frontend developers at iVue as an intro task for the iVue Website Development Team. This does not have any prerequisites except a desire to learn.</p></li>
+                    <li><p>Here is a link to the website: <a href="https://www.google.com/">https://www.google.com/</a></p></li>
+                    <li><p>This mockup must be coded in <a href="https://vuejs.org/">Vue.js</a>. There is a guide on the website to help you get started (<a href="https://vuejs.org/guide/quick-start.html">https://vuejs.org/guide/quick-start.html</a>).</p></li>
+                    <li><p><strong>The point of mockup assignment is to ensure that all the necessary apps and dependencies like Node.js and GitHub Desktop are installed on your computer for this project and future ones.</strong></p></li>
+                    <li><p>Except for the points below, everything must look and operate <strong>THE EXACT SAME</strong> as the initial website.</p></li>
+                    <li><p>The mockup doesn’t need to have any search functionality. The main point to get out of this is User Interface development, not full on functionality.</p></li>
+                    <li><p>The settings button at the bottom right doesn’t need to have a popup. Instead, it should turn the app between light and dark mode.</p></li>
+                </ul>
+
+                <h1><strong>Restrictions</strong></h1>
+                <ul>
+                    <li>Make sure to do this <strong>ON YOUR COMPUTER</strong>. You will need to install <a href="https://nodejs.org/en">Node.js</a> and <a href="https://code.visualstudio.com/">Visual Studio Code</a>, on top of learning how to configure them for developing a Vue.js app. The Vue.js website can help.</li>
+                    <li>Do not code this online on something like StackBlitz.</li>
+                    <li>You are not allowed to use any Artificial Intelligence except for ChatGPT, Deepseek, Gemini, or Meta AI. Other models like Claude and Bolt will not help you learn, which is the main point of this assignment.</li>
+                </ul>
+
+                <h1><strong>Reports</strong></h1>
+                <ul>
+                    <li>Each week, you must make a report on your progress to me. These will include screenshots of your code AND how the User Interface looks.</li>
+                    <li>At the end, please make an Account on GitHub, make a new public project for your google mockup, then send me the repository link so I can review your code.</li>
+                </ul>
+
+                <p>Reach out to me with any questions you might have. While you'll receive minimal help from me, I will answer your questions with "go to ChatGPT" or an actual answer, so don't hesitate to ask me anything should you feel that you require my assistance.</p>
+                <p>Good Luck! Make sure you work diligently on this so you don't fall behind.</p>
+            </div>
             <button @click="toggleDirections()" class="gMockup-directions-btn animate__animated animate__bounceIn"> Close Directions </button>
         </template>
     </div>
@@ -32,7 +59,6 @@
 </template>
 
 <script setup>
-import googleMockupDirectionsMdFile from "~/markdown/google-mockup-directions.md?raw";
 const router = useRouter();
 const gSearchInput = ref("");
 

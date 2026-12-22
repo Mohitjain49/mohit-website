@@ -1,6 +1,6 @@
 <template>
 <Transition name="fade-context-menu-transition">
-    <div v-show="showDocumentContextMenu" class="mohit-hostedDoc-contextMenu" :id="CONTEXT_MENU_ID"
+    <div v-show="showDocumentContextMenu" class="mohit-hostedDoc-contextMenu" ref="mohit-document-contextMenu"
         :style="contextMenuPosition"
         :inert="!showDocumentContextMenu">
 
@@ -32,13 +32,13 @@
 </template>
 
 <script setup>
-const CONTEXT_MENU_ID = "mohit-document-contextMenu";
 const router = useRouter();
-
 const webData = useWebsiteDataStore();
 const styleStore = useStyleStore();
 const documentStore = useDocumentStore();
+
 const { contextMenuPageNumber, onResumeRoute } = storeToRefs(documentStore);
+const contextMenuRef = useTemplateRef('mohit-document-contextMenu');
 
 /** @type {AbortController} The abort controller for the event listeners here. */
 var docContextMenuAbortController = null;
@@ -57,7 +57,9 @@ onAfterMounted(() => {
     window.addEventListener("pointerdown", (event) => { checkComponentStayVisible(event); }, { signal });
     window.addEventListener("mousedown", (event) => { checkComponentStayVisible(event); }, { signal });
     window.addEventListener("touchstart", (event) => { checkComponentStayVisible(event); }, { signal });
-    document.getElementById(CONTEXT_MENU_ID).addEventListener("contextmenu", (event) => { onMenuRightClick(event); }, { signal });
+
+    if(!Boolean(contextMenuRef.value)) { return; }
+    contextMenuRef.value.addEventListener("contextmenu", (event) => { onMenuRightClick(event); }, { signal });
 });
 
 // This aborts the event listeners when the user leaves the webpage.
@@ -93,7 +95,7 @@ function checkComponentStayVisible(event = null) {
 
     /** @type {Element} The element target from the event. */
     const element = event.target;
-    const docContextMenu = document.getElementById(CONTEXT_MENU_ID);
+    const docContextMenu = contextMenuRef.value;
 
     if(docContextMenu == null || !(element instanceof Element)) { return; }
     if(docContextMenu === element || docContextMenu.contains(element)) { return; }
@@ -132,7 +134,8 @@ async function setContextMenuPosition() {
     }
 
     await nextTick();
-    const docContextMenuRect = document.getElementById(CONTEXT_MENU_ID).getBoundingClientRect();
+    if(!Boolean(contextMenuRef.value)) { return; }
+    const docContextMenuRect = contextMenuRef.value.getBoundingClientRect();
 
     if((mouseX + docContextMenuRect.width) > (styleStore.viewportWidth - (20 / styleStore.cssToWindowWidthRatio))) {
         newPosition.left = (String((mouseX - docContextMenuRect.width) * styleStore.cssToWindowWidthRatio) + "px");

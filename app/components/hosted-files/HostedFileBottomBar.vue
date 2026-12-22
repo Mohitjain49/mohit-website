@@ -104,12 +104,8 @@ function openWebsiteMenu() {
     scale: 1.1;
     background-color: black;
 }
-
 .mohit-hostedFile-bottom button.yellow, .mohit-hostedFile-bottom a.yellow {
     color: var(--lightning-yellow);
     border-color: var(--lightning-yellow);
-}
-.mohit-hostedFile-bottom button.noAction {
-    cursor: default !important;
 }
 </style>

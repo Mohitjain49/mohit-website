@@ -103,7 +103,7 @@ export default defineNuxtConfig({
         }
     },
     modules: [
-        '@vueuse/nuxt', '@pinia/nuxt', '@nuxt/fonts', "@comark/vue", "nuxt-vitalizer",
+        '@vueuse/nuxt', '@pinia/nuxt', '@nuxt/fonts', "nuxt-vitalizer",
         '@nuxtjs/sitemap', '@nuxtjs/robots', '@stefanobartoletti/nuxt-social-share',
         (_, nuxt) => {
             addComponent({

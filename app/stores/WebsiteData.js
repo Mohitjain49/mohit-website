@@ -13,6 +13,9 @@ export const WEBSITE_MENUS = [
 /** This flag determines whether the "Enter" key has an effect when repeated on buttons. */
 const PREVENT_REPEATED_ENTER_CLICKS = true;
 
+/** This class is used by buttons to inidcate that they have no action at the moment. */
+export const NO_ACTION_CLASS = "no-action";
+
 /** This is the general pinia store for the website that manages general components like the website menus. */
 export const useWebsiteDataStore = defineStore("web-data", () => {
     const router = useRouter();

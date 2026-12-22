@@ -151,6 +151,9 @@ button {
     all: unset;
     cursor: pointer;
 }
+.no-action {
+    cursor: default !important;
+}
 
 .personal-web-body {
     position: relative;

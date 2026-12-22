@@ -87,10 +87,10 @@ const thumbClasses = computed(() => {
     return ['inner', (mousePressedOnThumb.value ? 'active' : ''), (scriptScrolling.value ? 'is-scrolling' : '')];
 });
 const leftArrowClasses = computed(() => {
-    return ['left', ((mousePressedOnArrow.value == -1) ? 'active' : ''), (scriptAtLeft.value ? 'no-action' : '')];
+    return ['left', ((mousePressedOnArrow.value == -1) ? 'active' : ''), (scriptAtLeft.value ? NO_ACTION_CLASS : '')];
 });
 const rightArrowClasses = computed(() => {
-    return ['right', ((mousePressedOnArrow.value == 1) ? 'active' : ''), (scriptAtRight.value ? 'no-action' : '')];
+    return ['right', ((mousePressedOnArrow.value == 1) ? 'active' : ''), (scriptAtRight.value ? NO_ACTION_CLASS : '')];
 });
 
 /** This manages a Raf Loop that sets certain elements in this component given the Pre Element's Properties. */

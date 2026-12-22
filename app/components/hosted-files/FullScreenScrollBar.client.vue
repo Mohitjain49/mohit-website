@@ -82,10 +82,10 @@ const thumbClasses = computed(() => {
 });
 
 const topArrowClasses = computed(() => {
-    return ['top', ((mousePressedOnArrow.value == -1) ? 'active' : ''), (fsAtTop.value ? 'no-action' : '')];
+    return ['top', ((mousePressedOnArrow.value == -1) ? 'active' : ''), (fsAtTop.value ? NO_ACTION_CLASS : '')];
 });
 const bottomArrowClasses = computed(() => {
-    return ['bottom', ((mousePressedOnArrow.value == 1) ? 'active' : ''), (fsAtBottom.value ? 'no-action' : '')];
+    return ['bottom', ((mousePressedOnArrow.value == 1) ? 'active' : ''), (fsAtBottom.value ? NO_ACTION_CLASS : '')];
 });
 const autoscrollBarClasses = computed(() => {
     return ['mohit-fs-autoscroll-progressBar', (onScriptRoute.value ? 'opaque' : '')];

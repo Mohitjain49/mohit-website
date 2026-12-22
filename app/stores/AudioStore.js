@@ -197,7 +197,7 @@ export const useAudioStore = defineStore("audio-store", () => {
         const clickableElementAttribute = (clickableElement.getAttribute("no-sound") ?? null);
 
         if((typeof clickableElementAttribute === "string") && clickableElementAttribute !== "false") { return; }
-        if(clickableElement.classList.contains("no-action") || clickableElement.classList.contains("noAction")) { return; }
+        if(clickableElement.classList.contains(NO_ACTION_CLASS)) { return; }
         playClickSound();
     }
 
