@@ -213,6 +213,25 @@ export const useStyleStore = defineStore("style-store", () => {
     }
 
     /**
+     * This function can be used by custom scrollbars to calculate a new "scrollLeft" for their element when it moves their scrollbar thumb.
+     * @param {Number} startX The starting Y value where the user held down their scrollbar.
+     * @param {Number} scrollWidth The scroll width of the element that needs to be scrolled.
+     * @param {Number} clientWidth The client width of the element that needs to be scrolled.
+     * @param {Number} startScrollLeft The starting "scrollLeft" value of the element that needs to be scrolled.
+     * @returns The value to set the element's "scrollLeft" to.
+     */
+    function calculateNewScrollLeft(startX = 0, scrollWidth = 0, clientWidth = 0, startScrollLeft = 0) {
+        const maxScroll = (scrollWidth - clientWidth);
+        if(maxScroll <= 0) { return 0; }
+
+        const thumbOffset = (mouseX.value - startX);
+        const maxThumbTravel = ((clientWidth * maxScroll) / scrollWidth);
+
+        const newValue = ((maxScroll * (thumbOffset / maxThumbTravel)) * cssToWindowWidthRatio.value);
+        return roundNumber(clampNumber((newValue + startScrollLeft), 0, maxScroll));
+    }
+
+    /**
      * -------------------------------------------------------------------------------------------------
      * These functions are responsible for setting certain styles that are universal across the website.
      * -------------------------------------------------------------------------------------------------
@@ -922,7 +941,7 @@ export const useStyleStore = defineStore("style-store", () => {
         enableTrueViewportVariables, disableTrueViewportVariables, resetTrueViewportVariables,
         enableDynamicZoomFactor, disableDynamicZoomFactor, resetDynamicZoomFactor,
         enableMousePositionRecorder, disableMousePositionRecorder, resetMousePositionRecorder, calculateNewScrollTop,
-        enableCssLayoutObserver, disableCssLayoutObserver, resetCssLayoutObserver,
+        enableCssLayoutObserver, disableCssLayoutObserver, resetCssLayoutObserver, calculateNewScrollLeft,
         enableBreakpoints, disableBreakpoints, resetBreakpoints, startViewportRaf, stopViewportRaf, waitForFirstViewportCalculation
     }
 });

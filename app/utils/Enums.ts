@@ -14,6 +14,7 @@ export enum HideCursor {
 
 export enum DisableUserSelect {
     FS_SCROLL_BAR,
+    SCRIPT_SCROLL_BAR,
     WEBSITE_MENU_EVENT_ACTIONS,
     WEBSITE_COVER,
     LENGTH
@@ -23,6 +24,7 @@ export enum LockScroll {
     AUTOSCROLL_IN_PROGRESS,
     LOADING_DOCUMENT,
     FS_SCROLL_BAR,
+    SCRIPT_SCROLL_BAR,
     WEBSITE_MENU_EVENT_ACTIONS,
     LENGTH
 }

@@ -45,8 +45,6 @@ var eventsAbortController = null;
 var scrollAnimationFrame = null;
 var pointerHoldTimeout = null;
 var autoscrollClassTimeout = null;
-
-var expectedScroll = 0;
 var lastTime = -1;
 
 const mounting = ref(false);
@@ -73,13 +71,10 @@ const scrollbarThumbStyle = computed(() => {
     return { height: (inView + "%"), transform: ("translateY(" + topNum + "%)") }
 });
 
-const scrollbarTouchClass = computed(() => { return (onTouchScreen.value ? 'touch' : ''); });
-const scrollbarOpaqueClass = computed(() => { return (onScriptRoute.value ? 'opaque' : ''); });
-
 const mainScrollbarClasses = computed(() => {
     const actualAutoscrollClass = (scrollProgress.value.show ? "is-actually-autoscrolling" : "");
     const autoscrollEffectClass = (isAutoscrollingClass.value ? 'is-autoscrolling' : '');
-    return ['mohit-scrollBar', scrollbarTouchClass.value, scrollbarOpaqueClass.value, autoscrollEffectClass, actualAutoscrollClass];
+    return ['mohit-scrollBar', (onScriptRoute.value ? 'opaque' : ''), autoscrollEffectClass, actualAutoscrollClass];
 });
 const thumbClasses = computed(() => {
     const isScrollingClass = ((isScrolling.value || scrollProgress.value.show) ? 'is-scrolling' : '')
@@ -93,14 +88,14 @@ const bottomArrowClasses = computed(() => {
     return ['bottom', ((mousePressedOnArrow.value == 1) ? 'active' : ''), (fsAtBottom.value ? 'no-action' : '')];
 });
 const autoscrollBarClasses = computed(() => {
-    return ['mohit-fs-autoscroll-progressBar', scrollbarTouchClass.value, scrollbarOpaqueClass.value];
+    return ['mohit-fs-autoscroll-progressBar', (onScriptRoute.value ? 'opaque' : '')];
 });
 
 /** This manages a Raf Loop that sets certain elements in this component given the Full Screen Element's Properties. */
 const fsElementDimensionsRaf = useRafFn(() => { onFsElementDimensionsChange(false); }, { immediate: false, fpsLimit: null });
 
 // This watcher watches the mouse Y position so the Full Screen Element can be scrolled on a mouse move.
-watch(mouseY, (newY, oldY) => { scrollFsElementOnMouseMove(newY, oldY); });
+watch(mouseY, () => { scrollFsElementOnMouseMove(); });
 
 // This watcher watches the scroll progress to set a specific class for the scrollbar.
 watch(scrollProgress, (newValue, oldValue) => { onScrollProgressChange(newValue.show, oldValue.show); }, { deep: true })
@@ -189,7 +184,7 @@ function checkFsElementNotRecorded() { return !(Boolean(props.fsElement) && Bool
  * @param {PointerEvent} event The event fired by the user's action.
  */
 function stopScrollbarAction(event = null) {
-    if(!event || (event.pointerType !== "mouse") || (event.button == 2)) { return true; }
+    if(!event || (event.pointerType !== "mouse") || (event.button !== 0)) { return true; }
     if(checkFsElementNotRecorded() || mousePressedOnThumb.value || (mousePressedOnArrow.value != 0)) { return true; }
     return false;
 }
@@ -280,7 +275,7 @@ function onScrollbarBodyPointerDown(event = null) {
     
     const scrollPositionPct = roundNumber(((yPoint / clientHeight) - (fsClientInView.value / 200)), 2);
     const finalScrollPosition = clampNumber((scrollPositionPct * scrollHeight), 0, (scrollHeight - clientHeight));
-    scrollStore.triggerRawLenisScroll(finalScrollPosition, true);
+    props.fsElement.scrollTo({ top: finalScrollPosition, behavior: "smooth" });
 }
 
 /**
@@ -300,7 +295,7 @@ function onFsThumbDown(event) {
 /**
  * This function is triggered whenever the user holds down on a arrow key on the pointer event.
  * @param {PointerEvent} event The event by holding down on the arrow button.
- * @param {"up" | "down"} type The direction of the arrow bing held.
+ * @param {"up" | "down"} type The direction of the arrow being held.
  */
 function onArrowButtonPointerDown(event, type = "up") {
     if(stopScrollbarAction(event)) { return; }
@@ -349,7 +344,7 @@ function focusOnFsElement(event = null) {
  * @param {WheelEvent} event The event fired by the user action.
  */
 function onScrollBarWheel(event = null) {
-    if(!event || scrollStore.lockScroll) { return; }
+    if(!event || scrollStore.lockScroll || onTouchScreen.value) { return; }
     if(checkFsElementNotRecorded() || mousePressedOnThumb.value || (mousePressedOnArrow.value != 0)) { return; }
 
     const deltaY = event?.deltaY;
@@ -399,14 +394,16 @@ function onScrollProgressChange(newValue, oldValue) {
     background-color: #1C1C1C;
     border-radius: 0px;
     overflow: hidden;
+    transition: background-color 0.1s;
+
+    &.is-actually-autoscrolling { background-color: rgba(0, 0, 0, 1); }
+    &:not(.is-actually-autoscrolling) { transition: background-color 0.5s; }
 }
-.mohit-scrollBar.touch {
+.mohit-touchScreen .mohit-scrollBar {
     background-color: rgba(0, 0, 0, 0);
     width: 4px;
     height: 100%;
     top: 0px;
-    z-index: 4000;
-    transition: background-color 0.1s;
 
     &.is-autoscrolling {
         height: calc(100% - 4px);
@@ -415,7 +412,6 @@ function onScrollProgressChange(newValue, oldValue) {
 
     &.is-actually-autoscrolling { background-color: rgba(0, 0, 0, 0.75); }
     &.opaque.is-actually-autoscrolling { background-color: rgba(0, 0, 0, 1); }
-    &:not(.is-actually-autoscrolling) { transition: background-color 0.5s; }
 }
 
 .mohit-scrollBar-body {
@@ -425,7 +421,7 @@ function onScrollProgressChange(newValue, oldValue) {
     position: relative;
     overflow: hidden;
 }
-.mohit-scrollBar.touch .mohit-scrollBar-body {
+.mohit-touchScreen .mohit-scrollBar-body {
     height: 100%;
     padding: 0px;
 }
@@ -455,7 +451,7 @@ function onScrollProgressChange(newValue, oldValue) {
         scale: 0.8 1.0;
     }
 }
-.mohit-scrollBar.touch .mohit-scrollBar-body .inner {
+.mohit-touchScreen .mohit-scrollBar-body .inner {
     border-radius: 0px;
     width: 100% !important;
     left: 0px !important;
@@ -463,12 +459,9 @@ function onScrollProgressChange(newValue, oldValue) {
     transition: opacity 0.1s;
 }
 
-.mohit-scrollBar.touch .mohit-scrollBar-body .inner.is-scrolling { opacity: 1; }
-.mohit-scrollBar.touch .mohit-scrollBar-body .inner:not(.is-scrolling) { transition: opacity 0.5s; }
+.mohit-touchScreen .mohit-scrollBar-body .inner.is-scrolling { opacity: 1; }
+.mohit-touchScreen .mohit-scrollBar-body .inner:not(.is-scrolling) { transition: opacity 0.5s; }
 
-.mohit-scrollBar.touch button {
-    display: none !important;
-}
 .mohit-scrollBar button {
     cursor: default;
     display: flex;
@@ -479,6 +472,7 @@ function onScrollProgressChange(newValue, oldValue) {
     color: var(--website-text);
     transition: var(--default-transition);
     overflow: hidden;
+    .mohit-touchScreen & { display: none !important; }
 }
 .mohit-scrollBar button svg {
     position: relative;
@@ -488,6 +482,7 @@ function onScrollProgressChange(newValue, oldValue) {
     justify-content: center;
     align-items: center;
     transition: scale 0.15s;
+    color: inherit;
 }
 
 .mohit-scrollBar button.no-action { color: var(--website-text) !important; }
@@ -525,7 +520,7 @@ function onScrollProgressChange(newValue, oldValue) {
     opacity: var(--fs-autoscroll-opacity);
 
     &.opaque { --fs-autoscroll-opacity: 1; }
-    &.touch { width: calc(100% - 4px); }
+    .mohit-touchScreen & { width: calc(100% - 4px); }
 }
 .mohit-fs-autoscroll-progressBar > .inner {
     height: 100%;

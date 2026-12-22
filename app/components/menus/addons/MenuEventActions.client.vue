@@ -437,7 +437,7 @@ function focusOnMenuContents(event = null) {
  * @param {PointerEvent} event The event fired by the user's action.
  */
 function stopScrollbarAction(event = null) {
-    if(!event || (event.pointerType !== "mouse") || (event.button == 2)) { return true; }
+    if(!event || (event.pointerType !== "mouse") || (event.button !== 0)) { return true; }
     if(checkContentsNotRecorded() || scrollbarThumbPressed.value) { return true; }
     return false;
 }
