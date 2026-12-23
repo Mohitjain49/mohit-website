@@ -101,10 +101,7 @@ async function setAllParticlesSettings(mounting = true) {
         particlesHalved.value = false;
     }
 
-    if(battery.isSupported.value) { await navigator.getBattery(); }
-    await onBatteryStatusChange(false);
-    await setParticlesDensity();
-
+    await Promise.all([onBatterySupportedStatusChange(false), setParticlesDensity()]);
     preliminaryChecksPassed.value = true;
     await onWebpageVisibilityChange();
 }
@@ -137,6 +134,17 @@ async function onBatteryStatusChange(fromWatcher = true) {
     } else {
         return false;
     }
+}
+
+/**
+ * This function calls the "onBatteryStatusChange" function after calling "getBattery".
+ * @param {Boolean} fromWatcher This indicates if a watcher is calling this function or not.
+ * @returns A boolean indicating whether the particles need to be reset.
+ */
+async function onBatterySupportedStatusChange(fromWatcher = true) {
+    if(!battery.isSupported.value) { return false; }
+    await navigator.getBattery();
+    return await onBatteryStatusChange(fromWatcher);
 }
 
 /** This function sets the particles background color. */
@@ -175,7 +183,7 @@ onBeforeUnmount(() => {
 
 watch(() => props.particlesOptions, () => { setAllParticlesSettings(false); }, { immediate: false });
 watch(battery.level, () => { onBatteryStatusChange(true); }, { immediate: false });
-watch(battery.isSupported, () => { onBatteryStatusChange(true); }, { immediate: false });
+watch(battery.isSupported, () => { onBatterySupportedStatusChange(true); }, { immediate: false });
 watch(battery.charging, () => { onBatteryStatusChange(true); }, { immediate: false });
 </script>
 

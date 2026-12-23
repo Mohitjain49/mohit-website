@@ -112,7 +112,9 @@ async function mountWebsiteMenuEventActions() {
         // This starts an Raf Loop that sets certain elements in this component given the Website Menu's Properties.
         changeElementsOnMenuDimensions(true);
         menuDimensionsRaf.resume();
+
         signal.addEventListener("abort", () => { menuDimensionsRaf.pause(); }, { once: true });
+        document.addEventListener("visibilitychange", () => { changeElementsOnMenuDimensions(true); }, { signal });
 
         if(pointerEventsSupported.value) {
             // This sets a group of event listeners that can close the website menu on a swipe.
@@ -186,10 +188,10 @@ function checkContentsNotRecorded() { return !(Boolean(props.websiteMenuContents
 
 /**
  * This function changes elements in this component based on menu dimensions.
- * @param {Boolean} firstRun This marks the function as its first time being run for the component.
+ * @param {Boolean} forceDiffStatus This marks the function to act as if the scrollable status changed even if it did not.
  */
-function changeElementsOnMenuDimensions(firstRun = false) {
-    if(checkMenuElementNotRecorded() || checkContentsNotRecorded()) { return; }
+function changeElementsOnMenuDimensions(forceDiffStatus = false) {
+    if(checkMenuElementNotRecorded() || checkContentsNotRecorded() || !checkWebpageVisible()) { return; }
     const webMenuContents = props.websiteMenuContents;
 
     const scrollHeight = webMenuContents.scrollHeight;
@@ -198,7 +200,7 @@ function changeElementsOnMenuDimensions(firstRun = false) {
     // This obtains the new scroll status of the website menu and sees if it has changed or not.
     const oldScrollStatus = webMenuScrollable.value;
     webMenuScrollable.value = (scrollHeight > clientHeight);
-    const diffStatus = ((webMenuScrollable.value != oldScrollStatus) || firstRun);
+    const diffStatus = ((webMenuScrollable.value != oldScrollStatus) || forceDiffStatus);
 
     // This calculates certain numbers and sets a class for the website menu based on its scroll status.
     if(webMenuScrollable.value) {

@@ -125,7 +125,9 @@ async function mountFsScrollbar() {
         // This starts a Raf Loop that sets certain elements in this component given the Full Screen Element's Properties.
         onFsElementDimensionsChange(true);
         fsElementDimensionsRaf.resume();
+
         signal.addEventListener("abort", () => { fsElementDimensionsRaf.pause(); }, { once: true });
+        document.addEventListener("visibilitychange", () => { onFsElementDimensionsChange(true); }, { signal });
 
         // This section sets up the event listeners so that users can use the scroll bar like a normal website scroll bar.
         if(webData.pointerEventsSupported) {
@@ -208,10 +210,10 @@ function setEventLocks(disable = true) {
 
 /**
  * This function runs when the Full Screen Element has a new size.
- * @param {Boolean} firstRun This marks the function as its first time being run for the component.
+ * @param {Boolean} forceDiffStatus This marks the function to act as if the scrollable status changed even if it did not.
  */
-function onFsElementDimensionsChange(firstRun = false) {
-    if(checkFsElementNotRecorded()) { return; }
+function onFsElementDimensionsChange(forceDiffStatus = false) {
+    if(checkFsElementNotRecorded() || !checkWebpageVisible()) { return; }
 
     const fsElementRaw = props.fsElement;
     const clientHeight = fsElementRaw.clientHeight;
@@ -220,7 +222,7 @@ function onFsElementDimensionsChange(firstRun = false) {
 
     const oldScrollStatus = fsScrollable.value;
     fsScrollable.value = (scrollHeight > clientHeight);
-    const diffStatus = ((fsScrollable.value != oldScrollStatus) || firstRun);
+    const diffStatus = ((fsScrollable.value != oldScrollStatus) || forceDiffStatus);
 
     if(fsScrollable.value) {
         if(diffStatus) {

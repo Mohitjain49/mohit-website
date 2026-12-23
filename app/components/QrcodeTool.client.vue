@@ -1,5 +1,12 @@
 <template>
-<Transition name="qrcode-popup-transition" appear fade>
+<Transition name="qrcode-popup-transition" :duration="505"
+    @before-enter="() => { webData.sharePopupOpening = true; }"
+    @after-enter="() => { webData.sharePopupOpening = false; }"
+    @enter-cancelled="() => { webData.sharePopupOpening = false; }"
+    @before-leave="() => { webData.sharePopupClosing = true; }"
+    @after-leave="() => { onPopupAfterLeave(); }"
+    @leave-cancelled="() => { onPopupLeaveCancelled(); }"
+>
     <div v-show="showMainPopup" :inert="!showMainPopup" id="share-popup" class="qrcode-mainPopup">
         <div v-show="webData.sharePopupClosing" class="share-popup-closing-cover"></div>
 
@@ -12,15 +19,12 @@
             <div class="inner" :style="linkTextScrollbarStyle"></div>
         </div>
 
-        <div id="mohit-qrcode" ref="share-popup-main-qrcode" v-show="qrCodeDisplay"
+        <div id="mohit-qrcode" ref="share-popup-main-qrcode"
             @focus="setImageOptions(true)"
             @click="(e) => { focusOnQrcode(e); }"
             @contextmenu="(e) => { focusOnQrcode(e); }"
             title="Select QR Code"
             tabindex="0" :style="qrcodeBg" no-sound>
-        </div>
-        <div id="mohit-qrcode-waiting" v-if="!qrCodeDisplay">
-            <div class="cover"> <FontAwesomeIcon icon="fa-spinner" :spin-pulse="true" /> </div>
         </div>
 
         <div class="qrcode-mainPopup-options">
@@ -193,7 +197,6 @@ const fullScreenSet = getFullScreenSet();
 
 const linkTextRef = useTemplateRef('popup-shareLink');
 const qrcodeContainerRef = useTemplateRef('share-popup-main-qrcode');
-const mounting = ref(false);
 
 /** @type {Lenis} This lenis instance manages the autoscroll mechanic for the link. */
 var lenis = null;
@@ -207,7 +210,6 @@ var printIframeNeedsRerender = true;
 /** @type {Ref<QRCodeStyling>} This stores the qrcode object created when aking the QR Code for the Popup. */
 const qrcode = ref(null);
 const qrCodeLink = ref(PERSONAL_WEBSITE_LINK);
-const qrCodeDisplay = ref(false);
 
 /** This integer determines what image type should be displayed for the QR Code. */
 const qrcodeImageMode = ref(0);
@@ -327,15 +329,11 @@ watch(showSharePopupImmediate, (newValue) => {
 /** This function mounts the share popup. */
 async function mountSharePopup() {
     try {
-        if(mounting.value) { return; }
-        mounting.value = true;
+        if(webData.sharePopupLoading) { return; }
+        webData.sharePopupLoading = true;
 
         webData.closeNavMenu();
         styleStore.setHideOverflowArray(HideOverflow.SHARE_POPUP, true);
-        await nextTick();
-
-        showMainPopup.value = true;
-        await nextTick();
         await setQRCodeLink();
 
         if(sharePopupAbortController != null) { sharePopupAbortController.abort(); }
@@ -344,28 +342,30 @@ async function mountSharePopup() {
 
         window.addEventListener("keydown", (event) => { onSharePopupKeydown(event); }, { signal, capture: true });
         window.addEventListener("pointerdown", (event) => { onSharePopupClick(event); }, { signal });
-
-        const linkTextElement = linkTextRef.value;
-        if(!Boolean(linkTextRef.value)) { return; }
+        document.addEventListener("visibilitychange", () => { setLinkTextScrollbar(true); }, { signal });
 
         // This starts a Raf Loop that sets certain variables in this component for the link text.
         setLinkTextScrollbar(true);
         linkTextDimensionsRaf.resume();
         signal.addEventListener("abort", () => { linkTextDimensionsRaf.pause(); }, { once: true });
 
-        // This creates the Lenis auto scrolling for this popup.
-        lenis = new Lenis({ autoRaf: true, orientation: "horizontal",
-            wrapper: linkTextElement,
-            content: linkTextElement.querySelector("p"),
-            easing: (x = 0) => { return x; }
-        });
+        if(Boolean(linkTextRef.value)) {
+            lenis = new Lenis({ autoRaf: true, orientation: "horizontal",
+                wrapper: linkTextRef.value,
+                content: linkTextRef.value?.querySelector("p"),
+                easing: (x = 0) => { return x; }
+            });
+            manageLenisScrolling();
+        }
 
-        // This starts the Lenis auto scrolling for this popup.
-        manageLenisScrolling();
+        // This finally opens the component after everything is done rendering.
+        await waitTwoFrames();
+        webData.sharePopupOpening = true;
+        showMainPopup.value = true;
     } catch(e) {
-        if(import.meta.dev) { console.error(e); }
+        console.error(e);
     } finally {
-        mounting.value = false;
+        webData.sharePopupLoading = false;
     }
 }
 
@@ -374,9 +374,9 @@ async function mountSharePopup() {
  * @param {Boolean} useTimeout If true, the last actions in the unmount process use a timeout to have them execute as late as possible.
  */
 async function unmountSharePopup(useTimeout = true) {
-    const startUnmountTime = performance.now();
-    await waitForBoolean(() => { return !(mounting.value); }, 15, 7000);
+    await webData.waitForSharePopupToLoad(7000);
     await sleep(5);
+    const startUnmountTime = performance.now();
 
     showShareOptions.value = -1;
     showMainPopup.value = false;
@@ -405,7 +405,20 @@ async function unmountSharePopup(useTimeout = true) {
 /** This function reverses a share popup unmount. */
 async function reverseSharePopupUnmount() {
     await unmountSharePopup(false);
+    showMainPopup.value = true;
     await mountSharePopup();
+}
+
+/** This function runs after the closing animation is completed. */
+function onPopupAfterLeave() {
+    webData.sharePopupClosing = false;
+    if(!webData.showSharePopupImmediate) { webData.showSharePopup = false; }
+}
+
+/** This function runs after the closing animation is cancelled. */
+function onPopupLeaveCancelled() {
+    webData.sharePopupClosing = false;
+    webData.showSharePopup = true;
 }
 
 /** This function sets the link for the Share Popup. */
@@ -481,7 +494,6 @@ async function setQRCodeLink() {
 
     // This appends the newly created QR Code.
     qrcode.value.append(qrcodeContainerRef.value);
-    qrCodeDisplay.value = true;
 
     try {
         deleteCurrentQrcodeURL();
@@ -915,10 +927,10 @@ function getParsedUrl() {
 
 /**
  * This function sees and sets variables based on the scroll status and dimensions of the Link Text Element
- * @param {Boolean} firstRun This marks the function as its first time being run for the component.
+ * @param {Boolean} forceDiffStatus This marks the function to act as if the scrollable status changed even if it did not.
  */
-function setLinkTextScrollbar(firstRun = false) {
-    if(!Boolean(linkTextRef.value)) { return; }
+function setLinkTextScrollbar(forceDiffStatus = false) {
+    if(!Boolean(linkTextRef.value) || !checkWebpageVisible()) { return; }
     const linkTextElement = linkTextRef.value;
 
     const scrollWidth = linkTextElement.scrollWidth;
@@ -926,7 +938,7 @@ function setLinkTextScrollbar(firstRun = false) {
 
     const oldScrollStatus = linkTextScrollable.value;
     linkTextScrollable.value = (scrollWidth > clientWidth);
-    const diffStatus = ((oldScrollStatus != linkTextScrollable.value) || firstRun);
+    const diffStatus = ((oldScrollStatus != linkTextScrollable.value) || forceDiffStatus);
 
     if(linkTextScrollable.value) {
         linkTextScrollPercent.value = convertDecimalToPercent(linkTextElement.scrollLeft / (scrollWidth - clientWidth));
@@ -987,7 +999,7 @@ html {
     border-radius: 0px;
 }
 
-#mohit-qrcode, #mohit-qrcode-waiting {
+#mohit-qrcode {
     margin: 10px 0px 7px 0px;
     width: 480px;
     height: 480px;
@@ -1004,34 +1016,12 @@ html {
     outline: none;
     transform: scale(1);
 }
-#mohit-qrcode-waiting {
-    cursor: default;
-    & > .cover {
-        cursor: default;
-        position: relative;
-        top: -2px;
-        left: -2px;
-        width: calc(100% + 4px);
-        height: calc(100% + 4px);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        background-color: rgba(0, 0, 0, 0.8);
-        border-radius: 15px;
-    }
-}
-
 #mohit-qrcode canvas, #mohit-qrcode svg {
     width: 100%;
 }
 #mohit-qrcode:focus, #mohit-qrcode:focus-visible {
     border: 2px solid black;
     box-shadow: 0px 0px 15px 3px var(--blue-three);
-}
-#mohit-qrcode-waiting svg {
-    font-size: 100px;
-    color: var(--vibrant-flame);
-    user-select: none;
 }
 
 .popup-qr-text {
@@ -1233,7 +1223,7 @@ html {
 
 .qrcode-popup-transition-enter-active {
     transition: transform 0.5s, opacity 0.5s;
-    transition-delay: 0.10s;
+    transition-delay: 0s;
 }
 .qrcode-popup-transition-leave-active {
     transition: transform 0.5s, opacity 0.5s;

@@ -13,9 +13,16 @@
 </div>
 
 <div v-if="coverPressed" class="webpage-cover-progressRing-container" :style="progressRingPosition">
-    <svg class="webpage-cover-progressRing" viewBox="0 0 30 30">
-        <circle class="webpage-cover-progressRing-track" cx="15" cy="15" r="13.5"></circle>
-        <circle class="webpage-cover-progressRing-indicator" :style="progressRingInnerFill" cx="15" cy="15" r="13.5"></circle>
+    <svg class="webpage-cover-progressRing" :viewBox="('0 0 ' + PROGRESS_RING_EDGE_LENGTH + ' ' + PROGRESS_RING_EDGE_LENGTH)">
+        <circle class="webpage-cover-progressRing-track" :r="CIRCLE_RADIUS"
+            :cx="PROGRESS_RING_EGDE_HALF_LENGTH"
+            :cy="PROGRESS_RING_EGDE_HALF_LENGTH"
+        />
+        <circle class="webpage-cover-progressRing-indicator":r="CIRCLE_RADIUS"
+            :cx="PROGRESS_RING_EGDE_HALF_LENGTH"
+            :cy="PROGRESS_RING_EGDE_HALF_LENGTH"
+            :style="progressRingInnerFill"
+        />
     </svg>
     <FontAwesomeIcon icon="fa-xmark" class="webpage-cover-progressRing-xmark"
         :spinSnap4="animateProgressRing"
@@ -26,10 +33,17 @@
 </template>
 
 <script setup>
-const CIRCUMFERENCE = 84.82;
+const CIRCLE_RADIUS = 14;
+const PROGRESS_RING_EDGE_LENGTH = 32;
 const FINAL_COUNT = 1250;
+
+const PROGRESS_RING_EGDE_HALF_LENGTH = (PROGRESS_RING_EDGE_LENGTH / 2);
+const CIRCUMFERENCE = roundNumber((2 * Math.PI * CIRCLE_RADIUS), 4);
 const FINAL_COUNT_FOURTH = Math.ceil(FINAL_COUNT / 4);
 const FINAL_COUNT_ONE_PERCENT = Math.ceil(FINAL_COUNT / 100);
+
+const PROGRESS_RING_EDGE_LENGTH_PIXELS = (String(PROGRESS_RING_EDGE_LENGTH) + "px");
+const PROGRESS_RING_EDGE_HALF_LENGTH_PIXELS = (String(PROGRESS_RING_EGDE_HALF_LENGTH) + "px");
 
 /** @type {AbortController} This manages the event listeners needed for this component. */
 var eventsAbortController = null;
@@ -102,7 +116,7 @@ async function mountWebpageCover() {
             }
 
             // This adds the event listener used to start the counter to close the popup.
-            coverRef.value.addEventListener("pointerdown", () => { onWebpageCoverPointerDown(); }, { signal, passive: true });
+            coverRef.value.addEventListener("pointerdown", (event) => { onWebpageCoverPointerDown(event); }, { signal, passive: true });
         } else {
             // This sets one event listener to reset the component's event listeners on a pointer down event.
             window.addEventListener("pointerdown", () => { resetWebpageCover(); }, { signal, capture: false });
@@ -157,9 +171,12 @@ function resetCounter() {
     }
 }
 
-/** This function runs whenever the user holds down their pointer on the Webpage Cover. */
-function onWebpageCoverPointerDown() {
-    if(coverPressed.value) { return; }
+/**
+ * This function runs whenever the user holds down their pointer on the Webpage Cover.
+ * @param {PointerEvent} event The Pointer Event itself.
+ */
+function onWebpageCoverPointerDown(event = null) {
+    if(!event || (event.button !== 0) || coverPressed.value) { return; }
     coverPressed.value = true;
     counter.value = 0;
 
@@ -249,8 +266,8 @@ function incrementCount() {
     position: fixed;
     top: 0px;
     left: 0px;
-    width: 30px;
-    height: 30px;
+    width: v-bind(PROGRESS_RING_EDGE_LENGTH_PIXELS);
+    height: v-bind(PROGRESS_RING_EDGE_LENGTH_PIXELS);
     transform: rotate(-90deg);
     display: flex;
     justify-content: center;
@@ -258,23 +275,26 @@ function incrementCount() {
     cursor: none !important;
     z-index: 10000;
     transition: box-shadow 0.25s;
-    border-radius: 15px;
+    border-radius: v-bind(PROGRESS_RING_EDGE_HALF_LENGTH_PIXELS);
 }
 
 .webpage-cover-progressRing {
     position: absolute;
     top: 0px;
     left: 0px;
-    width: 30px;
-    height: 30px;
+    width: v-bind(PROGRESS_RING_EDGE_LENGTH_PIXELS);
+    height: v-bind(PROGRESS_RING_EDGE_LENGTH_PIXELS);
     display: flex;
     justify-content: center;
     align-items: center;
     background-color: black;
-    border-radius: 15px;
+    border-radius: v-bind(PROGRESS_RING_EDGE_HALF_LENGTH_PIXELS);
+    overflow: visible;
 }
 .webpage-cover-progressRing-xmark {
     position: relative;
+    top: 0px;
+    left: 0px;
     color: red;
     width: 12px;
     height: 12px;
@@ -295,7 +315,7 @@ function incrementCount() {
     stroke: red;
     stroke-width: 5;
     stroke-linecap: round;
-    stroke-dasharray: 84.82;
-    stroke-dashoffset: 84.82;
+    stroke-dasharray: v-bind(CIRCUMFERENCE);
+    stroke-dashoffset: v-bind(CIRCUMFERENCE);
 }
 </style>

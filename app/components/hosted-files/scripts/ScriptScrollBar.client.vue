@@ -118,6 +118,7 @@ async function mountScriptScrollbar() {
         codePreElement.value.tabIndex = -1;
 
         await nextTick();
+        if(eventsAbortController != null) { eventsAbortController.abort(); }
         eventsAbortController = new AbortController();
         const signal = eventsAbortController.signal;
 
@@ -127,6 +128,7 @@ async function mountScriptScrollbar() {
 
         signal.addEventListener("abort", () => { preElementDimensionsRaf.pause(); }, { once: true });
         codePreElement.value.addEventListener("scroll", () => { onScriptScroll(); }, { signal });
+        document.addEventListener("visibilitychange", () => { onPreElementDimensionsChange(true); }, { signal });
 
         if(webData.pointerEventsSupported) {
             if(scrollbarRef.value) {
@@ -168,7 +170,9 @@ async function unmountScriptScrollbar() {
     cancelScrollbarAction();
     if(scrollingTimeout != null) { clearTimeout(scrollingTimeout); }
     if(eventsAbortController != null) { eventsAbortController.abort(); }
+
     scrollingTimeout = null;
+    eventsAbortController = null;
 }
 
 /** This resets the script scrollbar's actions. */
@@ -209,10 +213,10 @@ function setEventLocks(disable = true) {
 
 /**
  * This function runs every frame to get the pre element's dimensions.
- * @param {Boolean} firstRun This marks the function as its first time being run for the component.
+ * @param {Boolean} forceDiffStatus This marks the function to act as if the scrollable status changed even if it did not.
  */
-function onPreElementDimensionsChange(firstRun = false) {
-    if(checkPreElementNotRecorded()) { return; }
+function onPreElementDimensionsChange(forceDiffStatus = false) {
+    if(checkPreElementNotRecorded() || !checkWebpageVisible()) { return; }
     const preElementRaw = codePreElement.value;
 
     scriptClientWidth.value = preElementRaw.clientWidth;
@@ -221,7 +225,7 @@ function onPreElementDimensionsChange(firstRun = false) {
 
     const oldScrollStatus = scriptScrollable.value;
     scriptScrollable.value = ((scriptClientWidth.value + 2) < scrollWidth);
-    const diffStatus = ((oldScrollStatus != scriptScrollable.value) || firstRun);
+    const diffStatus = ((oldScrollStatus != scriptScrollable.value) || forceDiffStatus);
 
     if(scriptScrollable.value) {
         if(diffStatus) {
