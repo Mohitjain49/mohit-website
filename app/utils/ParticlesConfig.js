@@ -5,8 +5,8 @@ import {
     faDiamondTurnRight, faCode, faFolderOpen, faBurst, faSquare, faSun
 } from '@fortawesome/free-solid-svg-icons';
 
-/** @type {Ref<import('@tsparticles/engine').IOptions>} */
-export const HOME_BACKGROUND = ref({
+/** @type {import('@tsparticles/engine').ISourceOptions} */
+export const HOME_BACKGROUND = {
     background: { color: "#000000" },
     fullScreen: { enable: true, zIndex: -1 },
     fpsLimit: 45,
@@ -19,8 +19,8 @@ export const HOME_BACKGROUND = ref({
             straight: false,
         },
         number: {
-            density: { enable: true, area: 1200 },
-            value: 400
+            density: { enable: true, width: 1920, height: 1080 },
+            value: 350
         },
         opacity: {
             value: { min: 0.1, max: 0.75 },
@@ -37,7 +37,7 @@ export const HOME_BACKGROUND = ref({
             }
         },
         size: {
-            value: { min: 5, max: 6 },
+            value: { min: 5, max: 7 },
         },
     },
     resize: {
@@ -45,10 +45,10 @@ export const HOME_BACKGROUND = ref({
         delay: 0
     },
     detectRetina: false,
-});
+};
 
-/** @type {Ref<import('@tsparticles/engine').IOptions>} */
-export const LIBRARY_BACKGROUND = ref({
+/** @type {import('@tsparticles/engine').ISourceOptions} */
+export const LIBRARY_BACKGROUND = {
     background: { color: "#000000" },
     fullScreen: { enable: true, zIndex: -1 },
     fpsLimit: 45,
@@ -61,8 +61,8 @@ export const LIBRARY_BACKGROUND = ref({
             straight: false,
         },
         number: {
-            density: { enable: true, area: 1200 },
-            value: 400
+            density: { enable: true, width: 1920, height: 1080 },
+            value: 250
         },
         opacity: {
             value: { min: 0.1, max: 0.75 },
@@ -87,10 +87,10 @@ export const LIBRARY_BACKGROUND = ref({
         delay: 0
     },
     detectRetina: false,
-});
+};
 
-/** @type {Ref<import('@tsparticles/engine').IOptions>} */
-export const BLUE_BACKGROUND = ref({
+/** @type {import('@tsparticles/engine').ISourceOptions} */
+export const BLUE_BACKGROUND = {
     background: { color: "#0047AB" },
     fullScreen: { enable: true, zIndex: -1 },
     fpsLimit: 45,
@@ -105,8 +105,8 @@ export const BLUE_BACKGROUND = ref({
             straight: false,
         },
         number: {
-            density: { enable: true, area: 1200 },
-            value: 375
+            density: { enable: true, width: 1920, height: 1080 },
+            value: 250
         },
         opacity: {
             value: { min: 0.1, max: 0.75 },
@@ -127,10 +127,10 @@ export const BLUE_BACKGROUND = ref({
         delay: 0
     },
     detectRetina: false,
-});
+};
 
-/** @type {Ref<import('@tsparticles/engine').IOptions>} */
-export const ORANGE_BACKGROUND = ref({
+/** @type {import('@tsparticles/engine').ISourceOptions} */
+export const ORANGE_BACKGROUND = {
     background: { color: "rgb(248, 206, 171)" },
     fullScreen: { enable: true, zIndex: -1 },
     fpsLimit: 45,
@@ -145,8 +145,8 @@ export const ORANGE_BACKGROUND = ref({
             straight: false,
         },
         number: {
-            density: { enable: true, area: 1200 },
-            value: 400
+            density: { enable: true, width: 1920, height: 1080 },
+            value: 250
         },
         opacity: {
             value: { min: 0.1, max: 0.75 },
@@ -167,10 +167,10 @@ export const ORANGE_BACKGROUND = ref({
         delay: 0
     },
     detectRetina: false,
-});
+};
 
-/** @type {Ref<import('@tsparticles/engine').IOptions>} */
-export const GREEN_BACKGROUND = ref({
+/** @type {import('@tsparticles/engine').ISourceOptions} */
+export const GREEN_BACKGROUND = {
     background: { color: "rgb(0, 100, 0)" },
     fullScreen: { enable: true, zIndex: -1 },
     fpsLimit: 45,
@@ -185,8 +185,8 @@ export const GREEN_BACKGROUND = ref({
             straight: false,
         },
         number: {
-            density: { enable: true, area: 1200 },
-            value: 350
+            density: { enable: true, width: 1920, height: 1080 },
+            value: 250
         },
         opacity: {
             value: { min: 0.1, max: 0.75 },
@@ -207,10 +207,10 @@ export const GREEN_BACKGROUND = ref({
         delay: 0
     },
     detectRetina: false,
-});
+};
 
-/** @type {Ref<import('@tsparticles/engine').IOptions>} */
-export const WAKE_LOCK_BACKGROUND = ref({
+/** @type {import('@tsparticles/engine').ISourceOptions} */
+export const WAKE_LOCK_BACKGROUND = {
     background: { color: "#000000" },
     fullScreen: { enable: true, zIndex: -1 },
     fpsLimit: 45,
@@ -224,7 +224,7 @@ export const WAKE_LOCK_BACKGROUND = ref({
             straight: false,
         },
         number: {
-            density: { enable: true, area: 1200 },
+            density: { enable: true, width: 1920, height: 1080 },
             value: 250
         },
         opacity: {
@@ -249,10 +249,10 @@ export const WAKE_LOCK_BACKGROUND = ref({
         delay: 0
     },
     detectRetina: false,
-});
+};
 
-/** @type {Ref<import('@tsparticles/engine').IOptions>} */
-export const FEATURES_BACKGROUND = ref({
+/** @type {import('@tsparticles/engine').ISourceOptions} */
+export const FEATURES_BACKGROUND = {
     background: { color: "#000000" },
     fullScreen: { enable: true, zIndex: -1 },
     fpsLimit: 45,
@@ -266,8 +266,8 @@ export const FEATURES_BACKGROUND = ref({
             straight: false,
         },
         number: {
-            density: { enable: true, area: 1200 },
-            value: 200
+            density: { enable: true, width: 1920, height: 1080 },
+            value: 250
         },
         opacity: {
             value: { min: 0.1, max: 0.7 },
@@ -288,19 +288,24 @@ export const FEATURES_BACKGROUND = ref({
         delay: 0
     },
     detectRetina: false,
-});
+};
 
-/** @type {Ref<import('@tsparticles/engine').IOptions>} */
-export const CODE_SCANNER_BACKGROUND = ref({
+/** @type {import('@tsparticles/engine').ISourceOptions} */
+export const CODE_SCANNER_BACKGROUND = {
     background: { color: "#000000" },
     fullScreen: { enable: true, zIndex: -1 },
     particles: {
         number: {
-            density: { enable: true, area: 1200 },
-            value: 150
+            density: { enable: true, width: 1920, height: 1080 },
+            value: 250
         },
         paint: { fill: { enable: true, color: { value: "rgb(159, 191, 255)" }}},
-        shape: { type: "square" },
+        shape: {
+            type: "image",
+            options: {
+                image: { src: getFontAwesomeSvg(faSquare, "rgb(159, 191, 255)"), width: 30, height: 30 }
+            }
+        },
         opacity: {
             value: { min: 0.7, max: 1 }, // Twinkling effect
             animation: {
@@ -327,10 +332,10 @@ export const CODE_SCANNER_BACKGROUND = ref({
         delay: 0
     },
     detectRetina: false,
-});
+};
 
-/** @type {Ref<import('@tsparticles/engine').IOptions>} */
-export const COPYRIGHT_BACKGROUND = ref({
+/** @type {import('@tsparticles/engine').ISourceOptions} */
+export const COPYRIGHT_BACKGROUND = {
     background: { color: "rgb(248, 206, 171)" },
     fullScreen: { enable: true, zIndex: -1 },
     fpsLimit: 45,
@@ -344,8 +349,8 @@ export const COPYRIGHT_BACKGROUND = ref({
             straight: false,
         },
         number: {
-            density: { enable: true, area: 1200 },
-            value: 200
+            density: { enable: true, width: 1920, height: 1080 },
+            value: 250
         },
         opacity: {
             value: { min: 0.1, max: 0.5 },
@@ -366,10 +371,10 @@ export const COPYRIGHT_BACKGROUND = ref({
         delay: 0
     },
     detectRetina: false,
-});
+};
 
-/** @type {Ref<import('@tsparticles/engine').IOptions>} */
-export const INVALID_BACKGROUND = ref({
+/** @type {import('@tsparticles/engine').ISourceOptions} */
+export const INVALID_BACKGROUND = {
     background: { color: "rgb(248, 206, 171)" },
     fullScreen: { enable: true, zIndex: -1 },
     fpsLimit: 45,
@@ -384,8 +389,8 @@ export const INVALID_BACKGROUND = ref({
             straight: false,
         },
         number: {
-            density: { enable: true, area: 1200 },
-            value: 350
+            density: { enable: true, width: 1920, height: 1080 },
+            value: 250
         },
         opacity: {
             value: { min: 0.1, max: 0.75 },
@@ -406,10 +411,10 @@ export const INVALID_BACKGROUND = ref({
         delay: 0
     },
     detectRetina: false,
-});
+};
 
-/** @type {Ref<import('@tsparticles/engine').IOptions>} */
-export const REDIRECT_BACKGROUND = ref({
+/** @type {import('@tsparticles/engine').ISourceOptions} */
+export const REDIRECT_BACKGROUND = {
     background: { color: "rgb(248, 206, 171)" },
     fullScreen: { enable: true, zIndex: -1 },
     fpsLimit: 45,
@@ -424,8 +429,8 @@ export const REDIRECT_BACKGROUND = ref({
             straight: false,
         },
         number: {
-            density: { enable: true, area: 1200 },
-            value: 350
+            density: { enable: true, width: 1920, height: 1080 },
+            value: 250
         },
         opacity: {
             value: { min: 0.1, max: 0.75 },
@@ -448,10 +453,10 @@ export const REDIRECT_BACKGROUND = ref({
         delay: 0
     },
     detectRetina: false,
-});
+};
 
-/** @type {Ref<import('@tsparticles/engine').IOptions>} */
-export const DOCUMENT_BACKGROUND = ref({
+/** @type {import('@tsparticles/engine').ISourceOptions} */
+export const DOCUMENT_BACKGROUND = {
     background: { color: "#464646" },
     fullScreen: { enable: true, zIndex: -1 },
     fpsLimit: 45,
@@ -466,8 +471,8 @@ export const DOCUMENT_BACKGROUND = ref({
             straight: false,
         },
         number: {
-            density: { enable: true, area: 1200 },
-            value: 350
+            density: { enable: true, width: 1920, height: 1080 },
+            value: 250
         },
         opacity: {
             value: { min: 0.1, max: 0.75 },
@@ -488,10 +493,10 @@ export const DOCUMENT_BACKGROUND = ref({
         delay: 0
     },
     detectRetina: false,
-});
+};
 
-/** @type {Ref<import('@tsparticles/engine').IOptions>} */
-export const CODE_ICON_BACKGROUND = ref({
+/** @type {import('@tsparticles/engine').ISourceOptions} */
+export const CODE_ICON_BACKGROUND = {
     background: { color: "#4d3e3e" },
     fullScreen: { enable: true, zIndex: -1 },
     fpsLimit: 45,
@@ -506,8 +511,8 @@ export const CODE_ICON_BACKGROUND = ref({
             straight: false,
         },
         number: {
-            density: { enable: true, area: 1200 },
-            value: 350
+            density: { enable: true, width: 1920, height: 1080 },
+            value: 250
         },
         opacity: {
             value: { min: 0.1, max: 0.75 },
@@ -528,4 +533,4 @@ export const CODE_ICON_BACKGROUND = ref({
         delay: 0
     },
     detectRetina: false,
-});
+};

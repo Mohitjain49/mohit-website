@@ -24,6 +24,7 @@ particlesOptionsCopy.value = props.particlesOptions;
 var eventsAbortController = new AbortController();
 var resizeTimeout = null;
 
+const { useWebpageCover } = storeToRefs(useWebsiteDataStore());
 const styleStore = useStyleStore();
 const battery = useBattery();
 
@@ -63,7 +64,7 @@ async function onWebpageVisibilityChange() {
         if(!preliminaryChecksPassed.value) { return }
         await waitForParticles();
 
-        if(checkWebpageVisible()) {
+        if(checkWebpageVisible() && !useWebpageCover.value) {
             tsparticlesContainer.value.play();
         } else {
             tsparticlesContainer.value.pause();
@@ -182,9 +183,11 @@ onBeforeUnmount(() => {
 });
 
 watch(() => props.particlesOptions, () => { setAllParticlesSettings(false); }, { immediate: false });
+watch(useWebpageCover, () => { onWebpageVisibilityChange(); }, { immediate: false });
+
 watch(battery.level, () => { onBatteryStatusChange(true); }, { immediate: false });
-watch(battery.isSupported, () => { onBatterySupportedStatusChange(true); }, { immediate: false });
 watch(battery.charging, () => { onBatteryStatusChange(true); }, { immediate: false });
+watch(battery.isSupported, () => { onBatterySupportedStatusChange(true); }, { immediate: false });
 </script>
 
 <style lang="scss">

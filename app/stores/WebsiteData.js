@@ -77,6 +77,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     const fullyMounted = computed(() => { return (mounted.value >= 2); });
     const compassMenuMounted = computed(() => { return (compassMenuAvailable.value && fullyMounted.value); });
     const disableWebCoverEvents = computed(() => { return (sharePopupOpening.value || sharePopupLoading.value || menuChangeFresh.value); });
+    const useWebpageCover = computed(() => { return (showSharePopupImmediate.value || sharePopupToMenu.value || showWebpageCoverForMenu.value); });
 
     /** This returns an integer representing the "Mode" of the website menu, altering its transitions and behaviors. */
     const websiteMenuMode = computed(() => { return ((styleStore.cssViewportWidth > 600 && !fullScreenStore.fullScreenSet) ? 0 : 1); });
@@ -558,7 +559,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         copySvgSupported, saveAsSupported, shareSupported, touchEndSupported, pointerEventsSupported, menuOpen, noMenuOpen,
         navMenuOpen, compassMenuOpen, documentMenuOpen, scriptsMenuOpen, resumeMenuOpen, documentMetadataMenuOpen, menuChangeFresh,
         sharePopupToMenu, showSharePopup, showSharePopupImmediate, sharePopupClosing, sharePopupOpening, sharePopupLoading,
-        webFooter, webFooterVisibility, wakeLock, wakeLockIcon, wakeLockStatement, wakeLockTitle, wakeLockChangeFresh,
+        webFooter, webFooterVisibility, wakeLock, wakeLockIcon, wakeLockStatement, wakeLockTitle, wakeLockChangeFresh, useWebpageCover,
         setMenuOpen, closeNavMenu, toggleWakeLock, onWakeLockButtonClick, checkMenuKeybind, setQRCodePopup, openQRCodePopup, waitForSharePopupToLoad,
         bypassBodyClick, checkActionCtrlOrMeta, shareText, shareLink, shareFile, mountStore, unmountStore, waitForFullyMounted
     }

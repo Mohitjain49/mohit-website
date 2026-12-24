@@ -162,6 +162,7 @@
         />
     </div>
 </Transition>
+<div v-if="showInitialLoadingBar" class="share-popup-initial-loadingBar" title="Opening Share Popup..."></div>
 </template>
 
 <script setup>
@@ -197,6 +198,7 @@ const fullScreenSet = getFullScreenSet();
 
 const linkTextRef = useTemplateRef('popup-shareLink');
 const qrcodeContainerRef = useTemplateRef('share-popup-main-qrcode');
+const loadingMinDurationTimer = useTimeout(1100, { controls: true, immediate: false });
 
 /** @type {Lenis} This lenis instance manages the autoscroll mechanic for the link. */
 var lenis = null;
@@ -275,6 +277,7 @@ const showCustomLinkShare = computed(() => { return (webData.shareSupported && s
 
 const webMenuButtonIcon = computed(() => { return (fullScreenSet.value ? (onDocumentRoute.value ? 'fa-file-pdf' : 'fa-file-export') : 'fa-bars'); });
 const webMenuButtonDisabled = computed(() => { return (isAutoScrolling.value || (onDocumentRoute.value && !docLoaded.value)); });
+const showInitialLoadingBar = computed(() => { return (webData.sharePopupLoading || webData.sharePopupOpening || loadingMinDurationTimer.isPending.value); });
 
 const showInternalNavLink = computed(() => {
     return (shareLinkInternal.value ? ((PERSONAL_WEBSITE_LINK + internalShareLinkFullPath.value.substring(1)) !== getParsedUrl().href) : false);
@@ -331,6 +334,7 @@ async function mountSharePopup() {
     try {
         if(webData.sharePopupLoading) { return; }
         webData.sharePopupLoading = true;
+        loadingMinDurationTimer.start();
 
         webData.closeNavMenu();
         styleStore.setHideOverflowArray(HideOverflow.SHARE_POPUP, true);
@@ -352,7 +356,7 @@ async function mountSharePopup() {
         if(Boolean(linkTextRef.value)) {
             lenis = new Lenis({ autoRaf: true, orientation: "horizontal",
                 wrapper: linkTextRef.value,
-                content: linkTextRef.value?.querySelector("p"),
+                content: linkTextRef.value.querySelector("p"),
                 easing: (x = 0) => { return x; }
             });
             manageLenisScrolling();
@@ -376,7 +380,9 @@ async function mountSharePopup() {
 async function unmountSharePopup(useTimeout = true) {
     await webData.waitForSharePopupToLoad(7000);
     await sleep(5);
+
     const startUnmountTime = performance.now();
+    loadingMinDurationTimer.stop();
 
     showShareOptions.value = -1;
     showMainPopup.value = false;
@@ -389,7 +395,7 @@ async function unmountSharePopup(useTimeout = true) {
 
     sharePopupAbortController = null;
     await nextTick();
-    const timeDiff = Math.ceil(performance.now() - startUnmountTime);
+    const timeDiff = Math.floor(performance.now() - startUnmountTime);
 
     if(useTimeout && (timeDiff < 450)) {
         unmountTimeout = setTimeout(() => {
@@ -426,7 +432,6 @@ async function setQRCodeLink() {
     const data = qrdata.value;
     const route = router.currentRoute.value;
     if(!data) { return; }
-    // await sleep(50000); // For testing purposes if the waiting screen needs to be edited.
 
     if(data === "main") {
         const linkUrl = getParsedUrl();
@@ -951,27 +956,28 @@ function setLinkTextScrollbar(forceDiffStatus = false) {
 </script>
 
 <style lang="scss">
-$share-popup-min-edge: 700;
+$share-popup-edge: 600px;
+$min-viewport-edge-for-share-popup: 700px;
 
 html {
     --mohit-share-popup-scale: min(
         1,
-        calc(var(--true-100vw-safe) / (#{$share-popup-min-edge} * 1px)),
-        calc(var(--true-100vh-safe) / (#{$share-popup-min-edge} * 1px))
+        calc(var(--true-100vw-safe) / (#{$min-viewport-edge-for-share-popup})),
+        calc(var(--true-100vh-safe) / (#{$min-viewport-edge-for-share-popup}))
     ) !important;
 }
 
 .qrcode-mainPopup {
     --mohit-share-popup-edge: 600px;
     position: fixed;
-    top: calc((100% - var(--mohit-share-popup-edge)) / 2);
-    left: calc((100% - var(--mohit-share-popup-edge)) / 2);
+    top: calc((100% - #{$share-popup-edge}) / 2);
+    left: calc((100% - #{$share-popup-edge}) / 2);
     display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: column;
     overflow: visible;
-    width: var(--mohit-share-popup-edge);
+    width: #{$share-popup-edge};
     height: auto;
     aspect-ratio: 1 / 1;
     scale: var(--mohit-share-popup-scale, 1);
@@ -1005,12 +1011,8 @@ html {
     height: 480px;
     border-radius: 15px;
     overflow: hidden;
-    border: 2px dashed black;
+    border: 2px solid black;
     background: #E5E5E5;
-    background-image: url('~/assets/css-inlined/Homepage_Qrcode.webp?inline');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
     transition: border 0.2s, box-shadow 0.2s;
     cursor: pointer;
     outline: none;
@@ -1020,8 +1022,7 @@ html {
     width: 100%;
 }
 #mohit-qrcode:focus, #mohit-qrcode:focus-visible {
-    border: 2px solid black;
-    box-shadow: 0px 0px 15px 3px var(--blue-three);
+    box-shadow: 0px 0px 10px 2px black;
 }
 
 .popup-qr-text {
@@ -1220,9 +1221,29 @@ html {
     break-after: avoid;
     break-inside: avoid;
 }
+.share-popup-initial-loadingBar {
+    --loading-ball-color: no-repeat radial-gradient(circle closest-side, #7094e9 90%, #0000);
+    position: fixed;
+    bottom: calc(((50px * var(--mohit-share-popup-scale, 1)) - 36px) / 2);
+    left: calc(50% - 32px);
+    width: 64px;
+    aspect-ratio: 2;
+    scale: var(--mohit-share-popup-scale, 1);
+    background: var(--loading-ball-color) 0% 50%, var(--loading-ball-color) 50% 50%, var(--loading-ball-color) 100% 50%;
+    background-size: calc(100% / 3) 50%;
+    animation: loadingBar-animation 1s infinite linear;
+    z-index: 501;
+}
+@keyframes loadingBar-animation {
+    20% { background-position: 0%   0%, 50%  50%, 100%  50%; }
+    40% { background-position: 0% 100%, 50%   0%, 100%  50%; }
+    60% { background-position: 0%  50%, 50% 100%, 100%   0%; }
+    80% { background-position: 0%  50%, 50%  50%, 100% 100%; }
+}
 
 .qrcode-popup-transition-enter-active {
-    transition: transform 0.5s, opacity 0.5s;
+    transition: transform 0.5s ease, opacity 0.5s ease;
+    will-change: transform;
     transition-delay: 0s;
 }
 .qrcode-popup-transition-leave-active {

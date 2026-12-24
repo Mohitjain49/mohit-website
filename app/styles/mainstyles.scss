@@ -7,7 +7,6 @@
     --webpage-zoom-factor: 1.0;
     --mohit-custom-pdf-width: 850px;
     --mohit-custom-pdf-height: 1100px;
-    --mohit-share-popup-scale: 1.0;
 
     --true-100vh: 100vh;
     --true-100vw: 100vw;
@@ -206,11 +205,11 @@ button {
     position: fixed;
     height: 100%;
     width: 100%;
-    min-width: 350px;
+    min-width: 0px;
     top: 0;
     left: 0;
     z-index: 500;
-    background: rgba(0, 0, 0, 0.9);
+    background: rgba(0, 0, 0, 0.95);
 }
 #invisible-css-layout {
     position: fixed;

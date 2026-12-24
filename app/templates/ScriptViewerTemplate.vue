@@ -22,6 +22,7 @@
         <QrcodeTool v-if="(webData.showSharePopup)" />
         <FullScreenScrollBar :fs-element="webpageRef" />
         <VolumeWidget />
+        <WebCover v-if="webData.useWebpageCover" :zIndex="500" />
     </template>
 
     <template v-if="webData.fullyMounted">
@@ -29,7 +30,6 @@
         <ScriptsMenu />
     </template>
 
-    <WebCover v-if="showFsWebCover" :zIndex="500" />
     <WebFooter v-if="!fullScreenSet" />
     <ParticlesBackground :particles-options="CODE_ICON_BACKGROUND" />
 </main>

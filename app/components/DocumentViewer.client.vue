@@ -25,9 +25,9 @@
         <FullScreenScrollBar :fs-element="webpageRef" />
         <QrcodeTool v-if="webData.showSharePopup" />
         <VolumeWidget />
+        <WebCover v-if="webData.useWebpageCover" :zIndex="500" />
     </template>
 
-    <WebCover v-if="showFsWebCover" :zIndex="500" />
     <WebFooter v-if="!fullScreenSet" />
     <ParticlesBackground :particles-options="DOCUMENT_BACKGROUND" />
 
@@ -101,10 +101,6 @@ const docPages = ref([{ loaded: false, num: 0, showAnnotations: true }]);
 
 const showDocumentShareWidgets = computed(() => {
     return (props.addShare && documentStore.docLoaded && (props.shareMinWidth <= styleStore.cssViewportWidth));
-});
-const showFsWebCover = computed(() => {
-    if(!fullScreenSet.value) { return false; }
-    return ((Math.floor(webData.menuOpen) == DOCUMENT_MENU) || webData.showSharePopupImmediate || webData.sharePopupToMenu);
 });
 
 // This activates the components event listeners and renders the PDF into HTML.
