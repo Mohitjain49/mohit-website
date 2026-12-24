@@ -67,8 +67,8 @@ const { touchEndSupported, pointerEventsSupported } = storeToRefs(webData);
 const { mouseX: x, mouseY: y, cssToWindowHeightRatio, cssToWindowWidthRatio } = storeToRefs(styleStore);
 
 const showTopMessage = computed(() => { return (!coverPressed.value || webData.disableWebCoverEvents); });
-const webpageCoverStyle = computed(() => { return { zIndex: props.zIndex, touchAction: (touchEndSupported.value ? '' : 'none') }});
 const animateProgressRing = computed(() => { return (counter.value > FINAL_COUNT_FOURTH); });
+const webpageCoverStyle = computed(() => { return { zIndex: props.zIndex, touchAction: (touchEndSupported.value ? '' : 'none') }});
 
 const progressRingPosition = computed(() => {
     const leftVal = String((x.value - 15) * cssToWindowWidthRatio.value);
@@ -80,10 +80,8 @@ const progressRingInnerFill = computed(() => {
     return { strokeDashoffset: (CIRCUMFERENCE - ((counter.value / FINAL_COUNT) * CIRCUMFERENCE)) }
 });
 
-// This sets the necessary event listeners for this component.
+// This sets and unsets the necessary event listeners for this component.
 onMounted(async () => { await mountWebpageCover(); });
-
-// This aborts all the event listeners before the component is unmounted.
 onBeforeUnmount(() => { unmountWebpageCover(); });
 
 /** This function mounts the webpage cover. */

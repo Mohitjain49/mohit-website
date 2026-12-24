@@ -19,12 +19,11 @@
             <div class="inner" :style="linkTextScrollbarStyle"></div>
         </div>
 
-        <div id="mohit-qrcode" ref="share-popup-main-qrcode"
-            @focus="setImageOptions(true)"
-            @click="(e) => { focusOnQrcode(e); }"
-            @contextmenu="(e) => { focusOnQrcode(e); }"
-            title="Select QR Code"
-            tabindex="0" :style="qrcodeBg" no-sound>
+        <div id="mohit-qrcode" ref="share-popup-main-qrcode" title="Select QR Code" tabindex="-1">
+            <div class="share-popup-initial-loadingBox" v-if="webData.sharePopupLoading">
+                <FontAwesomeIcon icon="fa-spinner" spin-pulse />
+            </div>
+            <img v-if="showPlaceholderQrcode" :src="placeholder_qrcode" draggable="false" />
         </div>
 
         <div class="qrcode-mainPopup-options">
@@ -162,10 +161,11 @@
         />
     </div>
 </Transition>
-<div v-if="showInitialLoadingBar" class="share-popup-initial-loadingBar" title="Opening Share Popup..."></div>
 </template>
 
 <script setup>
+import placeholder_qrcode from "~/assets/css-inlined/Mohit_Website_QRCode.png?inline&format=png&quality=10";
+
 import QRCodeStyling from 'qr-code-styling';
 import ParsePhoneNumber from 'libphonenumber-js';
 import Lenis from 'lenis';
@@ -198,7 +198,6 @@ const fullScreenSet = getFullScreenSet();
 
 const linkTextRef = useTemplateRef('popup-shareLink');
 const qrcodeContainerRef = useTemplateRef('share-popup-main-qrcode');
-const loadingMinDurationTimer = useTimeout(1100, { controls: true, immediate: false });
 
 /** @type {Lenis} This lenis instance manages the autoscroll mechanic for the link. */
 var lenis = null;
@@ -211,10 +210,11 @@ var printIframeNeedsRerender = true;
 
 /** @type {Ref<QRCodeStyling>} This stores the qrcode object created when aking the QR Code for the Popup. */
 const qrcode = ref(null);
-const qrCodeLink = ref(PERSONAL_WEBSITE_LINK);
+const qrCodeLink = ref("");
 
 /** This integer determines what image type should be displayed for the QR Code. */
 const qrcodeImageMode = ref(0);
+const showPlaceholderQrcode = ref(true);
 
 /** @type {import('vue').ShallowRef<Blob>} This blob is used for the backgorund image and to download the qr code. */
 const qrCodeBlob = shallowRef(null);
@@ -238,7 +238,6 @@ const qrdata = computed(() => { return (router.currentRoute.value.query.qrdata ?
 const qrcodeBlobCreated = computed(() => { return (qrCodeBlob.value != null); });
 const qrcodeFileSize = computed(() => { return (qrcodeBlobCreated.value ? prettyBytes(qrCodeBlob.value.size, { binary: true }) : ""); });
 const qrcodeUrlCreated = computed(() => { return (qrCodeURL.value.length > 0); });
-const qrcodeBg = computed(() => { return { 'background-image': (qrcodeUrlCreated.value ? 'url(' + qrCodeURL.value + ')' : '') }});
 const qrcodeImageSuffix = computed(() => { return (IMAGE_STATUS[qrcodeImageMode.value] ?? ''); });
 const qrcodeImageCopySupported = computed(() => { return ((qrcodeImageMode.value == 0) ? webData.copyImageSupported : webData.copySvgSupported); });
 
@@ -277,7 +276,6 @@ const showCustomLinkShare = computed(() => { return (webData.shareSupported && s
 
 const webMenuButtonIcon = computed(() => { return (fullScreenSet.value ? (onDocumentRoute.value ? 'fa-file-pdf' : 'fa-file-export') : 'fa-bars'); });
 const webMenuButtonDisabled = computed(() => { return (isAutoScrolling.value || (onDocumentRoute.value && !docLoaded.value)); });
-const showInitialLoadingBar = computed(() => { return (webData.sharePopupLoading || webData.sharePopupOpening || loadingMinDurationTimer.isPending.value); });
 
 const showInternalNavLink = computed(() => {
     return (shareLinkInternal.value ? ((PERSONAL_WEBSITE_LINK + internalShareLinkFullPath.value.substring(1)) !== getParsedUrl().href) : false);
@@ -334,15 +332,23 @@ async function mountSharePopup() {
     try {
         if(webData.sharePopupLoading) { return; }
         webData.sharePopupLoading = true;
-        loadingMinDurationTimer.start();
+
+        await nextTick();
+        webData.sharePopupOpening = true;
+        showMainPopup.value = true;
 
         webData.closeNavMenu();
         styleStore.setHideOverflowArray(HideOverflow.SHARE_POPUP, true);
-        await setQRCodeLink();
 
         if(sharePopupAbortController != null) { sharePopupAbortController.abort(); }
         sharePopupAbortController = new AbortController();
         const signal = sharePopupAbortController.signal;
+
+        if(Boolean(qrcodeContainerRef.value)) {
+            qrcodeContainerRef.value.addEventListener("focus", () => { setImageOptions(true); }, { signal });
+            qrcodeContainerRef.value.addEventListener("click", (event) => { focusOnQrcode(event); }, { signal });
+            qrcodeContainerRef.value.addEventListener("contextmenu", (event) => { focusOnQrcode(event); }, { signal });
+        }
 
         window.addEventListener("keydown", (event) => { onSharePopupKeydown(event); }, { signal, capture: true });
         window.addEventListener("pointerdown", (event) => { onSharePopupClick(event); }, { signal });
@@ -362,10 +368,8 @@ async function mountSharePopup() {
             manageLenisScrolling();
         }
 
-        // This finally opens the component after everything is done rendering.
-        await waitTwoFrames();
-        webData.sharePopupOpening = true;
-        showMainPopup.value = true;
+        // At the end, the Share Popup Link is determined and its QR Code is made.
+        await setQRCodeLink();
     } catch(e) {
         console.error(e);
     } finally {
@@ -380,9 +384,7 @@ async function mountSharePopup() {
 async function unmountSharePopup(useTimeout = true) {
     await webData.waitForSharePopupToLoad(7000);
     await sleep(5);
-
     const startUnmountTime = performance.now();
-    loadingMinDurationTimer.stop();
 
     showShareOptions.value = -1;
     showMainPopup.value = false;
@@ -411,7 +413,6 @@ async function unmountSharePopup(useTimeout = true) {
 /** This function reverses a share popup unmount. */
 async function reverseSharePopupUnmount() {
     await unmountSharePopup(false);
-    showMainPopup.value = true;
     await mountSharePopup();
 }
 
@@ -465,8 +466,8 @@ async function setQRCodeLink() {
 
     // This creates the New QR Code.
     qrcode.value = new QRCodeStyling({
-        width: 450,
-        height: 450,
+        width: 480,
+        height: 480,
         type: ((qrcodeImageMode.value == 0) ? 'canvas' : 'svg'),
         data: newQRCodeLink,
         image: "/static-icons/Personal_Icon_Expanded_Rounded.png",
@@ -498,6 +499,7 @@ async function setQRCodeLink() {
     });
 
     // This appends the newly created QR Code.
+    showPlaceholderQrcode.value = false;
     qrcode.value.append(qrcodeContainerRef.value);
 
     try {
@@ -1016,13 +1018,19 @@ html {
     transition: border 0.2s, box-shadow 0.2s;
     cursor: pointer;
     outline: none;
+    position: relative;
     transform: scale(1);
-}
-#mohit-qrcode canvas, #mohit-qrcode svg {
-    width: 100%;
 }
 #mohit-qrcode:focus, #mohit-qrcode:focus-visible {
     box-shadow: 0px 0px 10px 2px black;
+}
+
+#mohit-qrcode canvas, #mohit-qrcode svg, #mohit-qrcode img {
+    width: 100%;
+    height: 100%;
+}
+#mohit-qrcode img {
+    border-radius: 12px !important;
 }
 
 .popup-qr-text {
@@ -1042,6 +1050,7 @@ html {
     overflow: hidden;
     scroll-behavior: auto;
     transform: scale(1);
+    &:hover { text-decoration: underline; }
 }
 .popup-qr-text p {
     width: max-content;
@@ -1052,9 +1061,6 @@ html {
     font-weight: bold;
     padding: 1px 3px 0px 3px;
     white-space: nowrap;
-}
-.popup-qr-text:hover {
-    text-decoration: underline;
 }
 
 .popup-qr-text-scrollBar {
@@ -1221,24 +1227,23 @@ html {
     break-after: avoid;
     break-inside: avoid;
 }
-.share-popup-initial-loadingBar {
-    --loading-ball-color: no-repeat radial-gradient(circle closest-side, #7094e9 90%, #0000);
-    position: fixed;
-    bottom: calc(((50px * var(--mohit-share-popup-scale, 1)) - 36px) / 2);
-    left: calc(50% - 32px);
-    width: 64px;
-    aspect-ratio: 2;
-    scale: var(--mohit-share-popup-scale, 1);
-    background: var(--loading-ball-color) 0% 50%, var(--loading-ball-color) 50% 50%, var(--loading-ball-color) 100% 50%;
-    background-size: calc(100% / 3) 50%;
-    animation: loadingBar-animation 1s infinite linear;
-    z-index: 501;
-}
-@keyframes loadingBar-animation {
-    20% { background-position: 0%   0%, 50%  50%, 100%  50%; }
-    40% { background-position: 0% 100%, 50%   0%, 100%  50%; }
-    60% { background-position: 0%  50%, 50% 100%, 100%   0%; }
-    80% { background-position: 0%  50%, 50%  50%, 100% 100%; }
+.share-popup-initial-loadingBox {
+    position: absolute;
+    height: calc(100% + 4px);
+    width: calc(100% + 4px);
+    top: -2px;
+    left: -2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.75);
+    z-index: 100;
+    color: var(--vibrant-flame);
+
+    & svg {
+        width: 125px !important;
+        height: 125px !important;
+    }
 }
 
 .qrcode-popup-transition-enter-active {
