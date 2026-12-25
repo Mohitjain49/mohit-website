@@ -8,7 +8,7 @@
     </div>
 
     <div v-for="entity in NEW_SKILL_ENTITIES" class="skills-entity-container" ref="cardRefs">
-        <SkillNote :link="entity.link"
+        <MohitWebsiteNote :link="entity.link"
             :color="entity.color"
             :desc="entity.desc"
             :faIcon="entity.icon.faIcon"

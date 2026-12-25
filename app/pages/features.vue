@@ -3,17 +3,17 @@
 
 <main id="features-page" class="personal-web-body">
     <div class="features-section">
-        <div class="features-main-header">
+        <div class="features-main-header" ref="features-header">
             <h1> <FontAwesomeIcon icon="fa-bolt-lightning" /> Features </h1>
         </div>
-        <div class="features-main-desc">
+        <div class="features-main-desc" ref="features-desc">
             I use this website as a way to test out a few code libraries and Web APIs. 
             Afterwards, I incorporate some these features into Worlds iVue and other websites I develop.
         </div>
 
         <div class="feature-notes">
             <div v-for="entity in FEATURE_ENTITIES" class="features-note-container" ref="cardRefs">
-                <SkillNote :link="entity.link"
+                <MohitWebsiteNote :link="entity.link"
                     :color="entity.color"
                     :desc="entity.desc"
                     :faIcon="entity.icon.faIcon"
@@ -30,6 +30,9 @@
 
 <script setup>
 const cardRefs = ref([]);
+const featuresHeaderRef = useTemplateRef('features-header');
+const featuresDescRef = useTemplateRef('features-desc');
+
 useIntersectionObserver(cardRefs, (entry) => {
     for(let i = 0; i < entry.length; i++) {
         const observed = entry[i];
@@ -40,16 +43,12 @@ useIntersectionObserver(cardRefs, (entry) => {
 // This animates the main title and description for this page upon entering it.
 onAfterMounted(() => {
     if(getCssInnerWidth() <= 450) { return; }
-    const elements = [
-        document.getElementsByClassName('features-main-header').item(0),
-        document.getElementsByClassName('features-main-desc').item(0)
-    ];
+    const elements = [featuresHeaderRef.value, featuresDescRef.value];
 
     for(let i = 0; i < elements.length; i++) {
         const item = elements[i];
-        if(Boolean(item) && Boolean(item.classList)) {
-            item.classList.add("animate__animated", ("animate__lightSpeedIn" + ((i % 2 == 0) ? "Left" : "Right")))
-        }
+        if(!Boolean(item) || !Boolean(item.classList)) { return; }
+        item.classList.add("animate__animated", ("animate__lightSpeedIn" + ((i % 2 == 0) ? "Left" : "Right")));
     }
 });
 
@@ -64,20 +63,22 @@ useHead(getMeta("Mohit Jain | Features", "features",
     background-color: rgba(0, 0, 0, 0.4);
 }
 .features-section {
+    --feature-columns: min(4, round(down, calc((var(--true-100vw-safe) - 35px) / 400px)));
     background: transparent;
     height: fit-content;
     min-height: var(--body-height);
-    width: 1200px;
-    padding: 0px calc(50% - 600px) 120px;
+    width: calc(var(--feature-columns) * 400px);
+    margin: 0px auto;
+    padding-bottom: 60px;
 }
 .feature-notes {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
     width: 100%;
+    grid-template-columns: repeat(var(--feature-columns), 1fr);
 }
 
 .features-main-header {
-    grid-column: span 3;
+    grid-column: span var(--feature-columns);
     height: fit-content;
     width: 100%;
     padding-top: 50px;
@@ -106,7 +107,7 @@ useHead(getMeta("Mohit Jain | Features", "features",
     width: calc(100% - 30px);
     height: fit-content;
     padding: 20px 15px;
-    grid-column: span 3;
+    grid-column: span var(--feature-columns);
     color: var(--lightning-yellow);
     text-align: center;
     line-height: 35px;
@@ -120,41 +121,14 @@ useHead(getMeta("Mohit Jain | Features", "features",
     align-items: center;
 }
 
-@include dynamic-less-equal-width-rule-scopedBlock(1200) {
-    .features-section {
-        width: 800px;
-        padding: 0px calc(50% - 400px);
-        padding-bottom: 60px;
-    }
-    .features-main-header, .features-main-desc {
-        grid-column: span 2;
-    }
-    .feature-notes {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
 @include dynamic-less-equal-width-rule-scopedBlock(825) {
-    .features-section {
-        width: calc(100% - 20px);
-        padding: 0px 10px;
-        padding-bottom: 60px;
-    }
-    .features-note-container {
-        min-width: 0px;
-        height: 500px;
-    }
+    .features-section { padding-bottom: 60px; }
+    .features-note-container { min-width: 0px; }
 
-    .feature-notes {
-        grid-template-columns: 1fr;
-    }
-    .features-main-header, .features-main-desc {
-        grid-column: span 1;
-    }
+    .feature-notes { grid-template-columns: 1fr; }
+    .features-main-header, .features-main-desc { grid-column: span 1; }
+    .features-main-header h1 { font-size: 75px; }
 
-    .features-main-header h1 {
-        font-size: 75px;
-    }
     .features-main-desc {
         font-size: 20px;
         line-height: 28px;
@@ -162,10 +136,8 @@ useHead(getMeta("Mohit Jain | Features", "features",
         text-align: left;
     }
 }
-
 @include dynamic-less-equal-width-rule-scopedBlock(500) {
-    .features-main-header h1 {
-        font-size: 52px;
-    }
+    .features-main-header h1 { font-size: 52px; }
+    .features-section { width: calc(100% - 20px); }
 }
 </style>

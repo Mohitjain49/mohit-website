@@ -1,6 +1,6 @@
 <template>
 <div class="newCard-container">
-    <a :href="WORLDS_IVUE_LINK" id="wiv-nav-newCard" class="nav-newCard" v-pulse-loop>
+    <a :href="WORLDS_IVUE_LINK" id="wiv-nav-newCard" class="nav-newCard" ref="wiv-nav-card" v-pulse-loop>
         <div class="nav-newCard-header">
             <img :src="wiv_banner" width="200" />
         </div>
@@ -33,7 +33,9 @@ import cesium_icon from "~/assets/Cesium_Globe_Icon.svg";
 import mavlink_icon from "~/assets/ivue/Mavlink_Icon.png";
 import aws_icon from "~/assets/aws/AWS_Icon.png";
 
-onAfterMounted(() => { setNavCardAnimation("wiv-nav-newCard"); });
+const wivNavCard = useTemplateRef('wiv-nav-card')
+onAfterMounted(() => { setNavCardAnimation(wivNavCard.value); });
+
 const DEV_STACK = [
     { title: "Vue.js", icon: vuejs_icon },
     { title: "Cesium", icon: cesium_icon },

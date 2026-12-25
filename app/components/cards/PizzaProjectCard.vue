@@ -1,6 +1,6 @@
 <template>
 <div class="newCard-container">
-    <a :href="PIZZA_WEBSITE_LINK" id="pizza-nav-newCard" class="nav-newCard" v-pulse-loop>
+    <a :href="PIZZA_WEBSITE_LINK" id="pizza-nav-newCard" class="nav-newCard" ref="pizza-nav-card" v-pulse-loop>
         <div class="nav-newCard-header">
             <font-awesome-icon icon="fa-pizza-slice" />
         </div>
@@ -36,7 +36,9 @@
 import main_app_page from "~/assets/Pizza_Project_Main_Page.png";
 import angular_icon from "~/assets/Angular_Icon.webp";
 import ts_icon from "~/assets/TypeScript_Icon.png";
-onAfterMounted(() => { setNavCardAnimation("pizza-nav-newCard"); });
+
+const pizzaNavCard = useTemplateRef('pizza-nav-card');
+onAfterMounted(() => { setNavCardAnimation(pizzaNavCard.value); });
 </script>
 
 <style lang="scss">

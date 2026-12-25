@@ -33,15 +33,16 @@ function findFlipInXTarget(target) {
 
 /**
  * This function sets the initial transition for a Nav Card.
- * @param {String} cardId The element id for the card.
+ * @param {HTMLElement} navCard The card as an HTML Element.
  */
-export function setNavCardAnimation(cardId = "#ivue-nav-newCard") {
-    const navCard = document.getElementById(cardId);
-    if(!navCard || (typeof navCard.classList === "undefined") || !(navCard.classList instanceof DOMTokenList)) { return; }
-
+export function setNavCardAnimation(navCard = null) {
+    if(!Boolean(navCard) || !(navCard instanceof HTMLElement)) { return; }
     removeAnimationClasses(navCard);
     navCard.classList.add("animate__animated", "animate__jackInTheBox", "animate__slowLess");
-    setTimeout(() => { navCard.classList.remove("animate__animated", "animate__jackInTheBox", "animate__slowLess") }, 1500);
+
+    setTimeout(() => {
+        try { navCard.classList.remove("animate__animated", "animate__jackInTheBox", "animate__slowLess"); } catch(e) {}
+    }, 1500);
 }
 
 /**

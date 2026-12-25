@@ -1,6 +1,6 @@
 <template>
 <div class="newCard-container">
-    <a :href="TICTACTOE_PROJECT_LINK" id="tictactoe-nav-newCard" class="nav-newCard" v-pulse-loop>
+    <a :href="TICTACTOE_PROJECT_LINK" id="tictactoe-nav-newCard" class="nav-newCard" ref="tictactoe-nav-card" v-pulse-loop>
         <div class="nav-newCard-header">
             <FontAwesomeIcon icon="fa-table-cells" />
         </div>
@@ -35,7 +35,9 @@
 <script setup>
 import main_app_page from "~/assets/Tictactoe_Project_Page.png";
 import nuxt_icon from "~/assets/Nuxt_Icon.png";
-onAfterMounted(() => { setNavCardAnimation("tictactoe-nav-newCard"); });
+
+const tictactoeNavCard = useTemplateRef('tictactoe-nav-card');
+onAfterMounted(() => { setNavCardAnimation(tictactoeNavCard.value); });
 </script>
 
 <style lang="scss">

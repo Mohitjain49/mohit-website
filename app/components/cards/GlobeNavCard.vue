@@ -1,6 +1,6 @@
 <template>
 <div class="newCard-container">
-    <a :href="PERSONAL_GLOBE_LINK" id="globe-nav-newCard" class="nav-newCard" v-pulse-loop>
+    <a :href="PERSONAL_GLOBE_LINK" id="globe-nav-newCard" class="nav-newCard" ref="globe-nav-card" v-pulse-loop>
         <div class="nav-newCard-header">
             <font-awesome-icon icon="fa-earth-americas" />
         </div>
@@ -34,7 +34,9 @@ import vuejs_icon from "~/assets/Vuejs_Icon.png";
 import cesium_icon from "~/assets/Cesium_Globe_Icon.svg";
 import tauri_icon from "~/assets/Tauri_Icon.png";
 
-onAfterMounted(() => { setNavCardAnimation("globe-nav-newCard"); });
+const globeNavCard = useTemplateRef('globe-nav-card');
+onAfterMounted(() => { setNavCardAnimation(globeNavCard.value); });
+
 const DEV_STACK = [
     { title: "Vue.js", icon: vuejs_icon },
     { title: "Cesium", icon: cesium_icon },

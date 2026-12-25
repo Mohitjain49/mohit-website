@@ -36,7 +36,7 @@ useHead(getMeta("Mohit Jain | My Skills", "skills/", SKILLS_PAGE_DESC, "#0047AB"
             </div>
 
             <div v-for="entity in VUEJS_SKILL_NOTES" class="skills-entity-container" ref="cardRefs">
-                <SkillNote :link="entity.link"
+                <MohitWebsiteNote :link="entity.link"
                     :color="entity.color"
                     :desc="entity.desc"
                     :faIcon="entity.icon.faIcon"
@@ -54,7 +54,7 @@ useHead(getMeta("Mohit Jain | My Skills", "skills/", SKILLS_PAGE_DESC, "#0047AB"
             </div>
 
             <div v-for="entity in FRONTEND_SKILL_NOTES" class="skills-entity-container" ref="cardRefs">
-                <SkillNote :link="entity.link"
+                <MohitWebsiteNote :link="entity.link"
                     :color="entity.color"
                     :desc="entity.desc"
                     :faIcon="entity.icon.faIcon"
@@ -72,7 +72,7 @@ useHead(getMeta("Mohit Jain | My Skills", "skills/", SKILLS_PAGE_DESC, "#0047AB"
             </div>
 
             <div v-for="entity in AWS_SKILL_NOTES" class="skills-entity-container" ref="cardRefs">
-                <SkillNote :link="entity.link"
+                <MohitWebsiteNote :link="entity.link"
                     :color="entity.color"
                     :desc="entity.desc"
                     :faIcon="entity.icon.faIcon"
@@ -90,7 +90,7 @@ useHead(getMeta("Mohit Jain | My Skills", "skills/", SKILLS_PAGE_DESC, "#0047AB"
             </div>
 
             <div v-for="entity in GOOGLE_SKILL_NOTES" class="skills-entity-container" ref="cardRefs">
-                <SkillNote :link="entity.link"
+                <MohitWebsiteNote :link="entity.link"
                     :color="entity.color"
                     :desc="entity.desc"
                     :faIcon="entity.icon.faIcon"
@@ -108,7 +108,7 @@ useHead(getMeta("Mohit Jain | My Skills", "skills/", SKILLS_PAGE_DESC, "#0047AB"
             </div>
 
             <div v-for="entity in PLATFORMS_SKILL_NOTES" class="skills-entity-container" ref="cardRefs">
-                <SkillNote :link="entity.link"
+                <MohitWebsiteNote :link="entity.link"
                     :color="entity.color"
                     :desc="entity.desc"
                     :faIcon="entity.icon.faIcon"
@@ -126,7 +126,7 @@ useHead(getMeta("Mohit Jain | My Skills", "skills/", SKILLS_PAGE_DESC, "#0047AB"
             </div>
 
             <div v-for="entity in MODULES_SKILL_NOTES" class="skills-entity-container" ref="cardRefs">
-                <SkillNote :link="entity.link"
+                <MohitWebsiteNote :link="entity.link"
                     :color="entity.color"
                     :desc="entity.desc"
                     :faIcon="entity.icon.faIcon"
@@ -144,7 +144,7 @@ useHead(getMeta("Mohit Jain | My Skills", "skills/", SKILLS_PAGE_DESC, "#0047AB"
             </div>
 
             <div v-for="entity in LANGUAGES_SKILL_NOTES" class="skills-entity-container" ref="cardRefs">
-                <SkillNote :link="entity.link"
+                <MohitWebsiteNote :link="entity.link"
                     :color="entity.color"
                     :desc="entity.desc"
                     :faIcon="entity.icon.faIcon"
@@ -162,7 +162,7 @@ useHead(getMeta("Mohit Jain | My Skills", "skills/", SKILLS_PAGE_DESC, "#0047AB"
             </div>
 
             <div v-for="entity in ICONS_SKILL_NOTES" class="skills-entity-container" ref="cardRefs">
-                <SkillNote :link="entity.link"
+                <MohitWebsiteNote :link="entity.link"
                     :color="entity.color"
                     :desc="entity.desc"
                     :faIcon="entity.icon.faIcon"
@@ -186,9 +186,7 @@ useHead(getMeta("Mohit Jain | My Skills", "skills/", SKILLS_PAGE_DESC, "#0047AB"
     background: transparent;
     padding-top: 0px;
     min-height: 100%;
-    --skills-columns: min(5,
-        round(down, calc((var(--true-100vw-safe) - 35px) / 400px))
-    );
+    --skills-columns: min(5, round(down, calc((var(--true-100vw-safe) - 35px) / 400px)));
 }
 .skills-body {
     height: fit-content;

@@ -1,6 +1,6 @@
 <template>
 <div class="newCard-container">
-    <a :href="MND_PROJECT_LINK" id="mnd-nav-newCard" class="nav-newCard" v-pulse-loop>
+    <a :href="MND_PROJECT_LINK" id="mnd-nav-newCard" class="nav-newCard" ref="mnd-nav-card" v-pulse-loop>
         <div class="nav-newCard-header">
             <img :src="mnd_text" width="100" class="nav-newCard-personalText" />
         </div>
@@ -33,7 +33,9 @@ import cognito_icon from "~/assets/aws/AWS_Cognito_Icon.svg";
 import dynamodb_icon from "~/assets/aws/AWS_DynamoDB_Icon.svg";
 import api_gateway_icon from "~/assets/aws/AWS_API_Gateway_Icon.svg";
 
-onAfterMounted(() => { setNavCardAnimation("mnd-nav-newCard"); });
+const mndNavCard = useTemplateRef('mnd-nav-card');
+onAfterMounted(() => { setNavCardAnimation(mndNavCard.value); });
+
 const DEV_STACK = [
     { title: "Vue.js", icon: vuejs_icon },
     { title: "Amazon DynamoDB", icon: dynamodb_icon },

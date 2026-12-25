@@ -1,12 +1,12 @@
 <template>
 <ParticlesBackground :particlesOptions="GREEN_BACKGROUND" />
 <main id="project-page" class="personal-web-body transparent">
-    <div class="main-nav-page-container" ref="mohit-projects-page">
+    <div class="main-nav-page-container">
         <h1 class="nav-page-title project"> My Projects </h1>
-        <RouterLink id="main-projects-features-btn" to="/features/" title="Explore this Website's Unique Capabilities" v-pulse-loop>
+        <a id="main-projects-features-btn" href="/features/" ref="features-btn" title="Explore this Website's Unique Capabilities" v-pulse-loop>
             <FontAwesomeIcon icon="fa-bolt-lightning" />
             <span> Website Features </span>
-        </RouterLink>
+        </a>
 
         <div class="main-nav-page extra-column">
             <MNDCard />
@@ -23,9 +23,25 @@
 </template>
 
 <script setup>
+const router = useRouter();
+const featuresButtonRef = useTemplateRef('features-btn');
+
 onAfterMounted(() => {
-    setNavCardAnimation("main-projects-features-btn");
+    if(!Boolean(featuresButtonRef.value)) { return; }
+    setNavCardAnimation(featuresButtonRef.value);
+    featuresButtonRef.value.addEventListener("click", (event) => { onFeaturesAnchorClick(event); }, { passive: false });
 });
+
+/**
+ * This function runs when the user clicks on the features button.
+ * @param {PointerEvent} event The event fired by the click.
+ */
+function onFeaturesAnchorClick(event) {
+    if(!event) { return; }
+    event.preventDefault();
+    router.push("/features/");
+}
+
 useHead(getMeta("Mohit Jain | My Projects", "projects/",
     "On this page, I go into depth on the projects that I have made.",
     "rgb(0, 100, 0)"
