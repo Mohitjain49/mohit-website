@@ -365,7 +365,7 @@ function onScriptScroll() {
     scrollingTimeout = setTimeout(() => {
         scriptScrolling.value = false;
         scrollingTimeout = null;
-    }, 500);
+    }, 250);
 }
 
 /**

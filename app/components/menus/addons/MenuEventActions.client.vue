@@ -43,6 +43,7 @@ const websiteMenuScrollbarThumb = useTemplateRef('web-menu-scrollbar-thumb');
  */
 const swipeDirectionAllowed = ref("any");
 const startY = ref(0);
+const startX = ref(0);
 const startScrollTop = ref(0);
 const startSwipeTime = ref(0);
 
@@ -274,7 +275,9 @@ function onMenuPointerDown(event = null) {
 
     if(!webMenuSwipeWithTouch) { setEventLocks(true); }
     resetWebsiteMenuTransitionStyles(webData.menuChangeFresh, true);
+
     startY.value = (event.clientY || mouseY.value);
+    startX.value = (event.clientX || styleStore.mouseX);
     startSwipeTime.value = performance.now();
     webMenuTouched.value = true;
 }
@@ -345,8 +348,10 @@ function onMenuPointerUp() {
         undoMenuSwipe(true);
     } else {
         const timeNow = performance.now();
+        const verticalSwipe = (Math.abs(mouseY.value - startY.value) >= Math.abs(styleStore.mouseX - startX.value));
+
         const largeSwipeUp = (closeSwipePercent.value >= 0.9);
-        const fastSwipeUp = ((closeSwipePercent.value >= 0.05) && ((timeNow - startSwipeTime.value) < 500));
+        const fastSwipeUp = ((closeSwipePercent.value >= 0.05) && ((timeNow - startSwipeTime.value) < 500) && verticalSwipe);
 
         const reverseSwipeDistanceMet = ((largestCloseSwipePercent.value - closeSwipePercent.value) >= 0.05);
         const reverseSwipeTimeMet = ((timeNow - largestCloseSwipePercentTime.value) < 400);

@@ -55,7 +55,7 @@ export default {
 
                 await new Promise<String>((resolve, reject) => {
                     hooks.hookOnce('page:finish', () => { resolve("finished"); });
-                    sleep(1250).then(() => { resolve("timeout"); });
+                    sleep(TASKS_PENDING_WAIT_MILLISECONDS - 250).then(() => { resolve("timeout"); });
                 });
 
                 pageFinishHookRunning.value = false;
@@ -81,7 +81,7 @@ export default {
 
             // Checks the conditions and waits for the scroll store to be mounted.
             if(-1 != NO_SCROLL_CONDITIONS.findIndex((item) => { return item; })) { return false; }
-            await webData.waitForFullyMounted(4000);
+            await webData.waitForFullyMounted(TASKS_PENDING_WAIT_MILLISECONDS);
 
             // This function cancels any ongoing autoscroll.
             if(scrollStore.isAutoScrolling) { scrollStore.cancelAutoscroll(); }
