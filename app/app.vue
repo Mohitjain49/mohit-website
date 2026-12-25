@@ -6,7 +6,6 @@
 
 <NuxtLoadingIndicator :color="LOADING_BAR_COLOR" :height="2" />
 <WebCover v-if="(webData.useWebpageCover && !fullScreenSet)" :zIndex="500" />
-<Teleport to="body"> <div id="invisible-css-layout"></div> </Teleport>
 </template>
 
 <script setup>

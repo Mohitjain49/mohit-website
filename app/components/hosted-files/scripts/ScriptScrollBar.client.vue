@@ -108,11 +108,9 @@ async function mountScriptScrollbar() {
     try {
         if(mounting.value) { return; }
         mounting.value = true;
-
-        await webData.waitForFullyMounted();
         await nextTick();
-        codePreElement.value = document.getElementById(SCRIPT_HTML_ID);
 
+        codePreElement.value = document.getElementById(SCRIPT_HTML_ID);
         if(checkPreElementNotRecorded()) { throw new Error("Pre Element Not Detected."); }
         codePreElement.value.scrollTo({ top: 0, left: 0, behavior: "instant" });
         codePreElement.value.tabIndex = -1;

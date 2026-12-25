@@ -85,10 +85,8 @@ watch(websiteMenuMode, () => {
 // This scrolls the website menu when the mouse moves and the user is holding the custom scrollbar.
 watch(mouseY, () => { scrollWebMenuOnMouseMove(); });
 
-// This sets up the component so that it can find its website menu and set its actions based on website and browser events.
-onMounted(async () => { mountWebsiteMenuEventActions(); });
-
-// This aborts all event listeners and stops the Raf Loop when the component unmounts.
+// This manages the component's actions while mounting and unmounting the component.
+onMounted(() => { mountWebsiteMenuEventActions(); });
 onBeforeUnmount(() => { unmountWebsiteMenuEventActions(); });
 
 /** This function sets all the website menu event listeners for this component. */

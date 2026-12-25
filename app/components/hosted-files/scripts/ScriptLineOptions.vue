@@ -65,8 +65,6 @@ async function mountLineOptions() {
         mounting.value = true;
 
         await nextTick();
-        await webData.waitForFullyMounted();
-
         lineOptionsAbortController = new AbortController();
         const signal = lineOptionsAbortController.signal;
 

@@ -9,7 +9,6 @@
         <ScriptTopBar />
         <ScriptCodeHtml :index="props.index" />
         <HostedFileBottomBar v-if="fullScreenSet" />
-        <ScriptScrollBar />
     </div>
 
     <template v-if="fullScreenSet">
@@ -19,7 +18,7 @@
     </template>
 
     <template v-if="fullScreenSet">
-        <QrcodeTool v-if="(webData.showSharePopup)" />
+        <QrcodeTool v-if="webData.showSharePopup" />
         <FullScreenScrollBar :fs-element="webpageRef" />
         <VolumeWidget />
         <WebCover v-if="webData.useWebpageCover" :zIndex="500" />
@@ -28,6 +27,7 @@
     <template v-if="webData.fullyMounted">
         <ScriptLineOptions />
         <ScriptsMenu />
+        <ScriptScrollBar />
     </template>
 
     <WebFooter v-if="!fullScreenSet" />

@@ -136,16 +136,13 @@ export const useStyleStore = defineStore("style-store", () => {
         setHideCursorClass(hideCursor.value);
         setDisableUserSelectClass(disableUserSelect.value);
 
-        // This activates all the automated features in the Style Store.
-        setCssLayoutElement();
+        // This activates The touch screen watcher.
         setTouchScreenMediaWatcher(true);
 
-        // This starts up the Viewport Raf, CSS Layout Observer, and Mouse Position Recorder.
-        await Promise.all([
-            enableCssLayoutObserver(),
-            enableMousePositionRecorder(),
-            startViewportRaf()
-        ]);
+        // This starts up the Viewport Raf, CSS Layout Element and its Observer, and Mouse Position Recorder.
+        await enableCssLayoutObserver();
+        await startViewportRaf();
+        await enableMousePositionRecorder();
 
         // This starts up features that rely on the Viewport Raf.
         await Promise.all([
@@ -178,9 +175,6 @@ export const useStyleStore = defineStore("style-store", () => {
         mounting.value = false;
         mounted.value = false;
     }
-
-    /** This function gets the layout element so it can be used by many of this store's various features. */
-    function setCssLayoutElement() { layoutElement.value = document.getElementById(CSS_LAYOUT_ID); }
 
     /** This function returns whether the website is able to use client-only features like the DOM. */
     function validateClientMode() { return Boolean(import.meta.client && document && document.documentElement); }
@@ -374,19 +368,32 @@ export const useStyleStore = defineStore("style-store", () => {
     /**
      * This function regenerates the CSS Layout Element should it be removed externally.
      * @param {Boolean} resetObserver If true, this function resets the observer after regenrating the CSS Layout Element.
+     * @returns The actual generated element.
      */
     async function regenerateCssLayoutElement(resetObserver = true) {
-        if(!validateClientMode()) { return; }
-        const cssLayoutElement = document.getElementById(CSS_LAYOUT_ID);
-        if(cssLayoutElement != null && cssLayoutElement.isConnected) { return; }
+        if(!validateClientMode()) { return null; }
+        const cssLayoutElement = layoutElement.value;
+        if(cssLayoutElement != null) { cssLayoutElement.remove(); }
 
         const newCssLayoutElement = document.createElement("div");
         newCssLayoutElement.id = CSS_LAYOUT_ID;
 
+        newCssLayoutElement.style.setProperty("position", "fixed", "important");
+        newCssLayoutElement.style.setProperty("top", "0px", "important");
+        newCssLayoutElement.style.setProperty("left", "0px", "important");
+        newCssLayoutElement.style.setProperty("width", "100%", "important");
+        newCssLayoutElement.style.setProperty("height", "100%", "important");
+        newCssLayoutElement.style.setProperty("background", "transparent", "important");
+        newCssLayoutElement.style.setProperty("padding", "0px", "important");
+        newCssLayoutElement.style.setProperty("margin", "0px", "important");
+        newCssLayoutElement.style.setProperty("z-index", "-1", "important");
+
         document.body.appendChild(newCssLayoutElement);
-        setCssLayoutElement();
+        layoutElement.value = newCssLayoutElement;
         recordViewportDimensions();
+
         if(resetObserver) { await resetCssLayoutObserver(); }
+        return newCssLayoutElement;
     }
 
     /** This function enables the mutation observer that observes changes to the CSS Layout Element. */
@@ -395,19 +402,14 @@ export const useStyleStore = defineStore("style-store", () => {
         await sleep(10);
 
         if(cssLayoutObserverEnabled.value || !validateClientMode()) { return; }
-        var cssLayoutElement = document.getElementById(CSS_LAYOUT_ID);
-        
-        if(cssLayoutElement == null) {
-            await sleep(5);
-            regenerateCssLayoutElement(false);
-            cssLayoutElement = document.getElementById(CSS_LAYOUT_ID);
-            if(cssLayoutElement == null) { throw new Error("CSS Layout Element Does Not Exist."); }
-        }
+        var cssLayoutElement = await regenerateCssLayoutElement(false);
+        if(cssLayoutElement == null) { throw new Error("CSS Layout Element Does Not Exist."); }
 
         if(cssLayoutElementObserver != null) { cssLayoutElementObserver.disconnect(); }
         cssLayoutElementObserver = new MutationObserver(() => { regenerateCssLayoutElement(true); });
 
         const cssLayoutParentElement = cssLayoutElement.parentElement;
+        cssLayoutElementObserver.observe(cssLayoutElement, { attributes: true, attributeOldValue: true, characterData: true, characterDataOldValue: true });
         cssLayoutElementObserver.observe(cssLayoutParentElement, { childList: true });
         cssLayoutObserverEnabled.value = true;
     }
@@ -475,12 +477,6 @@ export const useStyleStore = defineStore("style-store", () => {
         // This section gets the CSS Layout Element so its dimensions can be recorded.
         var cssLayoutElement = layoutElement.value;
         var getNewCssViewport = (Boolean(cssLayoutElement) && Boolean(cssLayoutElement.isConnected));
-
-        if(!getNewCssViewport) {
-            setCssLayoutElement();
-            cssLayoutElement = layoutElement.value;
-            getNewCssViewport = (Boolean(cssLayoutElement) && Boolean(cssLayoutElement.isConnected));
-        }
 
         // This section calculates and records the CSS Viewport Dimensions for the website.
         const oldCssViewportWidth = cssViewportWidth.value;
