@@ -86,6 +86,7 @@ const webData = useWebsiteDataStore();
 
 const topPath = useRoutePathWithQuery();
 const footerRef = useTemplateRef('mohit-footer');
+const footerVisibility = useElementVisibility(footerRef);
 
 const leftNavWidgetsVisible = useState('left-nav-widgets', () => { return false; });
 const copyrightText = useState("footer-copyright-text", () => { return ($websiteBuild.coprightYear + " Mohit Jain"); });
@@ -100,17 +101,23 @@ const webpagesScrollMargin = computed(() => {
 });
 
 onAfterMounted(() => {
-    if(!Boolean(footerRef.value)) { throw new Error("Website Footer Not Accessible."); }
-    webData.navFooterPresent = true;
-    webData.webFooter = footerRef.value;
-
     copyrightText.value = ($websiteBuild.coprightYear + " Mohit Jain");
     websiteVersion.value = ("Version " + $websiteBuild.version);
+
+    if(!Boolean(footerRef.value)) { return; }
+    webData.navFooterPresent = true;
+    updateFooterVisibility();
 });
-onAfterUnmounted(() => {
+onBeforeUnmount(() => {
     webData.navFooterPresent = false;
-    webData.webFooter = null;
+    webData.webFooterVisibility = false;
 });
+
+// This watcher updates the global variable for the webiste footer visibility when its state changes.
+watch(footerVisibility, () => { updateFooterVisibility(); });
+
+/** This function updates the recorded visibility of the website footer. */
+function updateFooterVisibility() { webData.webFooterVisibility = footerVisibility.value; }
 
 const MAIN_ROUTES = [
     { name: "Home Page", path: "/", icon: "fa-house", color: "var(--website-light-text)" },

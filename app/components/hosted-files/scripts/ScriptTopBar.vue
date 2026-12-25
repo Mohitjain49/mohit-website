@@ -52,7 +52,7 @@ const topBarRef = useTemplateRef('script-top-bar');
 const topBarVisible = useElementVisibility(topBarRef);
 
 onAfterMounted(() => { scriptsStore.scriptTopBarVisible = topBarVisible.value; });
-onAfterUnmounted(() => { scriptsStore.scriptTopBarVisible = false; });
+onBeforeUnmount(() => { scriptsStore.scriptTopBarVisible = false; });
 watch(topBarVisible, () => { scriptsStore.scriptTopBarVisible = topBarVisible.value; });
 
 /** This function opens the scripts menu. */

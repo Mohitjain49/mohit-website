@@ -31,10 +31,6 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     const fullScreenStore = useFullScreenStore();
     const scrollStore = useScrollStore();
     const styleStore = useStyleStore();
-
-    /** @type {ShallowRef<HTMLElement>} This represents the website footer. */
-    const webFooter = shallowRef(null);
-    const webFooterVisibility = useElementVisibility(webFooter);
     const wakeLock = useWakeLock();
 
     const mounted = ref(0);
@@ -45,6 +41,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     const wakeLockChangeFresh = ref(false);
 
     const navFooterPresent = ref(false);
+    const webFooterVisibility = ref(false);
     const compassMenuAvailable = ref(false);
     const showSharePopup = ref(false);
     const sharePopupClosing = ref(false);
@@ -559,7 +556,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         copySvgSupported, saveAsSupported, shareSupported, touchEndSupported, pointerEventsSupported, menuOpen, noMenuOpen,
         navMenuOpen, compassMenuOpen, documentMenuOpen, scriptsMenuOpen, resumeMenuOpen, documentMetadataMenuOpen, menuChangeFresh,
         sharePopupToMenu, showSharePopup, showSharePopupImmediate, sharePopupClosing, sharePopupOpening, sharePopupLoading,
-        webFooter, webFooterVisibility, wakeLock, wakeLockIcon, wakeLockStatement, wakeLockTitle, wakeLockChangeFresh, useWebpageCover,
+        webFooterVisibility, wakeLock, wakeLockIcon, wakeLockStatement, wakeLockTitle, wakeLockChangeFresh, useWebpageCover,
         setMenuOpen, closeNavMenu, toggleWakeLock, onWakeLockButtonClick, checkMenuKeybind, setQRCodePopup, openQRCodePopup, waitForSharePopupToLoad,
         bypassBodyClick, checkActionCtrlOrMeta, shareText, shareLink, shareFile, mountStore, unmountStore, waitForFullyMounted
     }
