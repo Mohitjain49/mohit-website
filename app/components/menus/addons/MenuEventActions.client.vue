@@ -130,6 +130,7 @@ async function mountWebsiteMenuEventActions() {
                 window.addEventListener("touchend", () => { resetWebsiteMenuEventActions(); }, { signal, capture: false });
             }
 
+            window.addEventListener("mohit-multiple-touches", () => { cancelSwipeActionOnEvent(); }, { signal });
             window.addEventListener("dragstart", () => { cancelSwipeActionOnEvent(); }, { signal });
             window.addEventListener("blur", () => { cancelSwipeActionOnEvent(); }, { signal });
 

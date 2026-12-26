@@ -759,10 +759,13 @@ export const useStyleStore = defineStore("style-store", () => {
      * This function records the mouse's current position with a touch event.
      * @param {TouchEvent} event The new position of the mouse.
      */
-    function recordMousePositionWithTouch(event) {
-        if(!event.touches) { return; }
+    function recordMousePositionWithTouch(event = null) {
+        if(!event || !event.touches) { return; }
         const firstTouch = event.touches.item(0);
         recordMousePosition(firstTouch); // Calls the main record function as there are no apparent differences.
+
+        // This event fires if there is more than one finger touching the screen.
+        if(event.touches.length > 1) { window.dispatchEvent(new CustomEvent("mohit-multiple-touches", { cancelable: false })); }
     }
 
     /**

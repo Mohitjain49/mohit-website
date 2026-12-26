@@ -25,7 +25,7 @@
         />
     </svg>
     <FontAwesomeIcon icon="fa-xmark" class="webpage-cover-progressRing-xmark"
-        :spinSnap4="animateProgressRing"
+        :spinSnap4="(counter > 1)"
         :fade="webData.disableWebCoverEvents"
         :style="{ 'opacity': (webData.disableWebCoverEvents ? '0.5' : '1') }"
     />
@@ -35,15 +35,15 @@
 <script setup>
 const CIRCLE_RADIUS = 14;
 const PROGRESS_RING_EDGE_LENGTH = 32;
-const FINAL_COUNT = 1250;
+const FINAL_COUNT = 1000;
 
 const PROGRESS_RING_EGDE_HALF_LENGTH = (PROGRESS_RING_EDGE_LENGTH / 2);
 const CIRCUMFERENCE = roundNumber((2 * Math.PI * CIRCLE_RADIUS), 4);
-const FINAL_COUNT_FOURTH = Math.ceil(FINAL_COUNT / 4);
 const FINAL_COUNT_ONE_PERCENT = Math.ceil(FINAL_COUNT / 100);
 
 const PROGRESS_RING_EDGE_LENGTH_PIXELS = (String(PROGRESS_RING_EDGE_LENGTH) + "px");
 const PROGRESS_RING_EDGE_HALF_LENGTH_PIXELS = (String(PROGRESS_RING_EGDE_HALF_LENGTH) + "px");
+const FINAL_COUNT_MS = (String(FINAL_COUNT * 1.35) + "ms");
 
 /** @type {AbortController} This manages the event listeners needed for this component. */
 var eventsAbortController = null;
@@ -67,7 +67,6 @@ const { touchEndSupported, pointerEventsSupported } = storeToRefs(webData);
 const { mouseX: x, mouseY: y, cssToWindowHeightRatio, cssToWindowWidthRatio } = storeToRefs(styleStore);
 
 const showTopMessage = computed(() => { return (!coverPressed.value || webData.disableWebCoverEvents); });
-const animateProgressRing = computed(() => { return (counter.value > FINAL_COUNT_FOURTH); });
 const webpageCoverStyle = computed(() => { return { zIndex: props.zIndex, touchAction: (touchEndSupported.value ? '' : 'none') }});
 
 const progressRingPosition = computed(() => {
@@ -101,6 +100,8 @@ async function mountWebpageCover() {
         if(pointerEventsSupported.value) {
             document.addEventListener("visibilitychange", () => { resetCounter(); }, { signal, passive: true });
             window.addEventListener("mohit-mouse-leave", () => { resetCounter(); }, { signal, passive: true });
+            window.addEventListener("mohit-multiple-touches", () => { resetCounter(); }, { signal, passive: true });
+
             window.addEventListener("pointerup", () => { resetCounter(); }, { signal, passive: true });
             window.addEventListener("dragstart", () => { resetCounter(); }, { signal, passive: true });
             window.addEventListener("blur", () => { resetCounter(); }, { signal, passive: true });
@@ -299,7 +300,7 @@ function incrementCount() {
     display: flex;
     justify-content: center;
     align-items: center;
-    --fa-animation-duration: 1.30s;
+    --fa-animation-duration: v-bind(FINAL_COUNT_MS);
 }
 
 .webpage-cover-progressRing-track {
