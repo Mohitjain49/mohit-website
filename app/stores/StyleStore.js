@@ -86,18 +86,13 @@ export const useStyleStore = defineStore("style-store", () => {
     const mousePositionRecorderEnabled = ref(false);
 
     const hideOverflowArray = ref(Array.from({ length: HideOverflow.LENGTH }, () => { return false; }));
-    const hideCursorArray = ref(Array.from({ length: HideCursor.LENGTH }, () => { return false; }));
     const disableUserSelectArray = ref(Array.from({ length: DisableUserSelect.LENGTH }, () => { return false; }));
 
     const hideOverflow = computed(() => { return (-1 != hideOverflowArray.value.findIndex((item) => { return item; })); });
-    const hideCursor = computed(() => { return (-1 != hideCursorArray.value.findIndex((item) => { return item; })); });
     const disableUserSelect = computed(() => { return (-1 != disableUserSelectArray.value.findIndex((item) => { return item; })); });
 
     // This watcher manages hiding or enabling the document overflow if a website component needs it.
     watch(hideOverflow, (newValue) => { setHideOverflowClass(newValue); });
-
-    // This watcher manages hiding or showing the website cursor if a website component needs it.
-    watch(hideCursor, (newValue) => { setHideCursorClass(newValue); });
 
     // This watcher manages disabling and enabling user select across the website if a component needs it.
     watch(disableUserSelect, (newValue) => { setDisableUserSelectClass(newValue); });
@@ -133,7 +128,6 @@ export const useStyleStore = defineStore("style-store", () => {
 
         // This sets classes for the document element for hiding certain website behaviors.
         setHideOverflowClass(hideOverflow.value);
-        setHideCursorClass(hideCursor.value);
         setDisableUserSelectClass(disableUserSelect.value);
 
         // This activates The touch screen watcher.
@@ -243,17 +237,6 @@ export const useStyleStore = defineStore("style-store", () => {
     }
 
     /**
-     * This function sets whether or not a specific element needs the website cursor to be hidden.
-     * @param {Number} index The specific field to set for the array.
-     * @param {Boolean} status The status of whether or not to hide the website cursor.
-     */
-    function setHideCursorArray(index = 0, status = false) {
-        if(index < 0 || index >= hideCursorArray.value.length) { return; }
-        if(typeof status !== "boolean") { return; }
-        hideCursorArray.value[index] = status;
-    }
-
-    /**
      * This function sets whether or not a specific element needs to disable user select.
      * @param {Number} index The specific field to set for the array.
      * @param {Boolean} status The status of whether or not to disable user select.
@@ -276,19 +259,6 @@ export const useStyleStore = defineStore("style-store", () => {
         } else {
             document.documentElement.classList.remove('hide-overflow');
             document.body.classList.remove('hide-overflow');
-        }
-    }
-
-    /**
-     * This function sets a class for the document element that hides the webpage cursor.
-     * @param {Boolean} hide If true, it hides the cursor, else it enables it.
-     */
-    function setHideCursorClass(hide = false) {
-        if(!validateClientMode()) { return; }
-        if(hide) {
-            document.documentElement.classList.add('hide-cursor');
-        } else {
-            document.documentElement.classList.remove('hide-cursor');
         }
     }
 
@@ -351,6 +321,9 @@ export const useStyleStore = defineStore("style-store", () => {
         if(!event || !validateClientMode()) { return; }
         const newStatus = Boolean(event.matches);
         onTouchScreen.value = newStatus;
+
+        // This fires an event when the touch screen status changes so components can use them to reset their actions.
+        window.dispatchEvent(new CustomEvent("mohit-touchScreen-change", { cancelable: false }));
         
         if(newStatus) {
             document.documentElement.classList.add(TOUCH_SCREEN_CLASS);
@@ -932,11 +905,11 @@ export const useStyleStore = defineStore("style-store", () => {
         }
     }
 
-    return { mounted, hideOverflow, hideCursor, disableUserSelect, zoomFactor, mouseX, mouseY, mouseElement, onTouchScreen,
+    return { mounted, hideOverflow, disableUserSelect, zoomFactor, mouseX, mouseY, mouseElement, onTouchScreen,
         viewportRafRanOnce, breakpointsEnabled, trueViewportVariablesEnabled, touchScreenWatcherEnabled,
         mousePositionRecorderEnabled, viewportRafEnabled, cssLayoutObserverEnabled, viewportWidth, viewportHeight,
         recordedDevicePixelRatio, recordedOrientation, cssViewportWidth, cssViewportHeight, cssToWindowWidthRatio, cssToWindowHeightRatio, 
-        mountStyleStore, unmountStyleStore, setHideOverflowArray, setHideCursorArray, setDisableUserSelectArray,
+        mountStyleStore, unmountStyleStore, setHideOverflowArray, setDisableUserSelectArray,
         enableTrueViewportVariables, disableTrueViewportVariables, resetTrueViewportVariables,
         enableDynamicZoomFactor, disableDynamicZoomFactor, resetDynamicZoomFactor,
         enableMousePositionRecorder, disableMousePositionRecorder, resetMousePositionRecorder, calculateNewScrollTop,

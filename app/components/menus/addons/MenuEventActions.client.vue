@@ -133,6 +133,7 @@ async function mountWebsiteMenuEventActions() {
             window.addEventListener("mohit-multiple-touches", () => { cancelSwipeActionOnEvent(); }, { signal });
             window.addEventListener("dragstart", () => { cancelSwipeActionOnEvent(); }, { signal });
             window.addEventListener("blur", () => { cancelSwipeActionOnEvent(); }, { signal });
+            document.addEventListener("visibilitychange", () => { cancelSwipeActionOnEvent(); }, { signal });
 
             // This sets a group of event listeners that can let the user interact with the menu's custom scrollbar.
             if(!Boolean(websiteMenuScrollbarContainer.value)) { throw new Error("Website Menu Scrollbar Element Not Found."); }
@@ -149,6 +150,7 @@ async function mountWebsiteMenuEventActions() {
             window.addEventListener("pointercancel", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
             window.addEventListener("dragstart", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
             window.addEventListener("blur", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
+            document.addEventListener("visibilitychange", () => { cancelWebsiteMenuScrollbarActions(); }, { signal });
         } else {
             // This sets one event listener to reset the component's event listeners if a pointer event is detected.
             window.addEventListener("pointerdown", () => { resetWebsiteMenuEventActions(); }, { signal, capture: false });
@@ -289,7 +291,6 @@ function onMenuPointerDown(event = null) {
  */
 function onMenuPointerMove(event = null) {
     if(!event || !webMenuTouched.value) { return; }
-    const allowedDirection = swipeDirectionAllowed.value;
 
     // Stops the swipe action if move events cannot be canceled.
     if(!event.cancelable) {
@@ -297,6 +298,7 @@ function onMenuPointerMove(event = null) {
         return;
     }
 
+    const allowedDirection = swipeDirectionAllowed.value;
     if(allowedDirection.includes("down") && mouseY.value < startY.value) { return; }
     if(allowedDirection.includes("up") && mouseY.value > startY.value) { return; }
 

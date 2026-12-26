@@ -11,7 +11,7 @@
         <div v-show="webData.sharePopupClosing" class="share-popup-closing-cover"></div>
 
         <button v-if="webData.copyTextSupported" ref="popup-shareLink" class="popup-qr-text"
-            @click="copyQRCodeLink()" :title="copyLinkTitle"
+            @click="copyQRCodeLink()" :title="copyLinkTitle" data-lenis-prevent
             v-action-cursor="actions.copy"
             v-html="('<p>' + qrCodeFormattedLink + '</p>')">
         </button>
@@ -181,6 +181,7 @@ const SAVE_FILE_OPTIONS = [
 
 const IMAGE_STATUS = ['png', 'svg'];
 const DEFAULT_IMAGE_FILENAME = "Mohit_Website_QRCode";
+const QRCODE_EDGE_LENGTH = 475;
 
 const COPY_LINK_TITLES = ["Copy Link", "Copying Link...", "Link Copied!", "Error While Copying Link."];
 const SHARE_LINK_TITLES = ["Share Link", "Sharing Link...", "Link Shared!", "Error While Sharing Link."];
@@ -361,10 +362,13 @@ async function mountSharePopup() {
 
         if(Boolean(linkTextRef.value)) {
             lenis = new Lenis({ autoRaf: true, orientation: "horizontal",
+                smoothWheel: false, smoothKeyboard: false,
                 wrapper: linkTextRef.value,
                 content: linkTextRef.value.querySelector("p"),
-                easing: (x = 0) => { return x; }
+                easing: (x = 0) => { return x; },
             });
+
+            lenis.lock();
             manageLenisScrolling();
         }
 
@@ -466,8 +470,8 @@ async function setQRCodeLink() {
 
     // This creates the New QR Code.
     qrcode.value = new QRCodeStyling({
-        width: 480,
-        height: 480,
+        width: QRCODE_EDGE_LENGTH,
+        height: QRCODE_EDGE_LENGTH,
         type: ((qrcodeImageMode.value == 0) ? 'canvas' : 'svg'),
         data: newQRCodeLink,
         image: "/static-icons/Personal_Icon_Expanded_Rounded.png",
@@ -903,22 +907,6 @@ async function printQRCode() {
     }
 }
 
-/** This function triggers all parts of the lenis autoscroll for this popup. */
-async function triggerLenisAutoScroll() {
-    lenis.scrollTo("left", { immediate: true, lock: true });
-    await sleep(500);
-    const duration = ((lenis.dimensions.scrollWidth / lenis.dimensions.width) * 1.9);
-    lenis.scrollTo("right", { duration, onComplete: () => { manageLenisScrolling(); } });
-}
-
-/** This function starts a loop that enables the link at the top of the popup to autoscroll. */
-function manageLenisScrolling() {
-    autoscrollTimeout = setTimeout(() => {
-        triggerLenisAutoScroll();
-        autoscrollTimeout = null;
-    }, 1500);
-}
-
 /** This returns the image filename for the image export options. */
 function getImageFilename() { return (DEFAULT_IMAGE_FILENAME + "." + qrcodeImageSuffix.value); }
 
@@ -930,6 +918,22 @@ function getParsedUrl() {
     const tempUrl = new URL(PERSONAL_WEBSITE_LINK + router.currentRoute.value.fullPath.substring(1));
     tempUrl.searchParams.delete("qrdata");
     return tempUrl;
+}
+
+/** This function triggers all parts of the lenis autoscroll for this popup. */
+async function triggerLenisAutoScroll() {
+    lenis.scrollTo("left", { immediate: true, lock: true, force: true });
+    await sleep(500);
+    const duration = ((lenis.dimensions.scrollWidth / lenis.dimensions.width) * 1.9);
+    lenis.scrollTo("right", { duration, lock: true, force: true, onComplete: () => { manageLenisScrolling(); } });
+}
+
+/** This function starts a loop that enables the link at the top of the popup to autoscroll. */
+function manageLenisScrolling() {
+    autoscrollTimeout = setTimeout(() => {
+        triggerLenisAutoScroll();
+        autoscrollTimeout = null;
+    }, 1500);
 }
 
 /**
@@ -959,7 +963,7 @@ function setLinkTextScrollbar(forceDiffStatus = false) {
 
 <style lang="scss">
 $share-popup-edge: 600px;
-$min-viewport-edge-for-share-popup: 700px;
+$min-viewport-edge-for-share-popup: 680px;
 
 html {
     --mohit-share-popup-scale: min(
@@ -970,7 +974,6 @@ html {
 }
 
 .qrcode-mainPopup {
-    --mohit-share-popup-edge: 600px;
     position: fixed;
     top: calc((100% - #{$share-popup-edge}) / 2);
     left: calc((100% - #{$share-popup-edge}) / 2);
@@ -1009,8 +1012,8 @@ html {
 
 #mohit-qrcode {
     margin: 10px 0px 7px 0px;
-    width: 480px;
-    height: 480px;
+    width: calc(v-bind(QRCODE_EDGE_LENGTH) * 1px);
+    height: calc(v-bind(QRCODE_EDGE_LENGTH) * 1px);
     border-radius: 15px;
     overflow: hidden;
     border: 2px solid black;
@@ -1037,7 +1040,7 @@ html {
     cursor: copy;
     height: fit-content;
     width: fit-content;
-    max-width: 430px;
+    max-width: calc((v-bind(QRCODE_EDGE_LENGTH) * 1px) - 60px);
     color: black;
     font-family: 'Lexend', sans-serif;
     font-size: 16px;
@@ -1049,6 +1052,7 @@ html {
     text-align: center;
     overflow: hidden;
     scroll-behavior: auto;
+    touch-action: none;
     transform: scale(1);
     &:hover { text-decoration: underline; }
 }
@@ -1064,12 +1068,13 @@ html {
 }
 
 .popup-qr-text-scrollBar {
-    width: 450px;
+    width: calc((v-bind(QRCODE_EDGE_LENGTH) * 1px) - 40px);
     height: 3px;
     border-radius: 5px;
     overflow: hidden;
     background-color: black;
     position: relative;
+    touch-action: none;
 }
 .popup-qr-text-scrollBar .inner {
     position: relative;
@@ -1133,25 +1138,31 @@ html {
 }
 
 .qrcode-mainPopup-close {
+    --icon-edge: 18px;
     color: red;
     position: absolute;
-    top: 5px;
-    right: 5px;
-    transition: box-shadow 0.2s;
+    top: -1px;
+    right: -1px;
+    transition: box-shadow 0.2s, transform 0.2s;
     display: flex;
     justify-content: center;
     align-items: center;
     background: var(--dark-background);
-    width: 29px;
-    height: 29px;
-    border-radius: 10px;
-    border: 1px solid white;
+    width: fit-content;
+    height: fit-content;
+    padding: 8px;
+    border-radius: 2px 10px 2px 10px;
+    border: 1px solid var(--dark-background);
     transform: scale(1);
-    &:hover { box-shadow: 0px 0px 20px 3px black; }
+
+    &:hover {
+        box-shadow: 0px 0px 20px 3px black;
+        transform: scale(1.1) translateX(-2px) translateY(2px);
+    }
 }
 .qrcode-mainPopup-close svg {
-    width: 15px;
-    height: 15px;
+    width: var(--icon-edge);
+    height: var(--icon-edge);
 }
 
 .qrcode-mainPopup-btn_v2 {

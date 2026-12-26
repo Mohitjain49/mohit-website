@@ -7,11 +7,6 @@ export enum HideOverflow {
     LENGTH
 }
 
-export enum HideCursor {
-    WEBSITE_COVER,
-    LENGTH
-}
-
 export enum DisableUserSelect {
     FS_SCROLL_BAR,
     SCRIPT_SCROLL_BAR,

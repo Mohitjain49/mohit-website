@@ -110,7 +110,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
         if(lenis != null) { lenis.destroy(); }
 
         lenis = new Lenis({ wrapper: newWrapper, autoRaf: true,
-            smoothWheel: false, allowNestedScroll: true, autoResize: false,
+            smoothWheel: false, smoothKeyboard: false, allowNestedScroll: true, autoResize: false,
             easing: (x) => { return easeOutQuart(x); }
         });
 

@@ -1,58 +1,30 @@
 <template>
 <div ref="mohit-website-cover" class="webpage-cover" :style="webpageCoverStyle">
     <Transition name="fade-transition" appear>
-        <div v-if="showTopMessage" class="webpage-cover-closeMsg">
-            <span :class="{ 'dormant': (webData.disableWebCoverEvents && coverPressed) }"> Hold Cover To Close </span>
-        </div>
-    </Transition>
-    <Transition name="fade-exit-transition" appear>
-        <div v-if="!showTopMessage" class="webpage-cover-progressBar">
-            <div class="inner" :style="{ 'width': (((counter * 100) / FINAL_COUNT) + '%') }"></div>
+        <div v-if="styleStore.onTouchScreen" class="webpage-cover-closeMsg">
+            {{ (webData.showSharePopupImmediate ? 'Swipe Down To Close The Share Popup' : 'Swipe Vertically To Close The Menu') }}
         </div>
     </Transition>
 </div>
 
-<div v-if="coverPressed" class="webpage-cover-progressRing-container" :style="progressRingPosition">
-    <svg class="webpage-cover-progressRing" :viewBox="('0 0 ' + PROGRESS_RING_EDGE_LENGTH + ' ' + PROGRESS_RING_EDGE_LENGTH)">
-        <circle class="webpage-cover-progressRing-track" :r="CIRCLE_RADIUS"
-            :cx="PROGRESS_RING_EGDE_HALF_LENGTH"
-            :cy="PROGRESS_RING_EGDE_HALF_LENGTH"
-        />
-        <circle class="webpage-cover-progressRing-indicator":r="CIRCLE_RADIUS"
-            :cx="PROGRESS_RING_EGDE_HALF_LENGTH"
-            :cy="PROGRESS_RING_EGDE_HALF_LENGTH"
-            :style="progressRingInnerFill"
-        />
-    </svg>
-    <FontAwesomeIcon icon="fa-xmark" class="webpage-cover-progressRing-xmark"
-        :spinSnap4="(counter > 1)"
-        :fade="webData.disableWebCoverEvents"
-        :style="{ 'opacity': (webData.disableWebCoverEvents ? '0.5' : '1') }"
+<div ref="mohit-close-popup-indicator" inert class="webpage-cover-close-indicator">
+    <FontAwesomeIcon :icon="(closingPopup ? 'fa-hand-peace' : 'fa-xmark')"
+        :style="{ color: (closingPopup ? 'var(--vibrant-flame)' : 'red') }"
     />
 </div>
 </template>
 
 <script setup>
-const CIRCLE_RADIUS = 14;
-const PROGRESS_RING_EDGE_LENGTH = 32;
-const FINAL_COUNT = 1000;
-
-const PROGRESS_RING_EGDE_HALF_LENGTH = (PROGRESS_RING_EDGE_LENGTH / 2);
-const CIRCUMFERENCE = roundNumber((2 * Math.PI * CIRCLE_RADIUS), 4);
-const FINAL_COUNT_ONE_PERCENT = Math.ceil(FINAL_COUNT / 100);
-
-const PROGRESS_RING_EDGE_LENGTH_PIXELS = (String(PROGRESS_RING_EDGE_LENGTH) + "px");
-const PROGRESS_RING_EDGE_HALF_LENGTH_PIXELS = (String(PROGRESS_RING_EGDE_HALF_LENGTH) + "px");
-const FINAL_COUNT_MS = (String(FINAL_COUNT * 1.35) + "ms");
+const MIN_CLOSE_SWIPE_DISTANCE = 180;
 
 /** @type {AbortController} This manages the event listeners needed for this component. */
 var eventsAbortController = null;
-var closingAnimationFrame = null;
-var lastClosingTime = 0;
+var closingStyleRafId = null;
 
 const webData = useWebsiteDataStore();
 const styleStore = useStyleStore();
 const coverRef = useTemplateRef('mohit-website-cover');
+const closeIndicatorRef = useTemplateRef('mohit-close-popup-indicator');
 
 const props = defineProps({
     zIndex: { type: Number, default: 500 },
@@ -61,23 +33,10 @@ const props = defineProps({
 
 const mounting = ref(false);
 const coverPressed = ref(false);
-const counter = ref(0);
-
-const { touchEndSupported, pointerEventsSupported } = storeToRefs(webData);
-const { mouseX: x, mouseY: y, cssToWindowHeightRatio, cssToWindowWidthRatio } = storeToRefs(styleStore);
-
-const showTopMessage = computed(() => { return (!coverPressed.value || webData.disableWebCoverEvents); });
-const webpageCoverStyle = computed(() => { return { zIndex: props.zIndex, touchAction: (touchEndSupported.value ? '' : 'none') }});
-
-const progressRingPosition = computed(() => {
-    const leftVal = String((x.value - 15) * cssToWindowWidthRatio.value);
-    const topVal = String((y.value - 15) * cssToWindowHeightRatio.value);
-    const boxShadow = ((counter.value > FINAL_COUNT_ONE_PERCENT) ? "0px 0px 10px 5px #000000" : "");
-    return { left: (leftVal + 'px'), top: (topVal + 'px'), boxShadow }
-});
-const progressRingInnerFill = computed(() => {
-    return { strokeDashoffset: (CIRCUMFERENCE - ((counter.value / FINAL_COUNT) * CIRCUMFERENCE)) }
-});
+const closingPopup = ref(false);
+const startY = ref(0);
+const closeSwipePct = ref(0);
+const webpageCoverStyle = computed(() => { return { zIndex: props.zIndex, touchAction: "none" }});
 
 // This sets and unsets the necessary event listeners for this component.
 onMounted(async () => { await mountWebpageCover(); });
@@ -97,29 +56,18 @@ async function mountWebpageCover() {
         eventsAbortController = new AbortController();
         const signal = eventsAbortController.signal;
 
-        if(pointerEventsSupported.value) {
-            document.addEventListener("visibilitychange", () => { resetCounter(); }, { signal, passive: true });
-            window.addEventListener("mohit-mouse-leave", () => { resetCounter(); }, { signal, passive: true });
-            window.addEventListener("mohit-multiple-touches", () => { resetCounter(); }, { signal, passive: true });
+        window.addEventListener("touchstart", (event) => { onWebpageCoverTouchStart(event); }, { signal });
+        window.addEventListener("touchmove", (event) => { onWebpageCoverTouchMove(event); }, { signal });
+        window.addEventListener("touchend", () => { onWebpageCoverTouchEnd(); }, { signal });
+        window.addEventListener("touchcancel", () => { cancelCloseAction(); }, { signal });
+    
+        window.addEventListener("mohit-multiple-touches", () => { cancelCloseAction(); }, { signal });
+        window.addEventListener("mohit-touchScreen-change", () => { resetWebpageCover(); }, { signal });
+        signal.addEventListener("abort", () => { cancelCloseAction(false); }, { once: true });
 
-            window.addEventListener("pointerup", () => { resetCounter(); }, { signal, passive: true });
-            window.addEventListener("dragstart", () => { resetCounter(); }, { signal, passive: true });
-            window.addEventListener("blur", () => { resetCounter(); }, { signal, passive: true });
-
-            if(touchEndSupported.value) {
-                window.addEventListener("touchend", () => { resetCounter(); }, { signal, passive: true });
-                window.addEventListener("touchcancel", () => { resetCounter(); }, { signal, passive: true });
-            } else {
-                window.addEventListener("pointercancel", () => { resetCounter(); }, { signal, passive: true });
-                window.addEventListener("touchend", () => { resetWebpageCover(); }, { signal, capture: false });
-            }
-
-            // This adds the event listener used to start the counter to close the popup.
-            coverRef.value.addEventListener("pointerdown", (event) => { onWebpageCoverPointerDown(event); }, { signal, passive: true });
-        } else {
-            // This sets one event listener to reset the component's event listeners on a pointer down event.
-            window.addEventListener("pointerdown", () => { resetWebpageCover(); }, { signal, capture: false });
-        }
+        window.addEventListener("dragstart", () => { cancelCloseAction(false); }, { signal });
+        window.addEventListener("blur", () => { cancelCloseAction(false); }, { signal });
+        document.addEventListener("visibilitychange", () => { cancelCloseAction(); }, { signal });
     } catch(e) {
         if(import.meta.dev) { console.error(e); }
     } finally {
@@ -132,9 +80,6 @@ async function unmountWebpageCover() {
     try {
         await waitForBoolean(() => { return !(mounting.value); }, 25, 7000);
         await sleep(5);
-
-        setStyles(false);
-        resetCounter();
         if(eventsAbortController != null) { eventsAbortController.abort(); }
     } catch(e) {}
 }
@@ -158,82 +103,98 @@ function closePopup() {
     }
 }
 
-/** This function resets the interval and its counter. */
-function resetCounter() {
-    coverPressed.value = false;
-    counter.value = 0;
-    setStyles(false);
-
-    if(closingAnimationFrame != null) {
-        cancelAnimationFrame(closingAnimationFrame);
-        closingAnimationFrame = null;
-    }
-}
-
 /**
- * This function runs whenever the user holds down their pointer on the Webpage Cover.
- * @param {PointerEvent} event The Pointer Event itself.
+ * This function runs whenever the user starts touching the website.
+ * @param {TouchEvent} event The Touch Event itself.
  */
-function onWebpageCoverPointerDown(event = null) {
-    if(!event || (event.button !== 0) || coverPressed.value) { return; }
+function onWebpageCoverTouchStart(event = null) {
+    if(!event || coverPressed.value || closingPopup.value) { return; }
+    const eventTouches = event?.touches;
+    if(!Boolean(eventTouches) || (eventTouches.length != 1)) { return; }
+
+    /** @type {Element} This is the exact element the user pressed down on for this event. */
+    const elementPressed = event.target;
+    if(!(elementPressed instanceof Element) || Boolean(elementPressed.closest("input"))) { return; }
+
+    const firstTouch = eventTouches.item(0);
+    setCloseIndicatorStyle(0, "0s");
     coverPressed.value = true;
-    counter.value = 0;
-
-    if(closingAnimationFrame != null) { cancelAnimationFrame(closingAnimationFrame); }
-    lastClosingTime = performance.now();
-    closingAnimationFrame = requestAnimationFrame(() => { onAnimationFrameCallback(); });
-    setStyles(true);
+    startY.value = (firstTouch.clientY || styleStore.mouseY);
 }
 
 /**
- * This function sets universal styles that the progress ring needs to be set when active.
- * @param {Boolean} ringActive If true, the ring is active and the styles should be set.
+ * This function runs whenever the user moves their finger on the website.
+ * @param {TouchEvent} event The Touch Event itself.
  */
-function setStyles(ringActive = true) {
-    styleStore.setHideCursorArray(HideCursor.WEBSITE_COVER, ringActive);
-    styleStore.setDisableUserSelectArray(DisableUserSelect.WEBSITE_COVER, ringActive);
+function onWebpageCoverTouchMove(event = null) {
+    if(!event || !coverPressed.value) { return; }
+    const rawSwipePct = ((styleStore.mouseY - startY.value) * styleStore.cssToWindowHeightRatio / MIN_CLOSE_SWIPE_DISTANCE)
+    closeSwipePct.value = clampNumber(rawSwipePct, 0, 1.15);
+
+    if(closingStyleRafId != null) { cancelAnimationFrame(closingStyleRafId); }
+    closingStyleRafId = requestAnimationFrame(() => {
+        setCloseIndicatorStyle(roundNumber(closeSwipePct.value, 3), "0s");
+        closingStyleRafId = null;
+    })
 }
 
-/** This function is ran on an animation frame callback. */
-function onAnimationFrameCallback() {
-    incrementCount();
-    closingAnimationFrame = requestAnimationFrame(() => { onAnimationFrameCallback(); });
+/** This function runs whenever the user stops the closing action. */
+function onWebpageCoverTouchEnd() {
+    if(!coverPressed.value) { return; }
+    coverPressed.value = false;
+
+    if(closeSwipePct.value < 0.95) {
+        cancelCloseAction();
+        return;
+    }
+
+    if(closingStyleRafId != null) { cancelAnimationFrame(closingStyleRafId); }
+    closingStyleRafId = null;
+    sleep(150).then(() => { closePopup(); });
+
+    closingPopup.value = true;
+    const stylesSet = setCloseIndicatorStyle(1, "0.1s");
+    if(stylesSet) { closeIndicatorRef.value.style.boxShadow = "0px 0px 20px 4px var(--vibrant-flame)"; }
 }
 
-/** This function runs to increase the count for closing the open popup. */
-function incrementCount() {
-    if(webData.disableWebCoverEvents) {
-        lastClosingTime = performance.now();
-    } else if(counter.value < FINAL_COUNT) {
-        const currentClosingTime = performance.now();
-        counter.value = (counter.value + (currentClosingTime - lastClosingTime));
-        lastClosingTime = currentClosingTime;
-    } else {
-        resetCounter();
-        closePopup();
+/**
+ * This function cancels the closing action for this component.
+ * @param addTransition If true, this function adds a transition to the close indicator as it disappears.
+ */
+function cancelCloseAction(addTransition = true) {
+    coverPressed.value = false;
+    closeSwipePct.value = 0;
+    startY.value = 0;
+
+    if(closingStyleRafId != null) { cancelAnimationFrame(closingStyleRafId); }
+    closingStyleRafId = null;
+    setCloseIndicatorStyle(0, (addTransition ? "0.15s" : "0s"));
+}
+
+/**
+ * This function sets the style for the close indicator.
+ * @param {Number} swipePct The swipe percent to set it to.
+ * @param {"0s" | "0.15s" | "0.1s"} transition The time for the transition CSS Property.
+ * @returns A boolean on whether it could successfully set the styles.
+ */
+function setCloseIndicatorStyle(swipePct = 0, transition = "0s") {
+    try {
+        const closeIndicatorStyle = closeIndicatorRef.value.style;
+        const opacityNum = ((swipePct < 0.15) ? 0 : clampNumber(((swipePct - 0.25) * 1.2), 0, 1));
+
+        closeIndicatorStyle.setProperty("--indicator-transition", `transform ${transition}, opacity ${transition}, box-shadow ${transition}`);
+        closeIndicatorStyle.setProperty("--indicator-transform", `translateY(${(swipePct * 85) - 60}px)`);
+        closeIndicatorStyle.setProperty("--indicator-icon-transform-rotate", `rotate(${clampNumber(((swipePct * 180) - 180), -180, 10)}deg)`);
+        closeIndicatorStyle.setProperty("--indicator-icon-transform-scale", `scale(${0.85 + (swipePct * 0.3)})`);
+        closeIndicatorStyle.setProperty("--indicator-icon-opacity", String(opacityNum));
+        return true;
+    } catch(e) {
+        return false;
     }
 }
 </script>
 
 <style scoped lang="scss">
-.webpage-cover-progressBar {
-    position: absolute;
-    top: 0px;
-    left: 0px;
-    width: 100%;
-    height: 3px;
-    background-color: black;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    flex-direction: row;
-}
-.webpage-cover-progressBar > .inner {
-    height: 100%;
-    width: 100%;
-    background-color: red;
-}
-
 .webpage-cover-closeMsg {
     cursor: default;
     position: absolute;
@@ -255,66 +216,43 @@ function incrementCount() {
     border-bottom-left-radius: 10px;
     border-bottom-right-radius: 10px;
 }
-.webpage-cover-closeMsg > span {
-    opacity: 1;
-    transition: opacity 0.5s;
-    &.dormant { opacity: 0.25; }
-}
 
-.webpage-cover-progressRing-container {
+.webpage-cover-close-indicator {
+    --edge-length: 32px;
+    --edge-length-half: calc(var(--edge-length) / 2);
+
+    --indicator-transition: transform 0s;
+    --indicator-transform: translateY(-60px);
+    --indicator-icon-transform-rotate: rotate(-180deg);
+    --indicator-icon-transform-scale: 0.75;
+    --indicator-icon-opacity: 0;
+
     position: fixed;
-    top: 0px;
-    left: 0px;
-    width: v-bind(PROGRESS_RING_EDGE_LENGTH_PIXELS);
-    height: v-bind(PROGRESS_RING_EDGE_LENGTH_PIXELS);
-    transform: rotate(-90deg);
+    top: 10px;
+    left: calc(50% - var(--edge-length-half));
+    width: var(--edge-length);
+    height: var(--edge-length);
+    border: 0px solid white;
+    border-radius: 50%;
+    box-shadow: 0px 0px 5px 1px white;
+    background-color: var(--dark-background);
     display: flex;
     justify-content: center;
     align-items: center;
-    cursor: none !important;
-    z-index: 10000;
-    transition: box-shadow 0.25s;
-    border-radius: v-bind(PROGRESS_RING_EDGE_HALF_LENGTH_PIXELS);
-}
+    z-index: 9999;
+    pointer-events: none;
+    touch-action: none;
+    interactivity: inert;
 
-.webpage-cover-progressRing {
-    position: absolute;
-    top: 0px;
-    left: 0px;
-    width: v-bind(PROGRESS_RING_EDGE_LENGTH_PIXELS);
-    height: v-bind(PROGRESS_RING_EDGE_LENGTH_PIXELS);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: black;
-    border-radius: v-bind(PROGRESS_RING_EDGE_HALF_LENGTH_PIXELS);
-    overflow: visible;
+    transform: var(--indicator-transform);
+    opacity: var(--indicator-icon-opacity);
+    transition: var(--indicator-transition);
 }
-.webpage-cover-progressRing-xmark {
-    position: relative;
-    top: 0px;
-    left: 0px;
+.webpage-cover-close-indicator svg {
+    height: var(--edge-length-half);
+    width: var(--edge-length-half);
+    transform: var(--indicator-icon-transform-rotate) var(--indicator-icon-transform-scale);
+    transition: var(--indicator-transition);
     color: red;
-    width: 12px;
-    height: 12px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    --fa-animation-duration: v-bind(FINAL_COUNT_MS);
-}
-
-.webpage-cover-progressRing-track {
-    fill: none;
-    stroke: white;
-    stroke-width: 5;
-    stroke-linecap: round;
-}
-.webpage-cover-progressRing-indicator {
-    fill: none;
-    stroke: red;
-    stroke-width: 5;
-    stroke-linecap: round;
-    stroke-dasharray: v-bind(CIRCUMFERENCE);
-    stroke-dashoffset: v-bind(CIRCUMFERENCE);
 }
 </style>

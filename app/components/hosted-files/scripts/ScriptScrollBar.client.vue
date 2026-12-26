@@ -150,6 +150,7 @@ async function mountScriptScrollbar() {
             window.addEventListener("pointercancel", () => { cancelScrollbarAction(); }, { signal });
             window.addEventListener("dragstart", () => { cancelScrollbarAction(); }, { signal });
             window.addEventListener("blur", () => { cancelScrollbarAction(); }, { signal });
+            document.addEventListener("visibilitychange", () => { cancelScrollbarAction(); }, { signal });
         } else {
             window.addEventListener("pointerdown", () => { resetScriptScrollbar(); }, { signal });
         }
@@ -312,7 +313,7 @@ function onArrowButtonPointerDown(event, type = "up") {
     }, 500);
 }
 
-/** This function is triggered when the user stops holding down a button on the full screen element. */
+/** This function is triggered when an event happens that should stop the curent scrollbar action. */
 function cancelScrollbarAction() {
     mousePressedOnThumb.value = false;
     mousePressedOnArrow.value = 0;
@@ -328,7 +329,7 @@ function cancelScrollbarAction() {
 }
 
 /**
- * On a Pointer Down event, this function lets the user focus on the full screen element so keydown events still work.
+ * On a Pointer Down event, this function lets the user focus on the pre element so keydown events still work.
  * @param {PointerEvent} event The Pointer Down event.
  */
 function focusOnScriptBody(event = null) {

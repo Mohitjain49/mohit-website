@@ -152,6 +152,7 @@ async function mountFsScrollbar() {
             window.addEventListener("pointercancel", () => { cancelScrollbarAction(); }, { signal });
             window.addEventListener("dragstart", () => { cancelScrollbarAction(); }, { signal });
             window.addEventListener("blur", () => { cancelScrollbarAction(); }, { signal });
+            document.addEventListener("visibilitychange", () => { cancelScrollbarAction(); }, { signal });
         } else {
             window.addEventListener("pointerdown", () => { resetFsScrollbarActions(); }, { signal });
         }
@@ -315,7 +316,7 @@ function onArrowButtonPointerDown(event, type = "up") {
     }, 500);
 }
 
-/** This function is triggered when the user stops holding down a button on the full screen element. */
+/** This function is triggered when an event happens that should stop the curent scrollbar action. */
 function cancelScrollbarAction() {
     mousePressedOnThumb.value = false;
     mousePressedOnArrow.value = 0;

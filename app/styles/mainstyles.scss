@@ -101,13 +101,6 @@ body {
     overflow: hidden !important;
     overscroll-behavior: none !important;
 }
-.hide-cursor {
-    @at-root #{chain-selector(&, 6)} {
-        &, & body, & a, & button, & input, & img, & RouterLink {
-            cursor: none !important;
-        }
-    }
-}
 .disable-user-select {
     @at-root #{chain-selector(&, 3)} {
         &, & body, & a, & button, & input, & img, & RouterLink {
