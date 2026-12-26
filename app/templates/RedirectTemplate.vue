@@ -24,3 +24,19 @@ if(linkNotFound) { throw createError({ status: 500, message: "Invalid Link For R
 useHead(getMetaWithLink(usuableTitle, props.link, usuableDesc));
 onAfterMounted(() => { window.location.replace(props.link); });
 </script>
+
+<style lang="scss" scoped>
+.redirect-statement {
+    width: calc(100% - 24px);
+    height: calc(var(--true-100vh-safe) - 115px);
+    padding: 25px 12px 0px 12px;
+    font-size: get-bounded-fluid-width(25px, 15px, 700px);
+    font-family: 'Lexend', 'Roboto', sans-serif;
+    color: var(--website-text);
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+</style>

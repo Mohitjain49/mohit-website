@@ -38,7 +38,7 @@ const closingPopup = ref(false);
 const startY = ref(0);
 const closeSwipePct = ref(0);
 
-const webpageCoverStyle = computed(() => { return { zIndex: props.zIndex, touchAction: "none" }});
+const webpageCoverStyle = computed(() => { return { zIndex: props.zIndex }});
 const closeMsgStyle = computed(() => { return { opacity: clampNumber((1 - closeSwipePct.value), 0, 1) }});
 
 // This sets and unsets the necessary event listeners for this component.
@@ -89,12 +89,6 @@ async function unmountWebpageCover() {
         cancelCloseAction(false);
         if(eventsAbortController != null) { eventsAbortController.abort(); }
     } catch(e) {}
-}
-
-/** This function resets the component's event listeners. */
-async function resetWebpageCover() {
-    await unmountWebpageCover();
-    await mountWebpageCover();
 }
 
 /** This closes any active popup that is on the screen at the moment. */
@@ -190,7 +184,7 @@ function setCloseIndicatorStyle(swipePct = 0, transition = "0s") {
         const opacityNum = ((swipePct < 0.15) ? 0 : clampNumber(((swipePct - 0.25) * 1.2), 0, 1));
 
         closeIndicatorStyle.setProperty("--indicator-transition", `transform ${transition}, opacity ${transition}, box-shadow ${transition}`);
-        closeIndicatorStyle.setProperty("--indicator-transform", `translateY(${(swipePct * 85) - 60}px)`);
+        closeIndicatorStyle.setProperty("--indicator-transform", `translateY(${(swipePct * 70) - 60}px)`);
         closeIndicatorStyle.setProperty("--indicator-icon-transform-rotate", `rotate(${clampNumber(((swipePct * 180) - 180), -180, 10)}deg)`);
         closeIndicatorStyle.setProperty("--indicator-icon-transform-scale", `scale(${0.7 + (swipePct * 0.45)})`);
         closeIndicatorStyle.setProperty("--indicator-icon-opacity", String(opacityNum));
@@ -202,6 +196,19 @@ function setCloseIndicatorStyle(swipePct = 0, transition = "0s") {
 </script>
 
 <style scoped lang="scss">
+.webpage-cover {
+    margin: 0;
+    padding: 0;
+    position: fixed;
+    height: 100%;
+    width: 100%;
+    min-width: 0px;
+    top: 0;
+    left: 0;
+    z-index: 500;
+    background: rgba(0, 0, 0, 0.95);
+    overflow: hidden;
+}
 .webpage-cover-closeMsg {
     cursor: default;
     position: absolute;
@@ -235,7 +242,7 @@ function setCloseIndicatorStyle(swipePct = 0, transition = "0s") {
     --indicator-icon-opacity: 0;
 
     position: fixed;
-    top: 10px;
+    top: 8px;
     left: calc(50% - var(--edge-length-half));
     width: var(--edge-length);
     height: var(--edge-length);

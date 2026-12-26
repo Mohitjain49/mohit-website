@@ -179,9 +179,9 @@ button {
     text-align: center;
 }
 
-.fa-flip {
-    --fa-animation-duration: 1s;
-}
+.fa-flip { --fa-animation-duration: 1s !important; }
+.animate__slowLess { --animate-duration: 1.5s !important; }
+
 .fullscreen-noOverflow:fullscreen {
     width: 100% !important;
     padding-right: 0px !important;
@@ -190,19 +190,6 @@ button {
     width: 100px !important;
     height: 100px !important;
     color: var(--blue-two) !important;
-}
-
-.webpage-cover {
-    margin: 0;
-    padding: 0;
-    position: fixed;
-    height: 100%;
-    width: 100%;
-    min-width: 0px;
-    top: 0;
-    left: 0;
-    z-index: 500;
-    background: rgba(0, 0, 0, 0.95);
 }
 #invisible-css-layout {
     position: fixed;
@@ -216,25 +203,9 @@ button {
     z-index: -1;
 }
 
-.animate__slowLess { --animate-duration: 1.5s !important; }
 @include dynamic-less-equal-width-rule-noScopedBlock(375) {
     body, & { overflow-x: auto; }
 }
-
-.redirect-statement {
-    width: calc(100% - 24px);
-    height: calc(var(--true-100vh-safe) - 115px);
-    padding: 25px 12px 0px 12px;
-    font-size: get-bounded-fluid-width(25px, 15px, 700px);
-    font-family: 'Lexend', 'Roboto', sans-serif;
-    color: var(--website-text);
-    text-align: center;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-}
-
 @mixin mohit-fade-leaveTo() {
     opacity: 0;
     user-select: none;
