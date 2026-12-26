@@ -73,7 +73,6 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     /** This returns true when the website data store is shown to be fully mounted. */
     const fullyMounted = computed(() => { return (mounted.value >= 2); });
     const compassMenuMounted = computed(() => { return (compassMenuAvailable.value && fullyMounted.value); });
-    const disableWebCoverEvents = computed(() => { return (sharePopupOpening.value || sharePopupLoading.value || menuChangeFresh.value); });
     const useWebpageCover = computed(() => { return (showSharePopupImmediate.value || sharePopupToMenu.value || showWebpageCoverForMenu.value); });
 
     /** This returns an integer representing the "Mode" of the website menu, altering its transitions and behaviors. */
@@ -551,8 +550,8 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         }
     }
 
-    return { mounted, fullyMounted, websiteMenuMode, websiteMenuTransition, showWebpageCoverForMenu, navFooterPresent, compassMenuAvailable,
-        disableWebCoverEvents, parsedUserAgent, onAppleOS, copySupported, copyTextSupported, copyImageSupported, compassMenuMounted,
+    return { mounted, fullyMounted, websiteMenuMode, websiteMenuTransition, showWebpageCoverForMenu, navFooterPresent,
+        parsedUserAgent, onAppleOS, copySupported, copyTextSupported, copyImageSupported, compassMenuMounted, compassMenuAvailable,
         copySvgSupported, saveAsSupported, shareSupported, touchEndSupported, pointerEventsSupported, menuOpen, noMenuOpen,
         navMenuOpen, compassMenuOpen, documentMenuOpen, scriptsMenuOpen, resumeMenuOpen, documentMetadataMenuOpen, menuChangeFresh,
         sharePopupToMenu, showSharePopup, showSharePopupImmediate, sharePopupClosing, sharePopupOpening, sharePopupLoading,

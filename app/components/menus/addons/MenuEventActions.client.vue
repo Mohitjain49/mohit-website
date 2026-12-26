@@ -507,7 +507,7 @@ function scrollWebMenuOnMouseMove() {
  * @param {WheelEvent} event The wheel event.
  */
 function onScrollBarWheel(event = null) {
-    if(!event || scrollStore.lockScroll) { return; }
+    if(!event || webData.checkActionCtrlOrMeta(event, true) || scrollStore.lockScroll) { return; }
     if(checkContentsNotRecorded() || scrollbarThumbPressed.value) { return; }
 
     const deltaY = event?.deltaY;

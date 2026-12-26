@@ -347,7 +347,7 @@ function focusOnFsElement(event = null) {
  * @param {WheelEvent} event The event fired by the user action.
  */
 function onScrollBarWheel(event = null) {
-    if(!event || scrollStore.lockScroll || onTouchScreen.value) { return; }
+    if(!event || webData.checkActionCtrlOrMeta(event, true) || scrollStore.lockScroll || onTouchScreen.value) { return; }
     if(checkFsElementNotRecorded() || mousePressedOnThumb.value || (mousePressedOnArrow.value != 0)) { return; }
 
     const deltaY = event?.deltaY;

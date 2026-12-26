@@ -1,7 +1,7 @@
 <template>
 <div ref="mohit-website-cover" class="webpage-cover" :style="webpageCoverStyle">
     <Transition name="fade-transition" appear>
-        <div v-if="styleStore.onTouchScreen" class="webpage-cover-closeMsg">
+        <div v-if="(mounted && (styleStore.onTouchScreen || coverPressed))" :style="closeMsgStyle" class="webpage-cover-closeMsg">
             {{ (webData.showSharePopupImmediate ? 'Swipe Down To Close The Share Popup' : 'Swipe Vertically To Close The Menu') }}
         </div>
     </Transition>
@@ -32,11 +32,14 @@ const props = defineProps({
 });
 
 const mounting = ref(false);
+const mounted = ref(false);
 const coverPressed = ref(false);
 const closingPopup = ref(false);
 const startY = ref(0);
 const closeSwipePct = ref(0);
+
 const webpageCoverStyle = computed(() => { return { zIndex: props.zIndex, touchAction: "none" }});
+const closeMsgStyle = computed(() => { return { opacity: clampNumber((1 - closeSwipePct.value), 0, 1) }});
 
 // This sets and unsets the necessary event listeners for this component.
 onMounted(async () => { await mountWebpageCover(); });
@@ -59,15 +62,16 @@ async function mountWebpageCover() {
         window.addEventListener("touchstart", (event) => { onWebpageCoverTouchStart(event); }, { signal });
         window.addEventListener("touchmove", (event) => { onWebpageCoverTouchMove(event); }, { signal });
         window.addEventListener("touchend", () => { onWebpageCoverTouchEnd(); }, { signal });
+
         window.addEventListener("touchcancel", () => { cancelCloseAction(); }, { signal });
-    
         window.addEventListener("mohit-multiple-touches", () => { cancelCloseAction(); }, { signal });
-        window.addEventListener("mohit-touchScreen-change", () => { resetWebpageCover(); }, { signal });
-        signal.addEventListener("abort", () => { cancelCloseAction(false); }, { once: true });
 
         window.addEventListener("dragstart", () => { cancelCloseAction(false); }, { signal });
         window.addEventListener("blur", () => { cancelCloseAction(false); }, { signal });
         document.addEventListener("visibilitychange", () => { cancelCloseAction(); }, { signal });
+
+        // This indicates that the webpage cover is fully mounted.
+        mounted.value = true;
     } catch(e) {
         if(import.meta.dev) { console.error(e); }
     } finally {
@@ -80,6 +84,9 @@ async function unmountWebpageCover() {
     try {
         await waitForBoolean(() => { return !(mounting.value); }, 25, 7000);
         await sleep(5);
+
+        mounted.value = false;
+        cancelCloseAction(false);
         if(eventsAbortController != null) { eventsAbortController.abort(); }
     } catch(e) {}
 }
@@ -185,7 +192,7 @@ function setCloseIndicatorStyle(swipePct = 0, transition = "0s") {
         closeIndicatorStyle.setProperty("--indicator-transition", `transform ${transition}, opacity ${transition}, box-shadow ${transition}`);
         closeIndicatorStyle.setProperty("--indicator-transform", `translateY(${(swipePct * 85) - 60}px)`);
         closeIndicatorStyle.setProperty("--indicator-icon-transform-rotate", `rotate(${clampNumber(((swipePct * 180) - 180), -180, 10)}deg)`);
-        closeIndicatorStyle.setProperty("--indicator-icon-transform-scale", `scale(${0.85 + (swipePct * 0.3)})`);
+        closeIndicatorStyle.setProperty("--indicator-icon-transform-scale", `scale(${0.7 + (swipePct * 0.45)})`);
         closeIndicatorStyle.setProperty("--indicator-icon-opacity", String(opacityNum));
         return true;
     } catch(e) {
@@ -211,7 +218,7 @@ function setCloseIndicatorStyle(swipePct = 0, transition = "0s") {
     padding: 5px 0px;
     font-family: 'Lexend', sans-serif;
     font-weight: bold;
-    font-size: 14px;
+    font-size: 12px;
     background-color: rgba(255, 255, 255, 0.1);
     border-bottom-left-radius: 10px;
     border-bottom-right-radius: 10px;

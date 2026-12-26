@@ -334,6 +334,12 @@ async function mountSharePopup() {
         if(webData.sharePopupLoading) { return; }
         webData.sharePopupLoading = true;
 
+        try {
+            const placeholderImage = new Image();
+            placeholderImage.src = placeholder_qrcode;
+            await placeholderImage.decode();
+        } catch(e) {}
+
         await nextTick();
         webData.sharePopupOpening = true;
         showMainPopup.value = true;
@@ -962,27 +968,25 @@ function setLinkTextScrollbar(forceDiffStatus = false) {
 </script>
 
 <style lang="scss">
-$share-popup-edge: 600px;
-$min-viewport-edge-for-share-popup: 680px;
-
 html {
     --mohit-share-popup-scale: min(
         1,
-        calc(var(--true-100vw-safe) / (#{$min-viewport-edge-for-share-popup})),
-        calc(var(--true-100vh-safe) / (#{$min-viewport-edge-for-share-popup}))
+        calc(var(--true-100vw-safe) / 640px),
+        calc(var(--true-100vh-safe) / 700px)
     ) !important;
 }
 
 .qrcode-mainPopup {
     position: fixed;
-    top: calc((100% - #{$share-popup-edge}) / 2);
-    left: calc((100% - #{$share-popup-edge}) / 2);
+    --mohit-share-popup-edge: 600px;
+    top: calc((100% - var(--mohit-share-popup-edge)) / 2);
+    left: calc((100% - var(--mohit-share-popup-edge)) / 2);
     display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: column;
     overflow: visible;
-    width: #{$share-popup-edge};
+    width: var(--mohit-share-popup-edge);
     height: auto;
     aspect-ratio: 1 / 1;
     scale: var(--mohit-share-popup-scale, 1);

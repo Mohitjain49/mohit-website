@@ -344,7 +344,7 @@ function focusOnScriptBody(event = null) {
  * @param {WheelEvent} event The event fired by the user action.
  */
 function onScriptScrollbarWheel(event = null) {
-    if(!event || scrollStore.lockScroll || styleStore.onTouchScreen) { return; }
+    if(!event || webData.checkActionCtrlOrMeta(event, true) || scrollStore.lockScroll || styleStore.onTouchScreen) { return; }
     if(checkPreElementNotRecorded() || mousePressedOnThumb.value || (mousePressedOnArrow.value != 0)) { return; }
 
     const deltaY = event?.deltaY;
