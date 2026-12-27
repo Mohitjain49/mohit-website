@@ -6,8 +6,9 @@ import { addComponent } from "@nuxt/kit";
 import { imagetools } from "vite-imagetools";
 import type { Plugin } from "vite";
 
-// import pwaConfig from "./pwa.config";
 import usePageTemplates from "./page-templates.config";
+import editGeneratedPrerenderContent from "./prerender-generate.config";
+// import pwaConfig from "./pwa.config";
 
 /** This is my website's version number. */
 const VERSION_NUMBER: string = (JSON.parse(readFileSync("./package.json", "utf8")).version || "4.0.0");
@@ -47,7 +48,7 @@ const SITEMAP_EXCLUDED_ROUTES = [
 const TS_TYPES = [
     '@types/node', '@types/validator', '@types/lodash-es',
     '@types/google.picker', '@types/google.accounts', '@types/gapi',
-    '@types/wicg-file-system-access'
+    '@types/wicg-file-system-access', '@types/jsdom'
 ];
 
 /** This function prevents any auto-scrolling before the website's internal JS can kick in. */
@@ -156,7 +157,8 @@ export default defineNuxtConfig({
     nitro: {
         static: true,
         prerender: { concurrency: 1 },
-        preset: "static"
+        preset: "static",
+        hooks: { "prerender:generate"(route) { editGeneratedPrerenderContent(route); }}
     },
     fonts: {
         families: [
@@ -168,9 +170,9 @@ export default defineNuxtConfig({
 
     routeRules: { '/**': { appLayout: false }},
     router: { options: { sensitive: true }},
+    vitalizer: { disablePrefetchLinks: true, disablePreloadLinks: false },
 
     features: { inlineStyles: (id?: string) => { return inlineStylesCallback(id); }},
-    vitalizer: { disablePrefetchLinks: true, disablePreloadLinks: false },
     hooks: { 'pages:extend'(pages) { usePageTemplates(pages); }},
     site: { url: PERSONAL_MAIN_WEBSITE, name: "Mohit Jain | My Portfolio" },
     sitemap: {

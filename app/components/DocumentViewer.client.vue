@@ -2,7 +2,7 @@
 <main id="mohit-hosted-document-page" ref="document-viewer-webpage">
     <div class="pdf-doc-mohit-container">
         <DocumentTopBar />
-        <div class="pdf-page-innerContainer" v-for="page in docPages" :id="('page_' + page.num)" :page-num="page.num" ref="pageRefs">
+        <div class="pdf-page-innerContainer" v-for="page in docPages" :id="('page_' + page.num)" :[CUSTOM_PARENT_PAGE_NUMBER_ATTRIBUTE]="page.num" ref="pageRefs">
             <div v-if="!documentStore.docLoaded" class="pdf-doc-loadingCover">
                 <FontAwesomeIcon icon="fa-spinner" spin-pulse />
             </div>
@@ -47,7 +47,7 @@ const CUSTOM_PDFJS_DEST_ATTRIBUTE = "mohit-data-pdfjs-dest";
 const CUSTOM_PDFJS_PAGE_NUMBER_ATTRIBUTE = "mohit-data-pdfjs-page-number";
 const CUSTOM_PDFJS_RAW_WIDTH_ATTRIBUTE = "mohit-pdfjs-raw-width";
 const CUSTOM_PDFJS_RAW_HEIGHT_ATTRIBUTE = "mohit-pdfjs-raw-height";
-const CUSTOM_PARENT_PAGE_NUMBER_ATTRIBUTE = "page-num";
+const CUSTOM_PARENT_PAGE_NUMBER_ATTRIBUTE = "data-mohit-page-num";
 
 var renderAbortController = new AbortController();
 var eventAbortController = new AbortController();

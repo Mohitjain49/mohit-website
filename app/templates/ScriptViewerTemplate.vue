@@ -7,7 +7,7 @@
     <div class="hosted-script-fs-padding" v-if="fullScreenSet"></div>
     <div id="mohit-main-script" :class="['mohit-main-script', (webData.fullyMounted ? 'client-mode' : '')]">
         <ScriptTopBar />
-        <ScriptCodeHtml :index="props.index" />
+        <ScriptCodeHtml ref="hosted-script-webpage-body" :index="props.index" />
         <HostedFileBottomBar v-if="fullScreenSet" />
     </div>
 
@@ -24,12 +24,12 @@
         <WebCover v-if="webData.useWebpageCover" :zIndex="500" />
     </template>
 
-    <template v-if="webData.fullyMounted">
+    <template v-if="webpageMounted">
         <ScriptLineOptions />
-        <ScriptsMenu />
         <ScriptScrollBar />
     </template>
 
+    <ScriptsMenu v-if="webData.fullyMounted" />
     <WebFooter v-if="!fullScreenSet" />
     <ParticlesBackground :particles-options="CODE_ICON_BACKGROUND" />
 </main>
@@ -42,15 +42,16 @@ const fullScreenSet = getFullScreenSet();
 
 const props = defineProps({ index: { type: Number, required: true } });
 const webpageRef = useTemplateRef('hosted-script-webpage');
+const webpageBodyRef = useTemplateRef('hosted-script-webpage-body');
+const webpageMounted = ref(false);
 
-onAfterMounted(() => { scriptsStore.mountScriptPage(); });
-onBeforeUnmount(() => { scriptsStore.unmountScriptPage(); });
-
-/** This determines if the Full Screen Web Cover should be visible or not. */
-const showFsWebCover = computed(() => {
-    if(!fullScreenSet.value) { return false; }
-    return ((Math.floor(webData.menuOpen) == SCRIPTS_MENU) || webData.showSharePopupImmediate || webData.sharePopupToMenu);
+onAfterMounted(async () => {
+    await webpageBodyRef.value?.refresh();
+    await nextTick();
+    await scriptsStore.mountScriptPage();
+    webpageMounted.value = true;
 });
+onBeforeUnmount(() => { scriptsStore.unmountScriptPage(); });
 
 const PAGE_METADATA = [
     {

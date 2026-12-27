@@ -334,9 +334,7 @@ export const useScriptsStore = defineStore("scripts-store", () => {
                     const element = lineButtons.item(i);
                     if(!element) { continue; }
 
-                    const lineNum = Number(element.getAttribute("line-number"));
-                    if(isNaN(lineNum)) { continue; }
-
+                    const lineNum = Number(element.getAttribute("data-mohit-code-line-number"));
                     element.addEventListener("click", (event) => { openLineOptionsMenu(event, lineNum); }, { signal });
                     element.addEventListener("contextmenu", (event) => { openLineOptionsMenu(event, lineNum); }, { signal });
                     element.addEventListener("keydown", (event) => { onLineNumberKeydown(event, lineNum); }, { signal });
@@ -524,7 +522,7 @@ export const useScriptsStore = defineStore("scripts-store", () => {
             const element = getLineElement(lineOptions.value.num);
             if(element == null) { throw new Error("Element Not Found"); }
 
-            await navigator.clipboard.writeText(element.getAttribute("mohit-code-as-" + attribute));
+            await navigator.clipboard.writeText(element.getAttribute("data-mohit-code-as-" + attribute));
             lineOptions.value.copyStatus = 2;
         } catch(e) {
             lineOptions.value.copyStatus = 3;
@@ -544,7 +542,7 @@ export const useScriptsStore = defineStore("scripts-store", () => {
     function shareLinePermalink(lineNum = 0) {
         if(!checkLineNumber(lineNum)) { lineNum = lineOptions.value.num; }
         const element = getLineElement(lineNum);
-        if(element != null) { webData.setQRCodePopup(element.getAttribute("mohit-code-as-link")); }
+        if(element != null) { webData.setQRCodePopup(element.getAttribute("data-mohit-code-as-link")); }
     }
 
     /**

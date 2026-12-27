@@ -68,8 +68,8 @@ function transformCodeLine(addClassToHast, node, lineNum, path) {
     const originalChildren = node.children;
 
     node.properties['id'] = ("L" + String(lineNum));
-    node.properties['mohit-code-as-text'] = extractTextFromLine(originalChildren);
-    node.properties['mohit-code-as-link'] = (PERSONAL_WEBSITE_LINK + path.substring(1) + "/#L" + String(lineNum));
+    node.properties['data-mohit-code-as-text'] = extractTextFromLine(originalChildren);
+    node.properties['data-mohit-code-as-link'] = (PERSONAL_WEBSITE_LINK + path.substring(1) + "/#L" + String(lineNum));
 
     node.children = [{
         type: 'element',
@@ -89,7 +89,7 @@ function transformCodeLine(addClassToHast, node, lineNum, path) {
                 properties: {
                     className: "mohit-scriptPage-code-lineNum-innerButton",
                     title: "See Options for Line " + String(lineNum) + " Of This Code Script.",
-                    "line-number": String(lineNum)
+                    dataMohitCodeLineNumber: String(lineNum)
                 },
                 children: [
                     { type: "text", value: String(lineNum) },
