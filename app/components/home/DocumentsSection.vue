@@ -25,12 +25,15 @@ const DOCUMENT_TABS = [
 
 const NUM_DOCUMENT_TABS = DOCUMENT_TABS.length;
 const tabRefs = ref([]);
-const documentsText = ref(null);
+
+const documentsText = useTemplateRef('documents-text');
+const titleSection = useTemplateRef('documents-title-section');
+const descSection = useTemplateRef('documents-desc-section');
 
 useIntersectionObserver(documentsText, ([{ isIntersecting }]) => {
     if(getCssInnerWidth() <= 450) { return; }
-    setHomeTabAnimation(document.getElementById('documents-section-title'), true, isIntersecting);
-    setHomeTabAnimation(document.getElementById('documents-section-desc'), true, isIntersecting);
+    setHomeTabAnimation(titleSection.value, true, isIntersecting);
+    setHomeTabAnimation(descSection.value, true, isIntersecting);
 });
 useIntersectionObserver(tabRefs, (entry) => {
     for(let i = 0; i < entry.length; i++) {
@@ -44,9 +47,9 @@ useIntersectionObserver(tabRefs, (entry) => {
 
 <template>
 <div id="documents" class="documents-section">
-    <div class="documents-section-mainText" ref="documentsText">
-        <div id="documents-section-title"> My Docs </div>
-        <p id="documents-section-desc">
+    <div class="documents-section-mainText" ref="documents-text">
+        <h1 id="documents-section-title" ref="documents-title-section"> My Docs </h1>
+        <p id="documents-section-desc" ref="documents-desc-section">
             These are a few documents I have put together that help showcase my professional expertise. 
             Whether you are here to take a quick look or want to keep a copy for yourself, feel free to grab whatever helps you out!
         </p>

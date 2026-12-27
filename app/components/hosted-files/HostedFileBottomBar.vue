@@ -16,7 +16,7 @@
     </div>
 
     <div class="mohit-hostedFile-bottom-sideSection">
-        <button @click="openWebsiteMenu()" :title="fileOptionsTitle" :style="getColorStyles('var(--website-light-text)')" v-pulse-loop>
+        <button class="largeSvg light" @click="openWebsiteMenu()" :title="fileOptionsTitle" v-pulse-loop>
             <FontAwesomeIcon :icon="(onDocumentRoute ? 'fa-file-pdf' : 'fa-file-export')" />
         </button>
         <RouterLink :to="routePath" v-if="!wholeFileInView" title="Scroll To The Top" v-pulse-loop>
@@ -104,8 +104,22 @@ function openWebsiteMenu() {
     scale: 1.1;
     background-color: black;
 }
+
 .mohit-hostedFile-bottom button.yellow, .mohit-hostedFile-bottom a.yellow {
     color: var(--lightning-yellow);
     border-color: var(--lightning-yellow);
+}
+.mohit-hostedFile-bottom button.light, .mohit-hostedFile-bottom a.light {
+    color: var(--website-light-text);
+    border-color: var(--website-light-text);
+}
+
+.mohit-hostedFile-bottom button > svg, .mohit-hostedFile-bottom a > svg {
+    width: 12px;
+    height: 12px;
+}
+.mohit-hostedFile-bottom button.largeSvg > svg, .mohit-hostedFile-bottom a.largeSvg > svg {
+    width: 14px;
+    height: 14px;
 }
 </style>

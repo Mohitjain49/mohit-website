@@ -321,9 +321,6 @@ export const useStyleStore = defineStore("style-store", () => {
         if(!event || !validateClientMode()) { return; }
         const newStatus = Boolean(event.matches);
         onTouchScreen.value = newStatus;
-
-        // This fires an event when the touch screen status changes so components can use them to reset their actions.
-        window.dispatchEvent(new CustomEvent("mohit-touchScreen-change", { cancelable: false }));
         
         if(newStatus) {
             document.documentElement.classList.add(TOUCH_SCREEN_CLASS);

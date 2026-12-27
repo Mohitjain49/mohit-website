@@ -126,9 +126,9 @@
                         </button>
                     </div>
 
-                    <button @click="openSocialQrcode(social.link)" class="social-tab-qrcodeBtn" title="Get QR Code">
-                        <font-awesome-icon icon="fa-qrcode" />
-                    </button>
+                    <AnimatedIconButton class="social-tab-qrcodeBtn" title="See QR Code" :faIcon="'fa-qrcode'"
+                        :handleClick="() => { openSocialQrcode(social.link); }"
+                    />
                 </div>
             </div>
         </div>
