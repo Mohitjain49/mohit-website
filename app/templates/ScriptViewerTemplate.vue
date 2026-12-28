@@ -24,7 +24,7 @@
         <WebCover v-if="webData.useWebpageCover" :zIndex="500" />
     </template>
 
-    <template v-if="webpageMounted">
+    <template v-if="(webpageMounted && webData.fullyMounted)">
         <ScriptLineOptions />
         <ScriptScrollBar />
     </template>

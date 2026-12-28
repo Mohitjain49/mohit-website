@@ -164,7 +164,7 @@
 </template>
 
 <script setup>
-import placeholder_qrcode from "~/assets/css-inlined/Mohit_Website_QRCode.png?inline&format=png&quality=10";
+import placeholder_qrcode from "~/assets/css-inlined/Placeholder_QR_Code.png?inline&format=png&quality=10";
 
 import QRCodeStyling from 'qr-code-styling';
 import ParsePhoneNumber from 'libphonenumber-js';
@@ -333,12 +333,6 @@ async function mountSharePopup() {
     try {
         if(webData.sharePopupLoading) { return; }
         webData.sharePopupLoading = true;
-
-        try {
-            const placeholderImage = new Image();
-            placeholderImage.src = placeholder_qrcode;
-            await placeholderImage.decode();
-        } catch(e) {}
 
         await nextTick();
         webData.sharePopupOpening = true;
@@ -511,6 +505,7 @@ async function setQRCodeLink() {
     // This appends the newly created QR Code.
     showPlaceholderQrcode.value = false;
     qrcode.value.append(qrcodeContainerRef.value);
+    await waitTwoFrames();
 
     try {
         deleteCurrentQrcodeURL();

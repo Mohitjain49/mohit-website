@@ -21,7 +21,7 @@ const particlesOptionsCopy = shallowRef(null);
 const props = defineProps({ particlesOptions: { type: Object, required: true } });
 
 particlesOptionsCopy.value = props.particlesOptions;
-var eventsAbortController = new AbortController();
+var componentAbortController = new AbortController();
 var resizeTimeout = null;
 
 const { useWebpageCover } = storeToRefs(useWebsiteDataStore());
@@ -35,6 +35,9 @@ const particlesHalved = ref(false);
 
 /** This function can have a function wait till the particles are loaded before executing its capabilities. */
 async function waitForParticles() { await waitForBoolean(() => { return particlesLoaded.value; }, 50, 10000); }
+
+/** This function returns whether the component has been aborted. */
+function checkComponentAborted() { return Boolean(componentAbortController?.signal?.aborted); }
 
 /**
  * This function runs when the particles are fully loaded on the webpage.
@@ -92,7 +95,7 @@ async function resetParticles() {
  */
 async function setAllParticlesSettings(mounting = true) {
     if(mounting) {
-        const signal = eventsAbortController.signal;
+        const signal = componentAbortController.signal;
         window.addEventListener("animation-resize", () => { resetParticlesOnResize(); }, { signal });
         document.addEventListener("visibilitychange", () => { onWebpageVisibilityChange(); }, { signal });
     } else {
@@ -102,8 +105,12 @@ async function setAllParticlesSettings(mounting = true) {
         particlesHalved.value = false;
     }
 
+    if(checkComponentAborted()) { return; }
     await Promise.all([onBatterySupportedStatusChange(false), setParticlesDensity()]);
     preliminaryChecksPassed.value = true;
+
+    if(checkComponentAborted()) { return; }
+    await nextTick();
     await onWebpageVisibilityChange();
 }
 
@@ -177,9 +184,8 @@ onAfterMounted(async() => { await setAllParticlesSettings(true); });
 // This destroys the particles container before unmounting the component.
 onBeforeUnmount(() => {
     if(tsparticlesContainer.value != null) { tsparticlesContainer.value.destroy(true); }
-    if(eventsAbortController != null) { eventsAbortController.abort(); }
-    eventsAbortController = null;
     sleep(1000).then(() => { particlesOptionsCopy.value = null; });
+    if(componentAbortController != null) { componentAbortController.abort(); }
 });
 
 watch(() => props.particlesOptions, () => { setAllParticlesSettings(false); }, { immediate: false });
