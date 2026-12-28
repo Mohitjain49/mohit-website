@@ -29,6 +29,7 @@
         "docker:start": "docker run --env-file .env --env PORT=5700 --env DOCKER_SCRIPT=true -p 5700:5700 --name mohit_website_main_docker_container mohit_website",
         "docker:stop": "docker stop mohit_website_main_docker_container",
         "docker:rm": "docker rm mohit_website_main_docker_container",
+        "cloudflare:build": "npm install -g npm@11.15.0 && npm ci && npm run build",
         "test": "npx jest"
     },
     "dependencies": {
