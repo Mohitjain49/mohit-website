@@ -9,7 +9,7 @@
 </Transition>
 
 <div v-show="fsScrollable" :class="mainScrollbarClasses" ref="fs-scrollbar-container">
-    <button ref="fs-scrollbar-top-button" :class="topArrowClasses" no-sound>
+    <button ref="fs-scrollbar-top-button" :class="topArrowClasses" data-mohit-no-sound>
         <FontAwesomeIcon icon="fa-play" :rotation="'270'" />
     </button>
     <div ref="fs-scrollbar-main-body" class="mohit-scrollBar-body">
@@ -17,7 +17,7 @@
             <div :class="thumbClasses"></div>
         </div>
     </div>
-    <button ref="fs-scrollbar-bottom-button" :class="bottomArrowClasses" no-sound>
+    <button ref="fs-scrollbar-bottom-button" :class="bottomArrowClasses" data-mohit-no-sound>
         <FontAwesomeIcon icon="fa-play" :rotation="'90'" />
     </button>
 </div>

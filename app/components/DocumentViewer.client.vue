@@ -43,10 +43,10 @@
 <script setup>
 const PDFJS_SCALE_CSS_PROPERTY = "--total-scale-factor";
 const CUSTOM_ANNOTATION_HTML_CLASS = "mohit-pdf-linkAnnotation";
-const CUSTOM_PDFJS_DEST_ATTRIBUTE = "mohit-data-pdfjs-dest";
-const CUSTOM_PDFJS_PAGE_NUMBER_ATTRIBUTE = "mohit-data-pdfjs-page-number";
-const CUSTOM_PDFJS_RAW_WIDTH_ATTRIBUTE = "mohit-pdfjs-raw-width";
-const CUSTOM_PDFJS_RAW_HEIGHT_ATTRIBUTE = "mohit-pdfjs-raw-height";
+const CUSTOM_PDFJS_DEST_ATTRIBUTE = "data-mohit-pdfjs-dest";
+const CUSTOM_PDFJS_PAGE_NUMBER_ATTRIBUTE = "data-mohit-pdfjs-page-number";
+const CUSTOM_PDFJS_RAW_WIDTH_ATTRIBUTE = "data-mohit-pdfjs-raw-width";
+const CUSTOM_PDFJS_RAW_HEIGHT_ATTRIBUTE = "data-mohit-pdfjs-raw-height";
 const CUSTOM_PARENT_PAGE_NUMBER_ATTRIBUTE = "data-mohit-page-num";
 
 var renderAbortController = new AbortController();

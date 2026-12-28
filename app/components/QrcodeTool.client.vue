@@ -151,7 +151,7 @@
 
             <AnimatedIconButton :faIcon="webMenuButtonIcon" title="Open Website Menu"
                 :class="['qrcode-mainPopup-btn', 'light', (webMenuButtonDisabled ? NO_ACTION_CLASS : '')]"
-                :handleClick="() => { openWebsiteMenu(); }" no-sound
+                :handleClick="() => { openWebsiteMenu(); }" data-mohit-no-sound
             />
         </div>
 

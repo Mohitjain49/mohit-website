@@ -79,9 +79,9 @@ const CONTACT_DROPDOWN_ID = "start-contact-dropdown";
 const CONTACT_DROPDOWN_SHARE_ID = "start-contact-dropdown-share";
 
 const MAIN_CONTACT_BUTTONS_CLASS = "mohit-start-buttonRow-contact-button";
-const CONTACT_BUTTON_ID_ATTRIBUTE = "mohit-contact-id";
-const CONTACT_BUTTON_LINK_ATTRIBUTE = "mohit-contact-link";
-const CONTACT_BUTTON_INDEX_ATTRIBUTE = "mohit-contact-array-index";
+const CONTACT_BUTTON_ID_ATTRIBUTE = "data-mohit-contact-id";
+const CONTACT_BUTTON_LINK_ATTRIBUTE = "data-mohit-contact-link";
+const CONTACT_BUTTON_INDEX_ATTRIBUTE = "data-mohit-contact-array-index";
 
 /** @type {AbortController} This abort controller manages all the events for this component. */
 var abortController = null;
@@ -264,7 +264,7 @@ function onContactBtnKeydown(event) {
         } else if(key === "arrowleft" || key === "a") {
             buttonFocusNumber = ((buttonAttributes.index <= 0) ? (SOCIALS_START.length - 1) : (buttonAttributes.index - 1));
         } else if(key === "arrowright" || key === "d") {
-            buttonFocusNumber = ((buttonAttributes.index >= 3) ? 0 : (buttonAttributes.index + 1));
+            buttonFocusNumber = ((buttonAttributes.index >= (SOCIALS_START.length - 1)) ? 0 : (buttonAttributes.index + 1));
         }
 
         if(buttonFocusNumber > -1) {

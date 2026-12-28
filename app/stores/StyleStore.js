@@ -16,6 +16,21 @@ export const useStyleStore = defineStore("style-store", () => {
     const TOUCH_SCREEN_CLASS = "mohit-touchScreen";
     const BREAKPOINTS_JS_CLASS = "js__breakpoints__active";
 
+    const LESS_EQUAL_WIDTH_BREAKPOINT_PREFIX = "data-less-equal-width-bp";
+    const GREATER_EQUAL_WIDTH_BREAKPOINT_PREFIX = "data-greater-equal-width-bp";
+    const LESS_EQUAL_HEIGHT_BREAKPOINT_PREFIX = "data-less-equal-height-bp";
+    const GREATER_EQUAL_HEIGHT_BREAKPOINT_PREFIX = "data-greater-equal-height-bp";
+
+    const LESS_EQUAL_WIDTH_BREAKPOINT_ATTR_PREFIX = (LESS_EQUAL_WIDTH_BREAKPOINT_PREFIX + "-");
+    const GREATER_EQUAL_WIDTH_BREAKPOINT_ATTR_PREFIX = (GREATER_EQUAL_WIDTH_BREAKPOINT_PREFIX + "-");
+    const LESS_EQUAL_HEIGHT_BREAKPOINT_ATTR_PREFIX = (LESS_EQUAL_HEIGHT_BREAKPOINT_PREFIX + "-");
+    const GREATER_EQUAL_HEIGHT_BREAKPOINT_ATTR_PREFIX = (GREATER_EQUAL_HEIGHT_BREAKPOINT_PREFIX + "-");
+
+    const LESS_EQUAL_WIDTH_BREAKPOINT_CSS_PREFIX = ("--" + LESS_EQUAL_WIDTH_BREAKPOINT_PREFIX + "_");
+    const GREATER_EQUAL_WIDTH_BREAKPOINT_CSS_PREFIX = ("--" + GREATER_EQUAL_WIDTH_BREAKPOINT_PREFIX + "_");
+    const LESS_EQUAL_HEIGHT_BREAKPOINT_CSS_PREFIX = ("--" + LESS_EQUAL_HEIGHT_BREAKPOINT_PREFIX + "_");
+    const GREATER_EQUAL_HEIGHT_BREAKPOINT_CSS_PREFIX = ("--" + GREATER_EQUAL_HEIGHT_BREAKPOINT_PREFIX + "_");
+
     const webData = useWebsiteDataStore();
     const fullScreenStore = useFullScreenStore();
     const { fullScreenSet } = storeToRefs(fullScreenStore);
@@ -822,13 +837,13 @@ export const useStyleStore = defineStore("style-store", () => {
         
         for(let i = 0; i < htmlStyles.length; i++) {
             const property = htmlStyles.item(i);
-            if(property.startsWith("--less-equal-width-bp")) {
+            if(property.startsWith(LESS_EQUAL_WIDTH_BREAKPOINT_CSS_PREFIX)) {
                 lessEqualWidthVars.push(htmlStyles.getPropertyValue(property));
-            } else if(property.startsWith("--greater-equal-width-bp")) {
+            } else if(property.startsWith(GREATER_EQUAL_WIDTH_BREAKPOINT_CSS_PREFIX)) {
                 greaterEqualWidthVars.push(htmlStyles.getPropertyValue(property));
-            } else if(property.startsWith("--less-equal-height-bp")) {
+            } else if(property.startsWith(LESS_EQUAL_HEIGHT_BREAKPOINT_CSS_PREFIX)) {
                 lessEqualHeightVars.push(htmlStyles.getPropertyValue(property));
-            } else if(property.startsWith("--greater-equal-height-bp")) {
+            } else if(property.startsWith(GREATER_EQUAL_HEIGHT_BREAKPOINT_CSS_PREFIX)) {
                 greaterEqualHeightVars.push(htmlStyles.getPropertyValue(property));
             }
         }
@@ -836,7 +851,7 @@ export const useStyleStore = defineStore("style-store", () => {
         // This sets the attributes to mimic the "max-width" media rule.
         for(let j = 1; j < lessEqualWidthVars.length; j++) {
             const dimensionNum = lessEqualWidthVars[j];
-            const dimensionAttribute = ("less-equal-width-bp-" + String(dimensionNum));
+            const dimensionAttribute = (LESS_EQUAL_WIDTH_BREAKPOINT_ATTR_PREFIX + String(dimensionNum));
 
             if(dimensionNum >= breakpointViewportWidth) {
                 htmlDocumentElement.setAttribute(dimensionAttribute, "");
@@ -848,7 +863,7 @@ export const useStyleStore = defineStore("style-store", () => {
         // This sets the attributes to mimic the "min-width" media rule.
         for(let j = 1; j < greaterEqualWidthVars.length; j++) {
             const dimensionNum = greaterEqualWidthVars[j];
-            const dimensionAttribute = ("greater-equal-width-bp-" + String(dimensionNum));
+            const dimensionAttribute = (GREATER_EQUAL_WIDTH_BREAKPOINT_ATTR_PREFIX + String(dimensionNum));
 
             if(dimensionNum <= breakpointViewportWidth) {
                 htmlDocumentElement.setAttribute(dimensionAttribute, "");
@@ -860,7 +875,7 @@ export const useStyleStore = defineStore("style-store", () => {
         // This sets the attributes to mimic the "max-height" media rule.
         for(let j = 1; j < lessEqualHeightVars.length; j++) {
             const dimensionNum = lessEqualHeightVars[j];
-            const dimensionAttribute = ("less-equal-height-bp-" + String(dimensionNum));
+            const dimensionAttribute = (LESS_EQUAL_HEIGHT_BREAKPOINT_ATTR_PREFIX + String(dimensionNum));
 
             if(dimensionNum >= breakpointViewportHeight) {
                 htmlDocumentElement.setAttribute(dimensionAttribute, "");
@@ -872,7 +887,7 @@ export const useStyleStore = defineStore("style-store", () => {
         // This sets the attributes to mimic the "min-height" media rule.
         for(let j = 1; j < greaterEqualHeightVars.length; j++) {
             const dimensionNum = greaterEqualHeightVars[j];
-            const dimensionAttribute = ("greater-equal-height-bp-" + String(dimensionNum));
+            const dimensionAttribute = (GREATER_EQUAL_HEIGHT_BREAKPOINT_ATTR_PREFIX + String(dimensionNum));
 
             if(dimensionNum <= breakpointViewportHeight) {
                 htmlDocumentElement.setAttribute(dimensionAttribute, "");
@@ -890,11 +905,16 @@ export const useStyleStore = defineStore("style-store", () => {
 
         const allDocumentElementAttrs = document.documentElement.attributes;
         const documentElementBpAttrs = [""];
-        const BpAttrsPrefixes = ["less-equal-width-bp-", "greater-equal-width-bp-", "less-equal-height-bp-", "greater-equal-height-bp-"];
+
+        const bpAttrsPrefixes = [LESS_EQUAL_WIDTH_BREAKPOINT_ATTR_PREFIX,
+            GREATER_EQUAL_WIDTH_BREAKPOINT_ATTR_PREFIX,
+            LESS_EQUAL_HEIGHT_BREAKPOINT_ATTR_PREFIX,
+            GREATER_EQUAL_HEIGHT_BREAKPOINT_ATTR_PREFIX
+        ];
 
         for(let i = 0; i < allDocumentElementAttrs.length; i++) {
             const unparsedAttr = allDocumentElementAttrs.item(i).value;
-            if(-1 == BpAttrsPrefixes.findIndex((item) => { return unparsedAttr.startsWith(item); })) { continue; }
+            if(-1 == bpAttrsPrefixes.findIndex((item) => { return unparsedAttr.startsWith(item); })) { continue; }
             documentElementBpAttrs.push(documentElementBpAttrs);
         }
         for(let j = 1; j < documentElementBpAttrs.length; j++) {
