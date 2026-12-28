@@ -65,6 +65,7 @@ export const useDocumentStore = defineStore("document-store", () => {
 
     /** @type {AbortController} This abort controller manages custom event listeners related to the Google Picker API UI. */
     var googlePickerEventsController = null;
+    var chooseGoogleDriveFolderForUpload = false;
 
     /** @type {AbortController} This abort controller manages the event listeners fired when the user focuses on the window. */
     var windowFocusAbortController = null;
@@ -84,6 +85,7 @@ export const useDocumentStore = defineStore("document-store", () => {
     const docLoaded = ref(false);
     const docTotalPages = ref(0);
     const docLoadedPct = ref(0);
+    const showPrintCover = ref(false);
 
     const currentObservedPage = ref(-1);
     const contextMenuPageNumber = ref(0);
@@ -106,7 +108,8 @@ export const useDocumentStore = defineStore("document-store", () => {
 
     /** @type {HTMLIFrameElement} This variable stores the iframe element used for printing a document. */
     var printIFrame = null;
-    var chooseGoogleDriveFolderForUpload = false;
+    var printCoverCloseTimeout = null;
+    var printCoverCloseInProgress = false;
 
     /** @type {HTMLIFrameElement} This variable stores the styling element used for applying the PDF.js stylesheet. */
     var pdfViewerStyleBlock = null
@@ -275,7 +278,7 @@ export const useDocumentStore = defineStore("document-store", () => {
 
             if(keyLetter === "p" && !event.shiftKey) {
                 event.preventDefault();
-                printDoc(!event.altKey);
+                printDoc(!event.altKey, true);
                 openHostedDocumentMenuOnKeydown(true);
             } else if(keyLetter === "s") {
                 if(webData.saveAsSupported && (event.shiftKey || event.altKey)) {
@@ -320,8 +323,9 @@ export const useDocumentStore = defineStore("document-store", () => {
     /**
      * This function opens the browser's print popup so the user can print a document.
      * @param {Boolean} customPrint If true, this function forces the website to render the PDF into images instead of using the PDF Viewer.
+     * @param {Boolean} usePrintCover If true, this function use a print cover to force a default cursor and no element title while the print dialog is open.
      */
-    async function printDoc(customPrint = false) {
+    async function printDoc(customPrint = false, usePrintCover = true) {
         if(!iframeSupported.value || fsStateChanging.value) { return; }
         if(documentPrintStatus.value != 0 || documentCustomPrintStatus.value != 0) { return; }
 
@@ -337,7 +341,7 @@ export const useDocumentStore = defineStore("document-store", () => {
             await exitDocumentFullScreen();
             await removePrintIFrame(true);
 
-            if(browserPdfViewerPresent.value && !customPrint) {
+            if(printActionString === "standard") {
                 printIFrame = await createIFrameForPrint({ id: PRINT_IFRAME_ID, attribute: "src", value: documentFile.url });
             } else if(hostedDocuments[currentDocumentRouteNumber].printHtmlCreated.value) {
                 const printHtmlText = await hostedDocuments[currentDocumentRouteNumber].printHtml.value.text();
@@ -386,9 +390,16 @@ export const useDocumentStore = defineStore("document-store", () => {
 
             if((printIFrame != null) && (currentDocumentRouteNumber == currentDocumentRoute.value) && !webData.showSharePopupImmediate) {
                 // This triggers the print function at the end to open the popup.
+                if(usePrintCover) {
+                    showPrintCover.value = true;
+                    await waitTwoFrames();
+                }
+
                 const printIFrameWin = printIFrame.contentWindow;
                 printIFrameWin.focus();
                 printIFrameWin.print();
+
+                if(printActionString === "standard") { await sleep(500); }
                 setPrintActionNumbers(printActionString, 2);
             } else {
                 // This removes the print IFrame if the user performs an action that aborts the print functionality.
@@ -404,13 +415,24 @@ export const useDocumentStore = defineStore("document-store", () => {
         }
     }
 
-    /** This function manages when the user clicks on the "Custom Print" Action. */
-    async function callCustomPrint() {
+    /**
+     * This function manages when the user clicks on the "Custom Print" Action.
+     * @param {PointerEvent} event This is the event fired by clicking on the button to print the hosted document.
+     */
+    async function callCustomPrint(event = null) {
         if(customPrintPending.value && !currentDocumentPrintHtmlCreated.value) {
             try { setRenderIFrameController(false); } catch(e) {}
         } else {
-            await printDoc(true);
+            await printDoc(true, (event && event.pointerType === "mouse"));
         }
+    }
+
+    /**
+     * This function manages when the user clicks on the "Browser Print" Action.
+     * @param {PointerEvent} event This is the event fired by clicking on the button to print the hosted document.
+     */
+    async function callBrowserPrint(event = null) {
+        await printDoc(false, (event && event.pointerType === "mouse"));
     }
 
     /**
@@ -483,6 +505,27 @@ export const useDocumentStore = defineStore("document-store", () => {
             if(import.meta.dev) { console.error(e); }
             return false;
         }
+    }
+
+    /** This function hides the print cover after the user interacts with it. */
+    function hidePrintCover() {
+        if(printCoverCloseInProgress || documentPrintStatus.value == 1 || documentCustomPrintStatus.value == 1) { return; }
+        if(printCoverCloseTimeout != null) { clearTimeout(printCoverCloseTimeout); }
+        printCoverCloseInProgress = true;
+
+        printCoverCloseTimeout = setTimeout(() => {
+            showPrintCover.value = false;
+            printCoverCloseTimeout = null;
+            printCoverCloseInProgress = false;
+        }, 250);
+    }
+
+    /** This forcibly removes the print cover. */
+    function forceRemovePrintCover() {
+        showPrintCover.value = false;
+        if(printCoverCloseTimeout != null) { clearTimeout(printCoverCloseTimeout); }
+        printCoverCloseTimeout = null;
+        printCoverCloseInProgress = false;
     }
 
     /**
@@ -1031,15 +1074,16 @@ export const useDocumentStore = defineStore("document-store", () => {
 
     return { hostedDocuments, docLoaded, docLoadedPct, docTotalPages, currentObservedPage, contextMenuPageNumber, documentScrollEventListenerEnabled,
         documentTopBarVisible, googleDriveOptionAvailable, browserPdfViewerPresent, workerSrcAdded, iframeSupported, windowSizeWatchersEnabled,
-        currentDocumentObjectUrl, currentDocumentFileSize, documentLink, currentDocumentMetadataParsed, showDocumentViewer,
+        currentDocumentObjectUrl, currentDocumentFileSize, documentLink, currentDocumentMetadataParsed, showDocumentViewer, showPrintCover,
         downloadTitle, saveDocTitle, shareTitle, printTitle, customPrintTitle, printCursor, customPrintCursor, fsStateChanging,
         documentDownloadStatus, documentSaveStatus, documentShareStatus, documentPrintStatus, documentCustomPrintStatus,
         uploadToGoogleDriveIconNumber, documentUploadToGoogleDriveCanceled, customPrintRenderProgress, firstCustomPrintRender,
         customPdfWidth, customPdfHeight, customPdfMaxWidth, customPdfMinWidth, onDocumentRoute, onResumeRoute, onCreateGithubRepoRoute, onResearchPaperRoute,
-        downloadDoc, saveDoc, shareDoc, printDoc, callCustomPrint, requestGoogleToUploadDoc, onHostedDocumentPageKeydown, openMetadataMenuOnKeydown,
+        downloadDoc, saveDoc, shareDoc, callCustomPrint, callBrowserPrint, requestGoogleToUploadDoc, onHostedDocumentPageKeydown, openMetadataMenuOnKeydown,
         awaitDocLoaded, toggleDocumentFullScreen, setPdfSize, scrollToPage, setCurrentObservedPage, setContextMenuPageNumber, setDocumentLoadedPercent,
         initGoogleTokenClient, initGooglePickerAPI, mountDocumentStore, unmountDocumentStore, mountDocumentPage, mountCustomDocumentPage, unmountDocumentPage,
-        getPdfjsComponents, getPdfjsStylesheet, getCurrentDocumentMetadata, checkValidPageNumber, checkDocNotLoaded, onHostedDocumentPageCopy
+        getPdfjsComponents, getPdfjsStylesheet, getCurrentDocumentMetadata, checkValidPageNumber, checkDocNotLoaded, onHostedDocumentPageCopy,
+        hidePrintCover, forceRemovePrintCover
     }
 });
 

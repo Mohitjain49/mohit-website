@@ -65,6 +65,8 @@ const newResumeState = computed(() => {
     if(resumeOptions.value[1].status !== resumeStore.linksRemoved) { return true; }
     return false;
 });
+
+/** If true, this boolean indicates that all the customization options are selected. */
 const allSelected = computed(() => { return (-1 == resumeOptions.value.findIndex((item) => { return !item.status; })); });
 
 // This makes sure that the initial resume menu status is set every time the visitor opens it.
@@ -81,11 +83,11 @@ function toggleResumeOption(index = 0) {
 
 /** This function edits the current resume that the viewer sees. */
 async function editResumeState() {
+    webData.closeNavMenu();
     await resumeStore.resetBlob({
         addQrcode: resumeOptions.value[0].status,
         removeLinks: resumeOptions.value[1].status
     });
-    webData.closeNavMenu();
 }
 
 /** This function sets the initial state of the resume menu options available to the user. */

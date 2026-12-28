@@ -191,6 +191,21 @@ button {
     height: 100px !important;
     color: var(--blue-two) !important;
 }
+
+.mohit-print-cover {
+    margin: 0px;
+    padding: 0px;
+    position: fixed;
+    height: 100%;
+    width: 100%;
+    min-width: 0px;
+    top: 0px;
+    left: 0px;
+    z-index: 15000;
+    background: rgba(0, 0, 0, 0);
+    overflow: hidden;
+    cursor: default;
+}
 #invisible-css-layout {
     position: fixed;
     top: 0px;

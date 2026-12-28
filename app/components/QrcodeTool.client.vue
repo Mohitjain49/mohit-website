@@ -120,7 +120,7 @@
                             :status="actions.copyImage" v-action-cursor="actions.copyImage"
                         />
                         <AnimatedActionIconButton v-if="iframeSupported" class="qrcode-mainPopup-btn yellow"
-                            :handleClick="() => { printQRCode(); }"
+                            :handleClick="(event) => { printQRCode(event && event.pointerType === 'mouse'); }"
                             :baseIcon="'fa-print'" :title="printImageTitle"
                             :status="actions.printImage" v-action-cursor="actions.printImage"
                         />
@@ -161,6 +161,9 @@
         />
     </div>
 </Transition>
+
+<!-- While the Share Popup is opening a Print Dialog, this cover is applied to force a default cursor with no title. -->
+<WebPrintCover v-if="showPrintCover" :closeFunc="() => { hidePrintCover(); }" />
 </template>
 
 <script setup>
@@ -204,10 +207,12 @@ const qrcodeContainerRef = useTemplateRef('share-popup-main-qrcode');
 var lenis = null;
 var autoscrollTimeout = null;
 var unmountTimeout = null;
+var printCoverCloseTimeout = null;
 
 /** @type {HTMLIFrameElement} This variable stores the iframe element used for printing the qr code. */
 var printIframe = null;
 var printIframeNeedsRerender = true;
+var printCoverCloseInProgress = false;
 
 /** @type {Ref<QRCodeStyling>} This stores the qrcode object created when aking the QR Code for the Popup. */
 const qrcode = ref(null);
@@ -216,6 +221,7 @@ const qrCodeLink = ref("");
 /** This integer determines what image type should be displayed for the QR Code. */
 const qrcodeImageMode = ref(0);
 const showPlaceholderQrcode = ref(true);
+const showPrintCover = ref(false);
 
 /** @type {import('vue').ShallowRef<Blob>} This blob is used for the backgorund image and to download the qr code. */
 const qrCodeBlob = shallowRef(null);
@@ -352,7 +358,7 @@ async function mountSharePopup() {
         }
 
         window.addEventListener("keydown", (event) => { onSharePopupKeydown(event); }, { signal, capture: true });
-        window.addEventListener("pointerdown", (event) => { onSharePopupClick(event); }, { signal });
+        window.addEventListener("pointerdown", (event) => { onSharePopupPointerDown(event); }, { signal });
         document.addEventListener("visibilitychange", () => { setLinkTextScrollbar(true); }, { signal });
 
         // This starts a Raf Loop that sets certain variables in this component for the link text.
@@ -392,14 +398,19 @@ async function unmountSharePopup(useTimeout = true) {
 
     showShareOptions.value = -1;
     showMainPopup.value = false;
+    showPrintCover.value = false;
     styleStore.setHideOverflowArray(HideOverflow.SHARE_POPUP, false);
 
     if(lenis != null) { lenis.destroy(); }
     if(autoscrollTimeout != null) { clearTimeout(autoscrollTimeout); }
     if(unmountTimeout != null) { clearTimeout(unmountTimeout); }
+    if(printCoverCloseTimeout != null) { clearTimeout(printCoverCloseTimeout); }
     if(sharePopupAbortController != null) { sharePopupAbortController.abort(); }
 
+    printCoverCloseInProgress = false;
+    printCoverCloseTimeout = null;
     sharePopupAbortController = null;
+
     await nextTick();
     const timeDiff = Math.floor(performance.now() - startUnmountTime);
 
@@ -651,7 +662,7 @@ function onSharePopupKeydown(event = undefined) {
         } else if(keyLetter === "p" && !event.shiftKey) {
             event.preventDefault();
             setImageOptions(true);
-            printQRCode()
+            printQRCode(true)
         } else if(keyLetter === "s") {
             event.preventDefault();
             setImageOptions(true);
@@ -668,17 +679,17 @@ function onSharePopupKeydown(event = undefined) {
 }
 
 /**
- * This function triggers when the user clicks anywhere while the share popup is open.
- * @param {PointerEvent} event The click event.
+ * This function triggers when the user holds their pointer down anywhere while the share popup is open.
+ * @param {PointerEvent} event The pointer down event.
  */
-function onSharePopupClick(event) {
+function onSharePopupPointerDown(event) {
     if(!event || !event.target) { return; }
 
-    /** @type {HTMLElement} The element the user clicked on. */
+    /** @type {Element} The element the user focused on. */
     const clickedElement = event.target;
-    if(!(clickedElement instanceof HTMLElement)) { return; }
+    if(!(clickedElement instanceof Element)) { return; }
 
-    // This function by default should close the Share Options in the popup if the user does not click on the share options or the QR Code.
+    // This function by default should close the Share Options in the popup if the user does not focus on the share options or the QR Code.
     const notInSharePopupOptions = (clickedElement.closest(".qrcode-mainPopup-options") == null);
     const notInQrcode = (clickedElement.closest("#mohit-qrcode") == null);
     if(notInSharePopupOptions && notInQrcode) { showShareOptions.value = -1; }
@@ -839,8 +850,11 @@ async function copyQRCode() {
     }
 }
 
-/** This function lets the user print the QR Code rendered by the user. */
-async function printQRCode() {
+/**
+ * This function lets the user print the QR Code rendered by the user.
+ * @param {Boolean} usePrintCover If true, this shows an inivisble cover that forces a default cursor and no element title.
+ */
+async function printQRCode(usePrintCover = true) {
     if(actions.value.printImage > 0 || !iframeSupported.value || !qrcodeBlobCreated.value) { return; }
     actions.value.printImage = 1;
     var cancelTimeout = false;
@@ -884,6 +898,11 @@ async function printQRCode() {
 
         if(webData.showSharePopupImmediate) {
             // This triggers the print function at the end to open the popup.
+            if(usePrintCover) {
+                showPrintCover.value = true;
+                await waitTwoFrames();
+            }
+
             const printIframeWin = printIframe.contentWindow;
             printIframeWin.focus();
             printIframeWin.print();
@@ -906,6 +925,19 @@ async function printQRCode() {
             timeouts.printImage = null;
         }, 3000));
     }
+}
+
+/** This function hides the print cover after the user interacts with it. */
+function hidePrintCover() {
+    if(printCoverCloseInProgress || actions.value.printImage == 1) { return; }
+    if(printCoverCloseTimeout != null) { clearTimeout(printCoverCloseTimeout); }
+    printCoverCloseInProgress = true;
+
+    printCoverCloseTimeout = setTimeout(() => {
+        showPrintCover.value = false;
+        printCoverCloseTimeout = null;
+        printCoverCloseInProgress = false;
+    }, 250);
 }
 
 /** This returns the image filename for the image export options. */

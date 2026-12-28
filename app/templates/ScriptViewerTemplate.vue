@@ -45,13 +45,19 @@ const webpageRef = useTemplateRef('hosted-script-webpage');
 const webpageBodyRef = useTemplateRef('hosted-script-webpage-body');
 const webpageMounted = ref(false);
 
+// This mounts a Hosted Script Webpage.
 onAfterMounted(async () => {
     await webpageBodyRef.value?.refresh();
     await nextTick();
     await scriptsStore.mountScriptPage();
     webpageMounted.value = true;
 });
-onBeforeUnmount(() => { scriptsStore.unmountScriptPage(); });
+
+// This unmounts a Hosted Script Webpage.
+onBeforeUnmount(() => {
+    scriptsStore.unmountScriptPage();
+    webpageMounted.value = false;
+});
 
 const PAGE_METADATA = [
     {

@@ -197,14 +197,14 @@ function setCloseIndicatorStyle(swipePct = 0, transition = "0s") {
 
 <style scoped lang="scss">
 .webpage-cover {
-    margin: 0;
-    padding: 0;
+    margin: 0px;
+    padding: 0px;
     position: fixed;
     height: 100%;
     width: 100%;
     min-width: 0px;
-    top: 0;
-    left: 0;
+    top: 0px;
+    left: 0px;
     z-index: 500;
     background: rgba(0, 0, 0, 0.95);
     overflow: hidden;

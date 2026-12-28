@@ -55,7 +55,7 @@
             </button>
         </div>
         <div v-if="documentStore.iframeSupported" class="mohit-navMenu-opt hosted-file-save-opt">
-            <button class="mohit-navMenu-mainOpt" @click="documentStore.callCustomPrint()"
+            <button class="mohit-navMenu-mainOpt" @click="(event) => { documentStore.callCustomPrint(event); }"
                 :title="documentStore.customPrintTitle"
                 :style="documentStore.customPrintCursor" v-pulse-loop>
 
@@ -64,7 +64,7 @@
             </button>
         </div>
         <div v-if="(documentStore.iframeSupported && documentStore.browserPdfViewerPresent)" class="mohit-navMenu-opt hosted-file-save-opt">
-            <button class="mohit-navMenu-mainOpt" @click="documentStore.printDoc(false)"
+            <button class="mohit-navMenu-mainOpt" @click="(event) => { documentStore.callBrowserPrint(event); }"
                 :title="documentStore.printTitle"
                 :style="documentStore.printCursor" v-pulse-loop>
 

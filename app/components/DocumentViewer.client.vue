@@ -30,6 +30,7 @@
 
     <WebFooter v-if="!fullScreenSet" />
     <ParticlesBackground :particles-options="DOCUMENT_BACKGROUND" />
+    <WebPrintCover v-if="documentStore.showPrintCover" :closeFunc="() => { documentStore.hidePrintCover(); }" />
 
     <PageNumberWidget v-if="(pages > 1)" />
     <DocumentPageContextMenu />
@@ -109,6 +110,7 @@ onMounted(async() => {
         if(renderAborted()) { return; }
         const signal = eventAbortController.signal;
 
+        documentStore.forceRemovePrintCover();
         window.addEventListener("keydown", (event) => { documentStore.onHostedDocumentPageKeydown(event); }, { signal, capture: true });
         window.addEventListener("keydown", (event) => { documentStore.openMetadataMenuOnKeydown(event); }, { signal, capture: true });
 
@@ -142,6 +144,7 @@ onBeforeUnmount(() => {
     renderAbortController = null;
     eventAbortController = null;
 
+    documentStore.forceRemovePrintCover();
     styleStore.setHideOverflowArray(HideOverflow.LOADING_DOCUMENT, false);
     if(pdfDocLoadingTask != null) { pdfDocLoadingTask.destroy(); }
 });

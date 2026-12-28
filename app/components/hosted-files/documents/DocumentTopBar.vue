@@ -23,7 +23,7 @@
         </button>
 
         <button class="doc-save-opt" v-if="iframeSupported"
-            @click="documentStore.callCustomPrint()"
+            @click="(event) => { documentStore.callCustomPrint(event); }"
             :style="documentStore.customPrintCursor"
             :title="documentStore.customPrintTitle" v-pulse-loop>
 
@@ -31,7 +31,7 @@
         </button>
         <button class="doc-save-opt" v-if="(iframeSupported && documentStore.browserPdfViewerPresent)"
             :title="documentStore.printTitle"
-            @click="documentStore.printDoc(false)"
+            @click="(event) => { documentStore.callBrowserPrint(event); }"
             :style="documentStore.printCursor" v-pulse-loop>
 
             <FontAwesomeActionIcon :baseIcon="DOCUMENT_PRINT_BASE_ICON" :status="documentStore.documentPrintStatus" :browserPrint="true" />
