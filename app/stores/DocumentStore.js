@@ -67,9 +67,6 @@ export const useDocumentStore = defineStore("document-store", () => {
     var googlePickerEventsController = null;
     var chooseGoogleDriveFolderForUpload = false;
 
-    /** @type {AbortController} This abort controller manages the event listeners fired when the user focuses on the window. */
-    var windowFocusAbortController = null;
-
     /** @type {google.picker.Picker} This is the picker instance used for uploading a document to a google drive. */
     var googleDrivePickerInstance = null;
     var googleTokenClient = { requestAccessToken: () => {} };
@@ -392,6 +389,7 @@ export const useDocumentStore = defineStore("document-store", () => {
                 // This triggers the print function at the end to open the popup.
                 if(usePrintCover) {
                     showPrintCover.value = true;
+                    await nextTick();
                     await waitTwoFrames();
                 }
 
@@ -481,23 +479,7 @@ export const useDocumentStore = defineStore("document-store", () => {
      */
     async function removePrintIFrame(bypassChecks = false) {
         try {
-            await new Promise(async (resolve, reject) => {
-                if(bypassChecks) { return resolve("Bypassed"); }
-                if(!anyPrintUnavailable.value) { return resolve("Passed"); }
-                var msPassed = 0;
-
-                while(msPassed < 10000 && anyPrintUnavailable.value) {
-                    await sleep(50);
-                    msPassed += 50;
-                }
-
-                if(!anyPrintUnavailable.value) {
-                    return resolve("Passed");
-                } else {
-                    return reject("Checks Not Passed");
-                }
-            });
-
+            if(!bypassChecks) { await waitForBoolean(() => { return !(anyPrintUnavailable.value); }, 50, 10000); }
             if(printIFrame != null) { document.body.removeChild(printIFrame); }
             printIFrame = null;
             return true;
@@ -735,8 +717,6 @@ export const useDocumentStore = defineStore("document-store", () => {
         pdfViewerStyleBlock.textContent = getPdfjsStylesheet();
         document.head.appendChild(pdfViewerStyleBlock);
 
-        // This sets event listeners to delete the print IFrame when the user focuses on the window and a print action is available.
-        setWindowFocusEventListeners(true);
         mounted.value = true;
         mounting.value = false;
     }
@@ -746,7 +726,6 @@ export const useDocumentStore = defineStore("document-store", () => {
         if(!mounted.value) { return; }
         mounting.value = true;
 
-        setWindowFocusEventListeners(false);
         if(pdfViewerStyleBlock != null) { pdfViewerStyleBlock.remove(); }
         pdfViewerStyleBlock = null;
 
@@ -944,19 +923,6 @@ export const useDocumentStore = defineStore("document-store", () => {
         } catch(e) {
             if(import.meta.dev) { console.error(e); }
         }
-    }
-
-    /**
-     * This function sets the event listeners for when the user focuses on the window and aborts the old ones.
-     * @param {Boolean} status If false, this function aborts the old event listeners without setting new ones.
-     */
-    function setWindowFocusEventListeners(status = true) {
-        if(!import.meta.client) { return; }
-        if(windowFocusAbortController != null) { windowFocusAbortController.abort(); }
-        windowFocusAbortController = new AbortController();
-
-        if(!status) { return; }
-        window.addEventListener("focus", () => { removePrintIFrame(false); }, { signal: windowFocusAbortController.signal });
     }
 
     /**

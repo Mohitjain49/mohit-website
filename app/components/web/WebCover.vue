@@ -208,6 +208,7 @@ function setCloseIndicatorStyle(swipePct = 0, transition = "0s") {
     z-index: 500;
     background: rgba(0, 0, 0, 0.95);
     overflow: hidden;
+    user-select: none;
 }
 .webpage-cover-closeMsg {
     cursor: default;

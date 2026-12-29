@@ -163,7 +163,7 @@
 </Transition>
 
 <!-- While the Share Popup is opening a Print Dialog, this cover is applied to force a default cursor with no title. -->
-<WebPrintCover v-if="showPrintCover" :closeFunc="() => { hidePrintCover(); }" />
+<WebPrintCover v-if="showPrintCover" :closeFunc="false" />
 </template>
 
 <script setup>
@@ -206,13 +206,11 @@ const qrcodeContainerRef = useTemplateRef('share-popup-main-qrcode');
 /** @type {Lenis} This lenis instance manages the autoscroll mechanic for the link. */
 var lenis = null;
 var autoscrollTimeout = null;
-var unmountTimeout = null;
-var printCoverCloseTimeout = null;
 
 /** @type {HTMLIFrameElement} This variable stores the iframe element used for printing the qr code. */
 var printIframe = null;
 var printIframeNeedsRerender = true;
-var printCoverCloseInProgress = false;
+var closePrintCoverTimeout = null;
 
 /** @type {Ref<QRCodeStyling>} This stores the qrcode object created when aking the QR Code for the Popup. */
 const qrcode = ref(null);
@@ -330,7 +328,7 @@ watch(showSharePopupImmediate, (newValue) => {
     if(newValue) {
         reverseSharePopupUnmount();
     } else {
-        unmountSharePopup(true);
+        unmountSharePopup();
     }
 });
 
@@ -387,47 +385,27 @@ async function mountSharePopup() {
     }
 }
 
-/**
- * This function is used to unmount the share popup.
- * @param {Boolean} useTimeout If true, the last actions in the unmount process use a timeout to have them execute as late as possible.
- */
-async function unmountSharePopup(useTimeout = true) {
+/** This function is used to unmount the share popup. */
+async function unmountSharePopup() {
     await webData.waitForSharePopupToLoad(7000);
     await sleep(5);
-    const startUnmountTime = performance.now();
+    hidePrintCover();
 
     showShareOptions.value = -1;
     showMainPopup.value = false;
-    showPrintCover.value = false;
     styleStore.setHideOverflowArray(HideOverflow.SHARE_POPUP, false);
 
     if(lenis != null) { lenis.destroy(); }
     if(autoscrollTimeout != null) { clearTimeout(autoscrollTimeout); }
-    if(unmountTimeout != null) { clearTimeout(unmountTimeout); }
-    if(printCoverCloseTimeout != null) { clearTimeout(printCoverCloseTimeout); }
     if(sharePopupAbortController != null) { sharePopupAbortController.abort(); }
 
-    printCoverCloseInProgress = false;
-    printCoverCloseTimeout = null;
     sharePopupAbortController = null;
-
-    await nextTick();
-    const timeDiff = Math.floor(performance.now() - startUnmountTime);
-
-    if(useTimeout && (timeDiff < 450)) {
-        unmountTimeout = setTimeout(() => {
-            deleteCurrentQrcodeURL();
-            unmountTimeout = null;
-        }, (450 - timeDiff));
-    } else {
-        deleteCurrentQrcodeURL();
-        unmountTimeout = null;
-    }
+    deleteCurrentQrcodeURL();
 }
 
 /** This function reverses a share popup unmount. */
 async function reverseSharePopupUnmount() {
-    await unmountSharePopup(false);
+    await unmountSharePopup();
     await mountSharePopup();
 }
 
@@ -861,7 +839,6 @@ async function printQRCode(usePrintCover = true) {
 
     const PRINT_IFRAME_ID = "mohit-qrcode-customPrint";
     const PRINT_IFRAME_IMG_CLASS = "mohit-qrcode-customPrint-img";
-    const QRCODE_EDGE_LENGTH = 450;
 
     try {
         if(printIframeNeedsRerender || printIframe == null) {
@@ -896,22 +873,29 @@ async function printQRCode(usePrintCover = true) {
             printIframeNeedsRerender = false;
         }
 
-        if(webData.showSharePopupImmediate) {
-            // This triggers the print function at the end to open the popup.
+        if(webData.showSharePopupImmediate && printIframe != null) {
+            hidePrintCover();
             if(usePrintCover) {
                 showPrintCover.value = true;
+                await nextTick();
                 await waitTwoFrames();
             }
 
             const printIframeWin = printIframe.contentWindow;
             printIframeWin.focus();
             printIframeWin.print();
+
             actions.value.printImage = 2;
+            closePrintCoverTimeout = setTimeout(() => {
+                showPrintCover.value = false;
+                closePrintCoverTimeout = null;
+            }, 250);
         } else {
             if(printIframe != null) { document.body.removeChild(printIframe); }
             printIframe = null;
             printIframeNeedsRerender = true;
 
+            hidePrintCover();
             cancelTimeout = true;
             actions.value.printImage = 0;
         }
@@ -927,17 +911,11 @@ async function printQRCode(usePrintCover = true) {
     }
 }
 
-/** This function hides the print cover after the user interacts with it. */
+/** This function hides the print cover immediately and clears its timeout. */
 function hidePrintCover() {
-    if(printCoverCloseInProgress || actions.value.printImage == 1) { return; }
-    if(printCoverCloseTimeout != null) { clearTimeout(printCoverCloseTimeout); }
-    printCoverCloseInProgress = true;
-
-    printCoverCloseTimeout = setTimeout(() => {
-        showPrintCover.value = false;
-        printCoverCloseTimeout = null;
-        printCoverCloseInProgress = false;
-    }, 250);
+    showPrintCover.value = false;
+    if(closePrintCoverTimeout != null) { clearTimeout(closePrintCoverTimeout); }
+    closePrintCoverTimeout = null;
 }
 
 /** This returns the image filename for the image export options. */

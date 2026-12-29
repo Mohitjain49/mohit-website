@@ -4,7 +4,7 @@
 
 <script setup>
 const mainElementRef = useTemplateRef('print-cover');
-const props = defineProps({ closeFunc: { type: Function, default: () => {} }});
+const props = defineProps({ closeFunc: { type: [Boolean, Function], default: false } });
 var eventsAbortController = new AbortController();
 
 onAfterMounted(() => { mountPrintCover(); });
@@ -19,11 +19,13 @@ function mountPrintCover() {
     const signal = eventsAbortController.signal;
     const styleObj = mainElementRef.value.style;
 
-    mainElementRef.value.addEventListener("pointermove", () => { props.closeFunc(); }, { signal });
-    mainElementRef.value.addEventListener("pointerdown", () => { props.closeFunc(); }, { signal });
-    mainElementRef.value.addEventListener("touchstart", () => { props.closeFunc(); }, { signal });
-    mainElementRef.value.addEventListener("keydown", () => { props.closeFunc(); }, { signal });
-    window.addEventListener("focus", () => { props.closeFunc(); }, { signal });
+    if(Boolean(props.closeFunc) && (typeof props.closeFunc === "function")) {
+        mainElementRef.value.addEventListener("pointermove", () => { props.closeFunc(); }, { signal });
+        mainElementRef.value.addEventListener("pointerdown", () => { props.closeFunc(); }, { signal });
+        mainElementRef.value.addEventListener("touchstart", () => { props.closeFunc(); }, { signal });
+        mainElementRef.value.addEventListener("keydown", () => { props.closeFunc(); }, { signal });
+        window.addEventListener("focus", () => { props.closeFunc(); }, { signal });
+    }
 
     styleObj.setProperty("cursor", "default", "important");
     styleObj.setProperty("position", "fixed", "important");
