@@ -151,13 +151,13 @@ export function create2dPromiseArray(totalPromises = 1, maxPromisesPerArray = DO
  * This function creates an Iframe for printing out a document.
  * @param {Object} params A set of parameters for creating the new iframe.
  * @param {String} params.id The ID of the iframe.
- * @param {"src" | "srcdoc" | "none"} params.attribute An attribute to set before appending the document to the DOM.
+ * @param {"src" | "none"} params.attribute An attribute to set before appending the document to the DOM.
  * @param {String} params.value The value to fill into the specified parameter attribute.
  * @param {AbortSignal} params.signal An optional abort signal that can be used to abort loading the iframe.
  */
 export async function createIFrameForPrint(params = { id: "", attribute: "none", value: "", signal: null }) {
     if(!import.meta.client) { return null; }
-    if(!params) { params = { id: "", attribute: "src", value: "", signal: null }; }
+    if(!params) { params = { id: "", attribute: "none", value: "", signal: null }; }
 
     if(!params.id || typeof params.id !== "string") { params.id = ""; }
     if(!params.attribute || typeof params.attribute !== "string") { params.attribute = "none"; }
@@ -173,9 +173,6 @@ export async function createIFrameForPrint(params = { id: "", attribute: "none",
 
     if(params.attribute === "src") {
         printIFrame.src = params.value;
-        await waitTwoFrames();
-    } else if(params.attribute === "srcdoc") {
-        printIFrame.srcdoc = params.value;
         await waitTwoFrames();
     }
 

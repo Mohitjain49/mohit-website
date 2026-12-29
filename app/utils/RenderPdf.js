@@ -201,3 +201,44 @@ export async function renderCustomPrintIframe(url = "", signal = null, onComplet
     for(let k = 0; k < numPromiseArrays; k++) { await Promise.all(pageRenderPromises[k]); }
     if(!renderAborted()) { onComplete(printIframe); }
 }
+
+/**
+ * This function creates an Iframe for printing based on resued HTML gotten from the function above.
+ * @param {Blob} htmlBlob The Blob containing the HTML Code.
+ * @param {AbortSignal} signal A signal to abort rendering the iframe.
+ */
+export async function renderCustomPrintIframeWithReusedCode(htmlBlob = null, signal = null) {
+    if(!import.meta.client || !htmlBlob) { throw new Error("Blob Invalid."); }
+    if(!signal || !(signal instanceof AbortSignal)) { signal = null; }
+
+    /** @type {HTMLIFrameElement} This is the IFrame where the HTML should be rendered onto. */
+    var printIframe = null;
+    const PRINT_IFRAME_ID = "mohit-doc-customPrint";
+
+    /** This returns a boolean determining whether the iframe render was aborted or not. */
+    function renderAborted() {
+        const abortStatus = (!signal ? false : signal.aborted);
+        if(abortStatus && printIframe != null) { printIframe.remove(); }
+        return abortStatus;
+    }
+
+    if(renderAborted()) { return null; }
+    printIframe = await createIFrameForPrint({ id: PRINT_IFRAME_ID, attribute: "none", value: "", signal });
+
+    if(renderAborted()) { return null; }
+    const printHtmlText = await htmlBlob.text();
+    const parsedHtmlText = new DOMParser().parseFromString(printHtmlText, 'text/html');
+
+    if(renderAborted()) { return null; }
+    const iframeDocument = printIframe.contentDocument;
+    if(!iframeDocument) { throw new Error("IFrame Document Not Fetched."); }
+
+    if(renderAborted()) { return null; }
+    iframeDocument.head.replaceChildren(...[...parsedHtmlText.head.childNodes].map((n) => iframeDocument.importNode(n, true)));
+
+    if(renderAborted()) { return null; }
+    iframeDocument.body.replaceChildren(...[...parsedHtmlText.body.childNodes].map((n) => iframeDocument.importNode(n, true)));
+
+    // This returns the print IFrame for the website to use.
+    return (renderAborted() ? null : printIframe);
+}

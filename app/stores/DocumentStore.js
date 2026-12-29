@@ -341,8 +341,12 @@ export const useDocumentStore = defineStore("document-store", () => {
             if(printActionString === "standard") {
                 printIFrame = await createIFrameForPrint({ id: PRINT_IFRAME_ID, attribute: "src", value: documentFile.url });
             } else if(hostedDocuments[currentDocumentRouteNumber].printHtmlCreated.value) {
-                const printHtmlText = await hostedDocuments[currentDocumentRouteNumber].printHtml.value.text();
-                printIFrame = await createIFrameForPrint({ id: PRINT_IFRAME_ID, attribute: "srcdoc", value: printHtmlText });
+                setRenderIFrameController(true);
+                const htmlBlob = hostedDocuments[currentDocumentRouteNumber].printHtml.value;
+                const signal = renderIFrameController.signal;
+
+                printIFrame = await renderCustomPrintIframeWithReusedCode(htmlBlob, signal);
+                setRenderIFrameController(false);
             } else {
                 setRenderIFrameController(true);
                 firstCustomPrintRender.value = true;
@@ -397,7 +401,7 @@ export const useDocumentStore = defineStore("document-store", () => {
                 printIFrameWin.focus();
                 printIFrameWin.print();
 
-                if(printActionString === "standard") { await sleep(500); }
+                if(printActionString === "standard") { await sleep(500 + (docTotalPages.value * 25)); }
                 setPrintActionNumbers(printActionString, 2);
             } else {
                 // This removes the print IFrame if the user performs an action that aborts the print functionality.
