@@ -161,10 +161,15 @@ export default defineNuxtConfig({
         hooks: { "prerender:generate"(route) { editGeneratedPrerenderContent(route); }}
     },
     fonts: {
+        cache: false,
+        defaults: {
+            subsets: ['latin', 'latin-ext'],
+            styles: ['normal']
+        },
         families: [
-            { name: "Lexend", provider: "fontsource" },
-            { name: "Roboto", provider: "fontsource" },
-            { name: "Montserrat", provider: "fontsource" }
+            { name: "Lexend", subsets: ['latin', 'latin-ext'], provider: "fontsource" },
+            { name: "Roboto", subsets: ['latin', 'latin-ext'], provider: "fontsource" },
+            { name: "Montserrat", subsets: ['latin', 'latin-ext'], provider: "fontsource" }
         ]
     },
 

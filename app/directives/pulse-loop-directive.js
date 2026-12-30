@@ -31,8 +31,7 @@ export default defineNuxtPlugin((nuxtApp) => {
             if(event.type === "pointerenter" && event.pointerType === "mouse") {
                 if(element.classList.contains('animate__animated')) { return; }
                 element.classList.add('animate__animated', 'animate__pulse', 'animate__infinite');
-            } else {
-                if(!element.classList.contains('animate__pulse')) { return; }
+            } else if(element.classList.contains('animate__pulse')) {
                 element.classList.remove('animate__animated', 'animate__pulse', 'animate__infinite');
             }
         } catch(e) {}
@@ -67,6 +66,7 @@ export default defineNuxtPlugin((nuxtApp) => {
      * @param {import("vue").DirectiveBinding<Boolean>} binding The Binding with the directive.
      */
     function mountDirectiveElement(el, binding) {
+        if((typeof binding.value === "boolean") && !binding.value) { return; } 
         if(!Boolean(el) || !(el instanceof HTMLElement)) { return; }
         if(findElement(el) != -1) { return; }
 

@@ -23,7 +23,6 @@ const DOCUMENT_DOWNLOAD_ACTION_TITLES = ["Download Document", "Downloading Docum
 const DOCUMENT_SAVE_ACTION_TITLES = ["Save Document", "Saving Document...", "Document Saved!", "Error While Saving Document.", "Save Timed Out.", "Save Canceled."];
 const DOCUMENT_SHARE_ACTION_TITLES = ["Share Document", "Sharing Document...", "Document Shared!", "Error While Sharing Document."];
 const DOCUMENT_PRINT_ACTION_TITLES = ["Print Document", "Printing Document...", "Document Printed!", "Error While Printing Document.", "Print Timed Out."];
-const DOCUMENT_CUSTOM_PRINT_CANCEL_TITLE = "Printing Document. Click Here To Cancel.";
 
 export const DOCUMENT_ACTION_PENDING = 1;
 export const DOCUMENT_RENDER_TASK_PARTITION_SIZE = 10;
@@ -135,7 +134,6 @@ export const useDocumentStore = defineStore("document-store", () => {
     const currentDocumentObjectUrl = computed(() => { return (onDocumentRoute.value ? hostedDocuments[currentDocumentRoute.value].objectUrl.value : ""); });
     const currentDocumentFileSize = computed(() => { return (onDocumentRoute.value ? hostedDocuments[currentDocumentRoute.value].fileSize.value : ""); });
     const currentDocumentMetadataParsed = computed(() => { return (onDocumentRoute.value ? hostedDocuments[currentDocumentRoute.value].metadataParsed.value : false); });
-    const currentDocumentPrintHtmlCreated = computed(() => { return (onDocumentRoute.value ? hostedDocuments[currentDocumentRoute.value].printHtmlCreated.value : false); });
 
     const documentLink = computed(() => { return (onDocumentRoute.value ? hostedDocuments[currentDocumentRoute.value].link.value : ""); });
     const showDocumentViewer = computed(() => { return (windowSizeWatchersEnabled.value && currentDocumentBlobCreated.value); });
@@ -162,11 +160,8 @@ export const useDocumentStore = defineStore("document-store", () => {
     });
     const customPrintTitle = computed(() => {
         const customPrintInt = documentCustomPrintStatus.value;
-        const customPrintAvailable = (customPrintInt == 0);
-
-        const defaultTitleEnd = ((browserPdfViewerPresent.value && customPrintAvailable) ? (" (Standard)") : "");
-        const progressTitleEnd = ((!currentDocumentPrintHtmlCreated.value && customPrintInt == 1) ? DOCUMENT_CUSTOM_PRINT_CANCEL_TITLE : "");
-        return ((progressTitleEnd.length > 0) ? progressTitleEnd : (DOCUMENT_PRINT_ACTION_TITLES[customPrintInt] + defaultTitleEnd));
+        const defaultTitleEnd = ((browserPdfViewerPresent.value && (customPrintInt == 0)) ? (" (Standard)") : "");
+        return (DOCUMENT_PRINT_ACTION_TITLES[customPrintInt] + defaultTitleEnd);
     });
 
     const uploadToGoogleDriveIconNumber = computed(() => {
@@ -179,12 +174,8 @@ export const useDocumentStore = defineStore("document-store", () => {
     });
     const customPrintCursor = computed(() => {
         if(documentPrintStatus.value > 0) { return { cursor: ERROR_CURSOR }; }
-        const waitCursor = (currentDocumentPrintHtmlCreated.value ? "wait" : "progress");
-        return { cursor: (customPrintPending.value ? waitCursor : (DOCUMENT_ACTION_CURSORS[documentCustomPrintStatus.value] ?? "pointer")) }
+        return { cursor: (DOCUMENT_ACTION_CURSORS[documentCustomPrintStatus.value] ?? "pointer") }
     });
-
-    const customPrintPending = computed(() => { return (documentCustomPrintStatus.value == DOCUMENT_ACTION_PENDING); });
-    const anyPrintUnavailable = computed(() => { return (documentPrintStatus.value > 0 || documentCustomPrintStatus.value > 0); });
 
     /**
      * ---------------------------------------------------------------------------
@@ -337,7 +328,7 @@ export const useDocumentStore = defineStore("document-store", () => {
             if(!documentFile || currentDocumentRouteNumber == -1) { throw new Error("Document Does Not Exist."); }
 
             await exitDocumentFullScreen();
-            await removePrintIFrame(true);
+            await removePrintIFrame();
 
             if(printActionString === "standard") {
                 printIFrame = await createIFrameForPrint({ id: PRINT_IFRAME_ID, attribute: "src", value: documentFile.url });
@@ -407,7 +398,7 @@ export const useDocumentStore = defineStore("document-store", () => {
             } else {
                 // This removes the print IFrame if the user performs an action that aborts the print functionality.
                 cancelTimeout = true;
-                await removePrintIFrame(true);
+                await removePrintIFrame();
                 setPrintActionNumbers("both", 0);
             }
         } catch(e) {
@@ -423,11 +414,7 @@ export const useDocumentStore = defineStore("document-store", () => {
      * @param {PointerEvent} event This is the event fired by clicking on the button to print the hosted document.
      */
     async function callCustomPrint(event = null) {
-        if(customPrintPending.value && !currentDocumentPrintHtmlCreated.value) {
-            try { setRenderIFrameController(false); } catch(e) {}
-        } else {
-            await printDoc(true, (event && event.pointerType === "mouse"));
-        }
+        await printDoc(true, (event && event.pointerType === "mouse"));
     }
 
     /**
@@ -478,13 +465,10 @@ export const useDocumentStore = defineStore("document-store", () => {
 
     /**
      * This function removes the print iframe from the DOM.
-     * @param {Boolean} bypassChecks If true, this deletes the print iframe without checking if it should not be deleted,
-     *      otherwise it waits for ten seconds for the checks to pass.
      * @returns A boolean indicating whether deleting the iframe was successful or not.
      */
-    async function removePrintIFrame(bypassChecks = false) {
+    async function removePrintIFrame() {
         try {
-            if(!bypassChecks) { await waitForBoolean(() => { return !(anyPrintUnavailable.value); }, 50, 10000); }
             if(printIFrame != null) { document.body.removeChild(printIFrame); }
             printIFrame = null;
             return true;
@@ -764,7 +748,7 @@ export const useDocumentStore = defineStore("document-store", () => {
         closeGooglePicker(false);
         setWindowSizeWatchers(false);
         setRenderIFrameController(false);
-        removePrintIFrame(true);
+        removePrintIFrame();
     }
 
     /**

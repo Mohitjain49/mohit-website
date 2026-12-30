@@ -27,6 +27,7 @@ const emit = defineEmits({
 const webData = useWebsiteDataStore();
 const styleStore = useStyleStore();
 const scrollStore = useScrollStore();
+const fullScreenSet = getFullScreenSet();
 
 const { websiteMenuMode, touchEndSupported, pointerEventsSupported } = storeToRefs(webData);
 const { mouseY, cssToWindowHeightRatio } = storeToRefs(styleStore);
@@ -77,11 +78,9 @@ const menuScrollbarBodyClasses = computed(() => {
 /** This manages a Raf Loop that sets certain elements in this component given the Website Menu's Properties. */
 const menuDimensionsRaf = useRafFn(() => { changeElementsOnMenuDimensions(false); }, { immediate: false, fpsLimit: null });
 
-// This watches the website menu mode so it can reset the styles if necessary.
-watch(websiteMenuMode, () => {
-    undoMenuSwipe(false);
-    cancelWebsiteMenuScrollbarActions();
-});
+// These watch global state variables so it can reset the styles when it changes.
+watch(websiteMenuMode, () => { onWebsiteGlobalStateChange(); });
+watch(fullScreenSet, () => { onWebsiteGlobalStateChange(); });
 
 // This scrolls the website menu when the mouse moves and the user is holding the custom scrollbar.
 watch(mouseY, () => { scrollWebMenuOnMouseMove(); });
@@ -182,6 +181,12 @@ async function resetWebsiteMenuEventActions() {
     await mountWebsiteMenuEventActions();
 }
 
+/** This function runs when a major pinia store variable changes. */
+function onWebsiteGlobalStateChange() {
+    undoMenuSwipe(false);
+    cancelWebsiteMenuScrollbarActions();
+}
+
 /** This function returns true if the main website menu element is not recorded. */
 function checkMenuElementNotRecorded() { return !(Boolean(props.websiteMenuElement) && Boolean(props.websiteMenuElement.isConnected)); }
 
@@ -223,14 +228,15 @@ function changeElementsOnMenuDimensions(forceDiffStatus = false) {
 function onMenuPointerDown(event = null) {
     if(!event || (event.type !== "pointerdown") || webMenuTouched.value) { return; }
     if(checkMenuElementNotRecorded() || checkContentsNotRecorded()) { return; }
+    webData.bypassBodyClick();
 
+    if(fullScreenSet.value && webData.websiteMenuMode == 0) { return; }
     const webMenuSwipeWithTouch = (event.pointerType !== "mouse");
     if(!event.target || (webMenuSwipeWithTouch && !touchEndSupported.value)) { return; }
 
     /** @type {Element} This is the exact element the user pressed down on for this event. */
     const elementPressed = event.target;
     if(!(elementPressed instanceof Element)) { return; }
-    webData.bypassBodyClick();
 
     if(Boolean(elementPressed.closest("input"))) {
         undoMenuSwipe(false);

@@ -11,12 +11,12 @@ export default defineNuxtPlugin((nuxtApp) => {
     function setActionButtonCursor(el, binding) {
         try {
             if(!el || (!binding.value && binding.value != 0)) { return; }
-            const newCursor = ((binding.value > 2) ? ERROR_CURSOR : (CURSORS[binding.value] ?? FALLBACK_CURSOR))
+            const newCursor = ((binding.value > 2) ? ERROR_CURSOR : (CURSORS[binding.value] ?? FALLBACK_CURSOR));
             el.style.setProperty("cursor", newCursor, null);
         } catch(e) {}
     }
 
-    // This makes a new directive that allows any element to use the pulse-loop animation when hovered over.
+    // This directive can be used to set the cursor CSS Property for Buttons that trigger certain actions.
     nuxtApp.vueApp.directive('action-cursor', {
         mounted(el, binding) { setActionButtonCursor(el, binding); },
         updated(el, binding) { setActionButtonCursor(el, binding); }

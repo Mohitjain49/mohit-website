@@ -194,7 +194,7 @@ export const useAudioStore = defineStore("audio-store", () => {
 
         const clickableElement = foundElement.closest('a, button');
         if(!clickableElement) { return; }
-        const clickableElementAttribute = (clickableElement.getAttribute("data-mohit-no-sound") ?? null);
+        const clickableElementAttribute = (clickableElement.getAttribute(NO_SOUND_ATTRIBUTE) ?? null);
 
         if((typeof clickableElementAttribute === "string") && clickableElementAttribute !== "false") { return; }
         if(clickableElement.classList.contains(NO_ACTION_CLASS)) { return; }

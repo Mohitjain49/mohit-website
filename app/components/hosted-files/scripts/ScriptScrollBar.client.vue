@@ -1,7 +1,7 @@
 <template>
 <Teleport v-if="Boolean(codePreElement)" :to="codePreElement">
     <div class="mohit-scriptPage-horizontal-scrollbar" ref="script-horizontal-scrollbar" :style="mainScrollbarStyles">
-        <button ref="script-scrollbar-left-button" :class="[ARROW_BUTTON_CLASS, ...leftArrowClasses]" data-mohit-no-sound>
+        <button ref="script-scrollbar-left-button" :class="[ARROW_BUTTON_CLASS, ...leftArrowClasses]" :[NO_SOUND_ATTRIBUTE]="''">
             <FontAwesomeIcon icon="fa-play" :rotation="'180'" />
         </button>
         <div ref="script-scrollbar-main-body" class="script-horizontal-scrollbar-body">
@@ -9,7 +9,7 @@
                 <div :class="thumbClasses"></div>
             </div>
         </div>
-        <button ref="script-scrollbar-right-button" :class="[ARROW_BUTTON_CLASS, ...rightArrowClasses]" data-mohit-no-sound>
+        <button ref="script-scrollbar-right-button" :class="[ARROW_BUTTON_CLASS, ...rightArrowClasses]" :[NO_SOUND_ATTRIBUTE]="''">
             <FontAwesomeIcon icon="fa-play" />
         </button>
     </div>
