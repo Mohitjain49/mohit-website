@@ -281,7 +281,7 @@
     right: 10px;
     width: 330px;
     height: fit-content;
-    max-height: calc(100% - 74px);
+    max-height: calc(100% - 72px);
     overflow-x: hidden;
     overflow-y: hidden;
     background-color: black;
@@ -295,10 +295,12 @@
     scrollbar-color: var(--website-text) transparent;
 
     --nav-menu-opacity: 1;
-    --nav-menu-transform: translateY(0px);
+    --nav-menu-transform-translateY: translateY(0px);
     --nav-menu-transition-seconds: 0s;
+    --nav-menu-mode_1-full-maxHeight: calc(100% - 24px);
+
     opacity: var(--nav-menu-opacity, 1);
-    transform: var(--nav-menu-transform, translateY(0px));
+    transform: var(--nav-menu-transform-translateY, translateY(0px)) translateX(0);
     transition: transform var(--nav-menu-transition-seconds), opacity var(--nav-menu-transition-seconds);
 }
 .mohit-navMenu.webMenu-vertical-overflow {
@@ -322,7 +324,7 @@
 
 :fullscreen .mohit-navMenu {
     top: 10px;
-    max-height: calc(100% - 24px);
+    max-height: var(--nav-menu-mode_1-full-maxHeight);
     right: calc(10px + var(--custom-fs-scrollbar-width));
     &.on-script-page, .mohit-touchScreen & { right: 10px; }
 }
@@ -830,6 +832,7 @@
 .navMenu-transition_1-enter-from, .navMenu-transition_1-leave-to {
     opacity: 0;
     transform: translateY(-10px);
+    :fullscreen & { transform: translateY(-10px) translateX(10px); }
 }
 .navMenu-transition_2-enter-from, .navMenu-transition_2-leave-to {
     opacity: 0;
@@ -838,22 +841,22 @@
 
 .navMenu-transition_1-enter-to, .navMenu-transition_2-enter-to {
     opacity: 1;
-    transform: translateY(0px);
+    transform: translateY(0px) translateX(0px);
 }
 .navMenu-transition_1-leave-from, .navMenu-transition_2-leave-from {
     opacity: var(--nav-menu-opacity, 1);
-    transform: var(--nav-menu-transform, translateY(0px));
+    transform: var(--nav-menu-transform-translateY, translateY(0px)) translateX(0);
 }
 
 .navMenu-transition_1-leave-from.share-popup-open {
     top: 10px !important;
     right: 10px !important;
-    max-height: calc(100% - 24px) !important;
+    max-height: var(--nav-menu-mode_1-full-maxHeight) !important;
 }
 .navMenu-transition_1-leave-to.share-popup-open {
     top: 10px !important;
     right: 10px !important;
-    max-height: calc(100% - 24px) !important;
+    max-height: var(--nav-menu-mode_1-full-maxHeight) !important;
     transform: translateY(-10px) translateX(10px) !important;
 }
 

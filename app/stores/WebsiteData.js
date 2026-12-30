@@ -53,6 +53,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     /** @type {ShallowRef<Bowser.Parser.ParsedResult>} This is a parsed user agent that gives info on the browser and OS. */
     const parsedUserAgent = shallowRef(null);
     const onAppleOS = ref(false);
+    const onMobileDevice = ref(false);
     const shareSupported = ref(false);
     const copyImageSupported = ref(false);
     const copySupported = ref(false);
@@ -76,10 +77,14 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     const useWebpageCover = computed(() => { return (showSharePopupImmediate.value || sharePopupToMenu.value || showWebpageCoverForMenu.value); });
 
     /** This returns an integer representing the "Mode" of the website menu, altering its transitions and behaviors. */
-    const websiteMenuMode = computed(() => { return ((styleStore.cssViewportWidth > 600) ? 0 : 1); });
+    const websiteMenuMode = computed(() => {
+        return ((styleStore.cssViewportWidth <= 600 || (onMobileDevice.value && fullScreenStore.fullScreenSet)) ? 1 : 0);
+    });
+
     const websiteMenuModeString = computed(() => { return String(websiteMenuMode.value + 1); });
     const showWebpageCoverForMenu = computed(() => { return (!noMenuOpen.value && websiteMenuMode.value == 1); });
 
+    /** This reads the URL to see if the share popup should be open. */
     const showSharePopupImmediate = computed(() => {
         const data = (router.currentRoute.value.query.qrdata ?? null);
         return (fullyMounted.value && data != null && typeof data === "string");
@@ -142,7 +147,10 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         parsedUserAgent.value = (("userAgent" in navigator) ? Bowser.parse(navigator.userAgent) : null);
 
         const osName = (Boolean(parsedUserAgent.value) ? parsedUserAgent.value.os.name : undefined);
+        const platformType = (Boolean(parsedUserAgent.value) ? parsedUserAgent.value.platform.type : undefined)
+        
         onAppleOS.value = (osName === "macOS" || osName === "iOS");
+        onMobileDevice.value = (platformType === "mobile" || platformType === "tablet");
 
         mounted.value = 1.25;
         shareSupported.value = (Boolean(navigator) && hasVariable(navigator, 'canShare') && hasVariable(navigator, 'share'));

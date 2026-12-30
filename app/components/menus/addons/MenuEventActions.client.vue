@@ -385,7 +385,7 @@ function cancelMenuTransitionStyleUpdate() {
 function setWebsiteMenuTransitionStyles(opacity = 1, transform = 0) {
     if(checkMenuElementNotRecorded()) { return; }
     props.websiteMenuElement.style.setProperty("--nav-menu-opacity", String(opacity));
-    props.websiteMenuElement.style.setProperty("--nav-menu-transform", "translateY(" + String(transform) + "px)");
+    props.websiteMenuElement.style.setProperty("--nav-menu-transform-translateY", "translateY(" + String(transform) + "px)");
     transitionRafId = null;
 }
 

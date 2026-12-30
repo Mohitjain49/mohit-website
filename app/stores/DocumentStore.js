@@ -8,7 +8,8 @@ import pdfViewerStyles from 'pdfjs-dist/legacy/web/pdf_viewer.css?inline';
 import { ofetch } from 'ofetch';
 import prettyBytes from "pretty-bytes";
 
-const DOCUMENT_ACTION_CURSORS = ["pointer", "wait", "var(--checkmark-cursor)", "not-allowed", "not-allowed", "not-allowed"];
+const ERROR_CURSOR = "var(--not-allowed-cursor)";
+const DOCUMENT_ACTION_CURSORS = ["pointer", "wait", "var(--checkmark-cursor)", ERROR_CURSOR, ERROR_CURSOR, ERROR_CURSOR];
 const PRINT_IFRAME_ID = "mohit-doc-customPrint";
 const USE_CLIENT_RECT_RESIZE_FALLBACK = false;
 
@@ -173,11 +174,11 @@ export const useDocumentStore = defineStore("document-store", () => {
         return (loadingScripts ? DOCUMENT_ACTION_PENDING : documentUploadToGoogleDriveStatus.value);
     });
     const printCursor = computed(() => {
-        if(documentCustomPrintStatus.value > 0) { return { cursor: "not-allowed" }; }
+        if(documentCustomPrintStatus.value > 0) { return { cursor: ERROR_CURSOR }; }
         return { cursor: (DOCUMENT_ACTION_CURSORS[documentPrintStatus.value] ?? "pointer") };
     });
     const customPrintCursor = computed(() => {
-        if(documentPrintStatus.value > 0) { return { cursor: "not-allowed" }; }
+        if(documentPrintStatus.value > 0) { return { cursor: ERROR_CURSOR }; }
         const waitCursor = (currentDocumentPrintHtmlCreated.value ? "wait" : "progress");
         return { cursor: (customPrintPending.value ? waitCursor : (DOCUMENT_ACTION_CURSORS[documentCustomPrintStatus.value] ?? "pointer")) }
     });

@@ -1142,7 +1142,7 @@ html {
 .qrcode-mainPopup-btn.no-action {
     @at-root #{chain-selector(&, 2)} {
         opacity: 0.5;
-        cursor: not-allowed !important;
+        cursor: var(--not-allowed-cursor) !important;
     }
 }
 
