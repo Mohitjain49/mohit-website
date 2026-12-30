@@ -281,7 +281,7 @@
     right: 10px;
     width: 330px;
     height: fit-content;
-    max-height: calc(100% - 77px);
+    max-height: calc(100% - 74px);
     overflow-x: hidden;
     overflow-y: hidden;
     background-color: black;
@@ -320,14 +320,34 @@
     }
 }
 
-@mixin mohit-navMenu-mohit_2() {
-    left: 0px;
-    top: 0px;
-    right: 0px;
-    bottom: 0px;
-    margin: auto;
-    height: fit-content;
-    max-height: calc(100% - 40px);
+:fullscreen .mohit-navMenu {
+    top: 10px;
+    max-height: calc(100% - 24px);
+    right: calc(10px + var(--custom-fs-scrollbar-width));
+    &.on-script-page, .mohit-touchScreen & { right: 10px; }
+}
+.fullscreen-noOverflow:fullscreen .mohit-navMenu {
+    right: 10px;
+}
+
+.mohit-navMenu.doc-metadata {
+    border-color: var(--c-color);
+    background-color: var(--dark-background);
+}
+.mohit-navMenu.flame {
+    border-color: var(--vibrant-flame);
+}
+
+.mohit-navMenu.navMenu-mode_2 {
+    @at-root #{chain-selector(&, 2)} {
+        left: 0px;
+        top: 0px;
+        right: 0px;
+        bottom: 0px;
+        margin: auto;
+        height: fit-content;
+        max-height: calc(100% - 40px);
+    }
 }
 .mohit-navMenu-contents {
     height: 100%;
@@ -341,17 +361,6 @@
     scrollbar-color: var(--website-text) transparent;
     outline: none !important;
     overscroll-behavior: none;
-}
-
-:fullscreen .mohit-navMenu { @include mohit-navMenu-mohit_2(); }
-.mohit-navMenu.menu-mode_2 { @include mohit-navMenu-mohit_2(); }
-
-.mohit-navMenu.doc-metadata {
-    border-color: var(--c-color);
-    background-color: var(--dark-background);
-}
-.mohit-navMenu.flame {
-    border-color: var(--vibrant-flame);
 }
 
 .mohit-navMenu-top {
@@ -791,25 +800,19 @@
 @include dynamic-less-equal-width-rule-noScopedBlock(700) {
     .mohit-navBar-mainLinks { display: none; }
 }
-@include dynamic-less-equal-width-rule-noScopedBlock(600) {
-    .mohit-navMenu { @include mohit-navMenu-mohit_2(); }
-}
-
 @include dynamic-less-equal-width-rule-noScopedBlock(550) {
     .mohit-navBar-statusIcon {
         width: 16px;
         height: 16px;
         font-size: 10px;
     }
-
-    .mohit-navBar-status-icons { height: 16px; }
-    .mohit-navBar-statusIcon svg { width: 12px; }
-}
-@include dynamic-less-equal-width-rule-noScopedBlock(550) {
     .mohit-navBar-loadingCenter {
         width: 146px;
         left: calc(50% - 75px);
     }
+
+    .mohit-navBar-status-icons { height: 16px; }
+    .mohit-navBar-statusIcon svg { width: 12px; }
 }
 
 .navMenu-transition_1-enter-active, .navMenu-transition_1-leave-active,
@@ -841,8 +844,17 @@
     opacity: var(--nav-menu-opacity, 1);
     transform: var(--nav-menu-transform, translateY(0px));
 }
-.navMenu-transition_1-leave-to, .navMenu-transition_1-leave-from {
-    z-index: 498 !important;
+
+.navMenu-transition_1-leave-from.share-popup-open {
+    top: 10px !important;
+    right: 10px !important;
+    max-height: calc(100% - 24px) !important;
+}
+.navMenu-transition_1-leave-to.share-popup-open {
+    top: 10px !important;
+    right: 10px !important;
+    max-height: calc(100% - 24px) !important;
+    transform: translateY(-10px) translateX(10px) !important;
 }
 
 .navMenu-checkbox-fade-transition-enter-active, .navMenu-checkbox-fade-transition-leave-active {

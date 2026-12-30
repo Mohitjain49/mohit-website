@@ -1167,11 +1167,14 @@ html {
     &:hover {
         box-shadow: 0px 0px 20px 3px black;
         transform: scale(1.1) translateX(-2px) translateY(2px);
+        & svg { scale: 1.1; }
     }
 }
 .qrcode-mainPopup-close svg {
     width: var(--icon-edge);
     height: var(--icon-edge);
+    scale: 1.0;
+    transition: scale 0.2s;
 }
 
 .qrcode-mainPopup-btn_v2 {
@@ -1261,8 +1264,8 @@ html {
     color: var(--vibrant-flame);
 
     & svg {
-        width: 125px !important;
-        height: 125px !important;
+        width: 128px !important;
+        height: 128px !important;
     }
 }
 

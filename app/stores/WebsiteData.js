@@ -76,8 +76,8 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
     const useWebpageCover = computed(() => { return (showSharePopupImmediate.value || sharePopupToMenu.value || showWebpageCoverForMenu.value); });
 
     /** This returns an integer representing the "Mode" of the website menu, altering its transitions and behaviors. */
-    const websiteMenuMode = computed(() => { return ((styleStore.cssViewportWidth > 600 && !fullScreenStore.fullScreenSet) ? 0 : 1); });
-    const websiteMenuTransition = computed(() => { return ("navMenu-transition_" + String(websiteMenuMode.value + 1)); });
+    const websiteMenuMode = computed(() => { return ((styleStore.cssViewportWidth > 600) ? 0 : 1); });
+    const websiteMenuModeString = computed(() => { return String(websiteMenuMode.value + 1); });
     const showWebpageCoverForMenu = computed(() => { return (!noMenuOpen.value && websiteMenuMode.value == 1); });
 
     const showSharePopupImmediate = computed(() => {
@@ -550,7 +550,7 @@ export const useWebsiteDataStore = defineStore("web-data", () => {
         }
     }
 
-    return { mounted, fullyMounted, websiteMenuMode, websiteMenuTransition, showWebpageCoverForMenu, navFooterPresent,
+    return { mounted, fullyMounted, websiteMenuMode, websiteMenuModeString, showWebpageCoverForMenu, navFooterPresent,
         parsedUserAgent, onAppleOS, copySupported, copyTextSupported, copyImageSupported, compassMenuMounted, compassMenuAvailable,
         copySvgSupported, saveAsSupported, shareSupported, touchEndSupported, pointerEventsSupported, menuOpen, noMenuOpen,
         navMenuOpen, compassMenuOpen, documentMenuOpen, scriptsMenuOpen, resumeMenuOpen, documentMetadataMenuOpen, menuChangeFresh,

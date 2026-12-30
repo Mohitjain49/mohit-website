@@ -1,7 +1,7 @@
 <template>
 <div ref="hosted-file-bottom-options" :class="['mohit-hostedFile-bottom', hostedFileClass]">
     <div class="mohit-hostedFile-bottom-sideSection">
-        <button @click="setFS()" class="yellow" :title="minimizeTitle" v-pulse-loop>
+        <button @click="setFS()" class="light" :title="minimizeTitle" v-pulse-loop>
             <font-awesome-icon :icon="fullScreenStore.faIcon" />
         </button>
         <button v-show="(webData.wakeLock.isActive || webData.wakeLockChangeFresh)"
@@ -100,14 +100,10 @@ function openWebsiteMenu() {
     align-items: center;
     transition: scale 0.2s, background-color 0.2s;
 }
+
 .mohit-hostedFile-bottom button:hover, .mohit-hostedFile-bottom a:hover {
     scale: 1.1;
     background-color: black;
-}
-
-.mohit-hostedFile-bottom button.yellow, .mohit-hostedFile-bottom a.yellow {
-    color: var(--lightning-yellow);
-    border-color: var(--lightning-yellow);
 }
 .mohit-hostedFile-bottom button.light, .mohit-hostedFile-bottom a.light {
     color: var(--website-light-text);

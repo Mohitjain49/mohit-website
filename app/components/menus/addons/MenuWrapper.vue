@@ -1,5 +1,5 @@
 <template>
-<Transition :name="webData.websiteMenuTransition">
+<Transition :name="websiteMenuTransition">
     <div v-show="webMenuOpen" :inert="!webMenuOpen" :class="webMenuClasses" :id="menuId" ref="website-menu-element-ref">
         <div class="mohit-navMenu-closing-cover" v-show="!webMenuOpen"></div>
 
@@ -53,19 +53,29 @@ const router = useRouter();
 const webData = useWebsiteDataStore();
 const isMenuScrollable = ref(false);
 
+const { onScriptRoute } = storeToRefs(useScriptsStore());
 const websiteMenuElement = useTemplateRef('website-menu-element-ref');
 const websiteMenuContents = useTemplateRef('website-menu-contents-ref');
 
 const webMenuOpen = computed(() => { return (webData.menuOpen == props.menuNumber); });
+const websiteMenuTransition = computed(() => { return ("navMenu-transition_" + webData.websiteMenuModeString); });
 const onHomepage = computed(() => { return (router.currentRoute.value.path === "/"); });
+
+/** This determines if a website menu has a parent website menu and what that menu is. */
 const parentMenuNumber = computed(() => {
     const menuNumberFloored = Math.floor(props.menuNumber);
     return ((props.menuNumber === menuNumberFloored) ? -1 : menuNumberFloored);
 });
 
-const menuClosedClass = computed(() => { return (webMenuOpen.value ? '' : 'closed'); });
-const verticalOverflowClass = computed(() => { return (isMenuScrollable.value ? 'webMenu-vertical-overflow' : ''); });
-const webMenuClasses = computed(() => { return ['mohit-navMenu', props.extraMenuClass, menuClosedClass.value, verticalOverflowClass.value]; });
+/** These are all the HTML classes for the website menu. */
+const webMenuClasses = computed(() => {
+    const modeClass = ("navMenu-mode_" + webData.websiteMenuModeString);
+    const menuClosedClass = (webMenuOpen.value ? '' : 'closed');
+    const verticalOverflowClass = (isMenuScrollable.value ? 'webMenu-vertical-overflow' : '');
+    const scriptClass = (onScriptRoute.value ? 'on-script-page' : '')
+    const sharePopupClass = (webData.showSharePopupImmediate ? 'share-popup-open' : '');
+    return ['mohit-navMenu', props.extraMenuClass, modeClass, menuClosedClass, verticalOverflowClass, scriptClass, sharePopupClass];
+});
 
 // This unfocuses or "blurs" the active element if the active element is in the website menu when the website menu closes.
 watch(webMenuOpen, (newValue) => {
