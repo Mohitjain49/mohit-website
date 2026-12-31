@@ -55,9 +55,11 @@
 </nav>
 
 <div class="mohit-navBar-loadingCenter" v-if="showCenterLoadingBar">
+    <div class="mohit-navBar-loadingCenter-bracket-left" :inert="true"></div>
     <div class="mohit-navBar-loadingCenter-bar">
         <div class="inner" :style="{ 'width': (String(documentStore.docLoadedPct) + '%') }"></div>
     </div>
+    <div class="mohit-navBar-loadingCenter-bracket-right" :inert="true"></div>
 </div>
 <div v-show="showNavLeftWidgets" class="mohit-navBar-status-icons left">
     <div class="mohit-navBar-status-icons-bracket-left" :inert="true"></div>

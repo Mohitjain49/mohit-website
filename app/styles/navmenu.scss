@@ -140,6 +140,7 @@
     gap: 15px;
 }
 .mohit-navBar-status-icons {
+    --navBar-status-icon-default-border-radius: 8px;
     position: fixed;
     top: 50px;
     left: 0px;
@@ -155,7 +156,7 @@
     z-index: 491;
     border-right: 2px solid var(--website-text);
     border-bottom: 2px solid var(--website-text);
-    border-bottom-right-radius: 8px;
+    border-bottom-right-radius: var(--navBar-status-icon-default-border-radius);
 }
 .mohit-navBar-status-icons.right {
     left: auto;
@@ -163,41 +164,41 @@
     border-right: none;
     border-left: 2px solid var(--website-text);
     border-bottom-right-radius: 0px;
-    border-bottom-left-radius: 8px;
+    border-bottom-left-radius: var(--navBar-status-icon-default-border-radius);
 }
 
 .mohit-navBar-status-icons-bracket-left {
     position: absolute;
-    top: -0px;
-    right: -40px;
-    width: 40px;
-    height: 40px;
+    top: 0px;
+    right: calc(var(--navBar-status-icon-default-border-radius) * -1);
+    width: var(--navBar-status-icon-default-border-radius);
+    height: var(--navBar-status-icon-default-border-radius);
     pointer-events: none;
     touch-action: none;
     interactivity: inert;
     z-index: 10;
     background: radial-gradient(
-        circle at 100% 100%,
-        transparent 90%,
-        var(--website-text) 90% 93.5%,
-        black 93.5% 100%
+        circle var(--navBar-status-icon-default-border-radius) at 100% 100%,
+        transparent calc(100% - 2px),
+        var(--website-text) calc(100% - 2px) 100%,
+        black 100%
     );
 }
 .mohit-navBar-status-icons-bracket-right {
     position: absolute;
-    top: -0px;
-    left: -40px;
-    width: 40px;
-    height: 40px;
+    top: 0px;
+    left: calc(var(--navBar-status-icon-default-border-radius) * -1);
+    width: var(--navBar-status-icon-default-border-radius);
+    height: var(--navBar-status-icon-default-border-radius);
     pointer-events: none;
     touch-action: none;
     interactivity: inert;
     z-index: 10;
     background: radial-gradient(
-        circle at 0% 100%,
-        transparent 90%,
-        var(--website-text) 90% 93.5%,
-        black 93.5% 100%
+        circle var(--navBar-status-icon-default-border-radius) at 0% 100%,
+        transparent calc(100% - 2px),
+        var(--website-text) calc(100% - 2px) 100%,
+        black 100%
     );
 }
 
@@ -271,6 +272,7 @@
 }
 
 .mohit-navBar-loadingCenter {
+    --navBar-loadingCenter-default-border-radius: 8px;
     position: fixed;
     top: 50px;
     left: calc(50% - 100px);
@@ -285,7 +287,7 @@
     z-index: 491;
     border: 2px solid var(--website-text);
     border-top: none;
-    border-radius: 0px 0px 5px 5px;
+    border-radius: 0px 0px var(--navBar-loadingCenter-default-border-radius) var(--navBar-loadingCenter-default-border-radius);
 }
 .mohit-navBar-loadingCenter-bar {
     position: relative;
@@ -294,7 +296,7 @@
     height: 4px;
     width: calc(100% - 20px);
     background-color: white;
-    border-radius: 5px;
+    border-radius: var(--navBar-loadingCenter-default-border-radius);
     overflow: hidden;
 
     & .inner {
@@ -303,6 +305,41 @@
         background-color: var(--blue-three);
         transition: width 0.05s;
     }
+}
+
+.mohit-navBar-loadingCenter-bracket-left {
+    position: absolute;
+    top: 0px;
+    right: calc(var(--navBar-loadingCenter-default-border-radius) * -1);
+    width: var(--navBar-loadingCenter-default-border-radius);
+    height: var(--navBar-loadingCenter-default-border-radius);
+    pointer-events: none;
+    touch-action: none;
+    interactivity: inert;
+    z-index: 10;
+    background: radial-gradient(
+        circle var(--navBar-loadingCenter-default-border-radius) at 100% 100%,
+        transparent calc(100% - 2px),
+        var(--website-text) calc(100% - 2px) 100%,
+        black 100%
+    );
+}
+.mohit-navBar-loadingCenter-bracket-right {
+    position: absolute;
+    top: 0px;
+    left: calc(var(--navBar-loadingCenter-default-border-radius) * -1);
+    width: var(--navBar-loadingCenter-default-border-radius);
+    height: var(--navBar-loadingCenter-default-border-radius);
+    pointer-events: none;
+    touch-action: none;
+    interactivity: inert;
+    z-index: 10;
+    background: radial-gradient(
+        circle var(--navBar-loadingCenter-default-border-radius) at 0% 100%,
+        transparent calc(100% - 2px),
+        var(--website-text) calc(100% - 2px) 100%,
+        black 100%
+    );
 }
 
 /**
