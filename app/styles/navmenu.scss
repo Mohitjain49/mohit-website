@@ -155,7 +155,7 @@
     z-index: 491;
     border-right: 2px solid var(--website-text);
     border-bottom: 2px solid var(--website-text);
-    border-bottom-right-radius: 5px;
+    border-bottom-right-radius: 8px;
 }
 .mohit-navBar-status-icons.right {
     left: auto;
@@ -163,7 +163,42 @@
     border-right: none;
     border-left: 2px solid var(--website-text);
     border-bottom-right-radius: 0px;
-    border-bottom-left-radius: 5px;
+    border-bottom-left-radius: 8px;
+}
+
+.mohit-navBar-status-icons-bracket-left {
+    position: absolute;
+    top: -0px;
+    right: -40px;
+    width: 40px;
+    height: 40px;
+    pointer-events: none;
+    touch-action: none;
+    interactivity: inert;
+    z-index: 10;
+    background: radial-gradient(
+        circle at 100% 100%,
+        transparent 90%,
+        var(--website-text) 90% 93.5%,
+        black 93.5% 100%
+    );
+}
+.mohit-navBar-status-icons-bracket-right {
+    position: absolute;
+    top: -0px;
+    left: -40px;
+    width: 40px;
+    height: 40px;
+    pointer-events: none;
+    touch-action: none;
+    interactivity: inert;
+    z-index: 10;
+    background: radial-gradient(
+        circle at 0% 100%,
+        transparent 90%,
+        var(--website-text) 90% 93.5%,
+        black 93.5% 100%
+    );
 }
 
 .mohit-navBar-link {
@@ -261,12 +296,13 @@
     background-color: white;
     border-radius: 5px;
     overflow: hidden;
-}
-.mohit-navBar-loadingCenter-bar .inner {
-    height: 100%;
-    width: 100%;
-    background-color: var(--blue-three);
-    transition: width 0.05s;
+
+    & .inner {
+        height: 100%;
+        width: 100%;
+        background-color: var(--blue-three);
+        transition: width 0.05s;
+    }
 }
 
 /**

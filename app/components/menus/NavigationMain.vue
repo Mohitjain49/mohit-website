@@ -59,7 +59,8 @@
         <div class="inner" :style="{ 'width': (String(documentStore.docLoadedPct) + '%') }"></div>
     </div>
 </div>
-<div v-show="showNavLeftWidgets" class="mohit-navBar-status-icons">
+<div v-show="showNavLeftWidgets" class="mohit-navBar-status-icons left">
+    <div class="mohit-navBar-status-icons-bracket-left" :inert="true"></div>
     <button v-if="showWakeLockWidget" :title="webData.wakeLockTitle" v-pulse-loop
         @click="(event) => { webData.onWakeLockButtonClick(event); }"
         class="mohit-navBar-statusIcon wakelock">
@@ -76,6 +77,7 @@
     />
 </div>
 <div v-show="showNavRightWidgets" class="mohit-navBar-status-icons right">
+    <div class="mohit-navBar-status-icons-bracket-right" :inert="true"></div>
     <button v-if="showCopyLinkButton" @click="copyWebpageLink()"
         class="mohit-navBar-statusIcon share yellow"
         :title="(COPY_STATUS_TITLE[copyStatus] ?? 'Copy Webpage Link')"

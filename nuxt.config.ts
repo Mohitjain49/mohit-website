@@ -229,8 +229,10 @@ export default defineNuxtConfig({
             preprocessorOptions: { scss: { additionalData: '@use "@/styles/_dynamicrules.scss" as *;\n' }},
             lightningcss: { errorRecovery: true }
         },
-
-        optimizeDeps: { entries: ['./app/**/*.vue', './app/**/*.ts', './app/**/*.js'] },
+        optimizeDeps: {
+            entries: ['./app/**/*.vue', './app/**/*.ts', './app/**/*.js'],
+            include: ['validator/es/lib/isEmail']
+        },
         build: { cssMinify: "lightningcss", minify: "terser" }
     },
 

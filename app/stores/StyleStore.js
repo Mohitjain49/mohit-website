@@ -1,6 +1,6 @@
 const DYNAMIC_ZOOM_ON_ANY = false; // Default Value should be the boolean "false".
 const ZOOM_FACTOR_HEIGHT = 450; // Default Value should be the boolean "450".
-const SMALL_VIEWPORT_ZOOM_FACTOR = 0.70; // Default Value should be "0.70".
+const SMALL_VIEWPORT_ZOOM_FACTOR = 0.50; // Default Value should be "0.70".
 const LONG_DEV_TRANSITIONS = false; // Default Value should be the boolean "false".
 
 /** This store manages everything related to dynamically changing the styles of the website with JavaScript. */
