@@ -5,11 +5,33 @@ const QUERY_NO_SCROLL_PARAMS = ["qrdata", "qrcodeAdded", "linksRemoved"];
 const QUERY_DOCUMENT_SCROLL_PARAMS = ["page", "y"];
 const TASKS_PENDING_WAIT_MILLISECONDS = 1500;
 
+/** These are paths where the website should immediately scroll to the top. */
+const INSTANT_SCROLL_PATHS = [
+    { route: "/google-mockup", footerPresent: false },
+    { route: "/402d-sweg", footerPresent: true }
+];
+
 /** If true, a call to the scroll behavior function is waiting for the page:finish hook to be resolved. */
 const pageFinishHookRunning = ref(false);
 
 /** If true, the scroll behavior function is running for the first time. */
 const firstScrollCall = ref(true);
+
+/** This function checks if a path should immediately have the page scroll to the top and finish the call to autoscroll. */
+function finishWithInstantScroll(to: RouteLocationNormalizedGeneric) {
+    const lowercasePath = to.path.toLowerCase();
+    const hash = to.hash.substring(1);
+
+    const foundInstantPath = INSTANT_SCROLL_PATHS.findIndex((item) => {
+        const pathMatches = ((lowercasePath === item.route) || (lowercasePath === (item.route + "/")));
+        if(!pathMatches) { return false; }
+        return (!item.footerPresent || ((hash !== "footer") && (hash !== "webpages")));
+    });
+
+    const performInstantAutoscroll = (foundInstantPath != -1);
+    if(performInstantAutoscroll) { firstScrollCall.value = false; }
+    return performInstantAutoscroll;
+}
 
 /** This function determines if a scroll should be disabled based off a query change. */
 function disableScrollOnQueryChange(to: RouteLocationNormalizedGeneric, from: RouteLocationNormalizedGeneric) {
@@ -34,11 +56,7 @@ export default {
             // console.log({ to, from, savedPosition });
             if(!import.meta.client) { return { top: 0, left: 0, behavior: "instant" }; }
             if(firstScrollCall.value) { window.history.scrollRestoration = "manual"; }
-
-            const lowercasePath = to.path.toLowerCase();
-            if(lowercasePath === "/google-mockup" || lowercasePath === "/google-mockup/") {
-                return { top: 0, left: 0, behavior: "instant" };
-            }
+            if(finishWithInstantScroll(to)) { return { top: 0, left: 0, behavior: "instant" }; }
 
             // Initialize Stores, Variables, and Conditions.
             const hash = to.hash.substring(1);

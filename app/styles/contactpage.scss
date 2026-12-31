@@ -113,10 +113,7 @@
 .contact-input-tab {
     height: 70px;
     width: 100%;
-}
-
-.contact-input-tab.contact-input-textarea {
-    height: fit-content;
+    &.contact-input-textarea { height: fit-content; }
 }
 
 .contact-input-tab-header-container {
@@ -127,9 +124,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-}
-.contact-input-tab-header-container.withOptions {
-    padding-bottom: 4px;
+    &.withOptions { padding-bottom: 4px; }
 }
 .contact-input-tab-header {
     width: 75%;
@@ -376,9 +371,7 @@
     justify-content: center;
     align-items: center;
     transition: var(--default-transition);
-}
-.social-tab-options button:hover, .social-tab-options a:hover {
-    background-color: rgba(255, 255, 255, 0.5);
+    &:hover { background-color: rgba(255, 255, 255, 0.5); }
 }
 
 .social-tab-link {
@@ -389,11 +382,8 @@
     border-bottom: var(--thin-empty-border);
     padding-bottom: 1px;
     transition: var(--default-transition);
+    &:hover { border-color: var(--blue-five); }
 }
-.social-tab-link:hover {
-    border-color: var(--blue-five);
-}
-
 .social-tab-btn-container {
     position: relative;
     top: 3px;
@@ -403,6 +393,7 @@
     align-items: center;
     justify-content: space-between;
 }
+
 .social-tab-btn {
     cursor: pointer;
     margin-left: 5px;
@@ -416,16 +407,11 @@
     font-weight: bold;
     font-family: 'Calibri', 'Trebuchet MS', sans-serif;
     transition: var(--default-transition);
+    &:hover { background-color: rgba(255, 255, 255, 0.5); }
+    & span { margin-right: 5px; }
 }
-.social-tab-btn:hover {
-    background-color: rgba(255, 255, 255, 0.5);
-}
-
 .social-tab-btn.send {
     margin-left: 0px;
-    margin-right: 5px;
-}
-.social-tab-btn span {
     margin-right: 5px;
 }
 

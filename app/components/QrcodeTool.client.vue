@@ -46,12 +46,12 @@
             <AnimatedActionIconButton v-if="webData.copyTextSupported" class="qrcode-mainPopup-btn light"
                 :baseIcon="'fa-link'" :title="copyLinkTitle"
                 :handleClick="() => { copyQRCodeLink(); }"
-                :status="actions.copy" v-action-cursor="actions.copy"
+                :status="actions.copy"
             />
             <AnimatedActionIconButton v-if="showCustomLinkShare" class="qrcode-mainPopup-btn light"
                 :handleClick="() => { shareQRCodeLink(); }"
                 :baseIcon="'fa-share'" :title="shareLinkTitle"
-                :status="actions.share" v-action-cursor="actions.share"
+                :status="actions.share"
             />
             
             <div v-if="(sharePopupMode != 2)" class="qrcode-mainPopup-btn_v2">
@@ -66,7 +66,7 @@
                         <AnimatedActionIconButton v-if="webData.shareSupported" class="qrcode-mainPopup-btn light"
                             :handleClick="() => { shareQRCodeLink(); }"
                             :baseIcon="'fa-share'" :title="shareLinkTitle"
-                            :status="actions.share" v-action-cursor="actions.share"
+                            :status="actions.share"
                         />
                         <AnimatedIconButton :isAnchor="true" :href="shareEmail" :faIcon="'fa-envelope'"
                             class="qrcode-mainPopup-btn"
@@ -102,27 +102,27 @@
                         <AnimatedActionIconButton v-if="webData.shareSupported" class="qrcode-mainPopup-btn yellow"
                             :handleClick="() => { shareQRCode(); }"
                             :baseIcon="'fa-share'" :title="shareImageTitle"
-                            :status="actions.shareImage" v-action-cursor="actions.shareImage"
+                            :status="actions.shareImage"
                         />
                         <AnimatedActionIconButton class="qrcode-mainPopup-btn yellow"
                             :handleClick="() => { downloadQRCode(); }"
                             :baseIcon="'fa-download'" :title="downloadImageTitle"
-                            :status="actions.downloadImage" v-action-cursor="actions.downloadImage"
+                            :status="actions.downloadImage"
                         />
                         <AnimatedActionIconButton v-if="webData.saveAsSupported" class="qrcode-mainPopup-btn yellow"
                             :handleClick="() => { saveQRCode(); }"
                             :baseIcon="'fa-floppy-disk'" :title="saveImageTitle"
-                            :status="actions.saveImage" v-action-cursor="actions.saveImage"
+                            :status="actions.saveImage"
                         />
                         <AnimatedActionIconButton v-if="qrcodeImageCopySupported" class="qrcode-mainPopup-btn yellow"
                             :handleClick="() => { copyQRCode(); }"
                             :baseIcon="'fa-clone'" :title="copyImageTitle"
-                            :status="actions.copyImage" v-action-cursor="actions.copyImage"
+                            :status="actions.copyImage"
                         />
                         <AnimatedActionIconButton v-if="iframeSupported" class="qrcode-mainPopup-btn yellow"
                             :handleClick="(event) => { printQRCode(event && event.pointerType === 'mouse'); }"
                             :baseIcon="'fa-print'" :title="printImageTitle"
-                            :status="actions.printImage" v-action-cursor="actions.printImage"
+                            :status="actions.printImage"
                         />
                         <AnimatedIconButton v-if="qrcodeUrlCreated" :isAnchor="true" :href="qrCodeURL" target="mohit-qrcode"
                             :faIcon="'fa-arrow-up-right-from-square'"

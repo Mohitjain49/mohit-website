@@ -1,5 +1,5 @@
 <template>
-<button ref="animate-icon-on-hover-button">
+<button ref="animate-icon-on-hover-button" v-action-cursor="status">
     <img v-if="useBrowserPrintIcon" :src="standard_print_icon" :style="iconSize" draggable="false"
         :class="((isHovering && hoverEnabled) ? 'fa-jello' : '')"
     />
