@@ -7,128 +7,130 @@
 <CompassMenu :routes="CONTACT_COMPASS" />
 <CompassWidget :htmlClass="'main'" />
 
-<main id="contact-page" class="personal-web-body" ref="contact-page-ref">
-    <div class="contact-boxes-container">
-        <div class="contact-me-box web-service" id="form">
-            <button @click="webData.openQRCodePopup()" class="contact-share-btn" :title="SHARE_PAGE_TITLE" v-pulse-loop>
-                <FontAwesomeIcon icon="fa-share-from-square" />
-            </button>
+<main id="contact-page" class="personal-web-body">
+    <div class="contact-page-content">
+        <div class="contact-boxes-container">
+            <div class="contact-me-box web-service" id="form">
+                <button @click="webData.openQRCodePopup()" class="contact-share-btn" :title="SHARE_PAGE_TITLE" v-pulse-loop>
+                    <FontAwesomeIcon icon="fa-share-from-square" />
+                </button>
 
-            <div class="contact-box-title-container">
-                <h1 class="gradient-text contact-box-title"> Contact Me </h1>
-            </div>
-            <div class="contact-box-desc">
-                <p v-html="CONTACT_ME_DESC"></p>
-            </div>
-
-            <div class="contact-box-content">
-                <div class="contact-input-tab">
-                    <div class="contact-input-tab-header-container">
-                        <div class="contact-input-tab-header">Title</div>
-                    </div>
-                    <input class="contact-input-tab-textbox"
-                        ref="titleInput"
-                        v-model="msgTitle"
-                        @click="setAlertBox('')"
-                    >
+                <div class="contact-box-title-container">
+                    <h1 class="gradient-text contact-box-title"> Contact Me </h1>
                 </div>
-                <div class="contact-input-tab contact-input-textarea">
-                    <div class="contact-input-tab-header-container withOptions">
-                        <div class="contact-input-tab-header">
-                            <span style="margin-right: 10px;"> Your Message </span>
-                            <div v-if="webData.fullyMounted" class="options">
-                                <button @click="audioStore.manageTTS(msgMain)" :title="audioStore.ttsTitle">
-                                    <font-awesome-icon :icon="audioStore.ttsIcon" />
-                                </button>
-                                <button @click="audioStore.manageSTT()" :title="audioStore.sttUtilityTitle">
-                                    <font-awesome-icon :icon="audioStore.sttUtilityIcon" />
-                                </button>
+                <div class="contact-box-desc">
+                    <p v-html="CONTACT_ME_DESC"></p>
+                </div>
+
+                <div class="contact-box-content">
+                    <div class="contact-input-tab">
+                        <div class="contact-input-tab-header-container">
+                            <div class="contact-input-tab-header">Title</div>
+                        </div>
+                        <input class="contact-input-tab-textbox"
+                            ref="titleInput"
+                            v-model="msgTitle"
+                            @click="setAlertBox('')"
+                        >
+                    </div>
+                    <div class="contact-input-tab contact-input-textarea">
+                        <div class="contact-input-tab-header-container withOptions">
+                            <div class="contact-input-tab-header">
+                                <span style="margin-right: 10px;"> Your Message </span>
+                                <div v-if="webData.fullyMounted" class="options">
+                                    <button @click="audioStore.manageTTS(msgMain)" :title="audioStore.ttsTitle">
+                                        <font-awesome-icon :icon="audioStore.ttsIcon" />
+                                    </button>
+                                    <button @click="audioStore.manageSTT()" :title="audioStore.sttUtilityTitle">
+                                        <font-awesome-icon :icon="audioStore.sttUtilityIcon" />
+                                    </button>
+                                </div>
                             </div>
                         </div>
+                        <textarea name="mohit-contact-textarea"
+                            class="contact-input-tab-textbox contact-input-tab-textarea"
+                            placeholder="Type your message here (minimum 50 characters)..."
+                            v-model="msgMain"
+                            @click="setAlertBox('')"
+                        ></textarea>
+                        <div :class="['contact-input-tab-characterCount', (messageLong ? 'good' : '')]">
+                            <span class="main-count"> {{ (msgMain.length + ' / ' + MIN_MESSAGE_LENGTH) }} </span>
+                            <span class="small-text"> required characters </span>
+                        </div>
                     </div>
-                    <textarea name="mohit-contact-textarea"
-                        class="contact-input-tab-textbox contact-input-tab-textarea"
-                        placeholder="Type your message here (minimum 50 characters)..."
-                        v-model="msgMain"
-                        @click="setAlertBox('')"
-                    ></textarea>
-                    <div :class="['contact-input-tab-characterCount', (messageLong ? 'good' : '')]">
-                        <span class="main-count"> {{ (msgMain.length + ' / ' + MIN_MESSAGE_LENGTH) }} </span>
-                        <span class="small-text"> required characters </span>
-                    </div>
-                </div>
-                <div class="contact-box-line"></div>
+                    <div class="contact-box-line"></div>
 
-                <div class="contact-input-tab">
-                    <div class="contact-input-tab-header-container">
-                        <div class="contact-input-tab-header">Your Name</div>
+                    <div class="contact-input-tab">
+                        <div class="contact-input-tab-header-container">
+                            <div class="contact-input-tab-header">Your Name</div>
+                        </div>
+                        <input class="contact-input-tab-textbox"
+                            placeholder="Mohit Jain"
+                            v-model="senderName"
+                            @click="setAlertBox('')"
+                        >
                     </div>
-                    <input class="contact-input-tab-textbox"
-                        placeholder="Mohit Jain"
-                        v-model="senderName"
-                        @click="setAlertBox('')"
-                    >
-                </div>
-                <div class="contact-input-tab">
-                    <div class="contact-input-tab-header-container">
-                        <div class="contact-input-tab-header">Your Email</div>
+                    <div class="contact-input-tab">
+                        <div class="contact-input-tab-header-container">
+                            <div class="contact-input-tab-header">Your Email</div>
+                        </div>
+                        <input class="contact-input-tab-textbox"
+                            type="email" placeholder="example@example.com"
+                            v-model="senderEmail"
+                            @click="setAlertBox('')"
+                        >
                     </div>
-                    <input class="contact-input-tab-textbox"
-                        type="email" placeholder="example@example.com"
-                        v-model="senderEmail"
-                        @click="setAlertBox('')"
-                    >
-                </div>
-                <div class="contact-box-buttons-container">
-                    <div class="contact-input-tab-btn-container">
-                        <button class="contact-input-tab-btn" @click="sendEmail()" v-pulse-loop>
-                            <span> Send Message </span>
-                            <FontAwesomeActionIcon :baseIcon="'fa-arrow-right-from-bracket'" :status="sendMessageState" />
-                        </button>
+                    <div class="contact-box-buttons-container">
+                        <div class="contact-input-tab-btn-container">
+                            <button class="contact-input-tab-btn" @click="sendEmail()" v-pulse-loop>
+                                <span> Send Message </span>
+                                <FontAwesomeActionIcon :baseIcon="'fa-arrow-right-from-bracket'" :status="sendMessageState" />
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="contact-me-box socials" ref="socials-box">
-            <div class="contact-box-title-container">
-                <div class="gradient-text contact-box-title">My Socials</div>
-            </div>
-            <div class="contact-box-desc">
-                <p> {{ MY_SOCIALS_DESC }} </p>
-            </div>
+            <div class="contact-me-box socials" ref="socials-box">
+                <div class="contact-box-title-container">
+                    <div class="gradient-text contact-box-title">My Socials</div>
+                </div>
+                <div class="contact-box-desc">
+                    <p> {{ MY_SOCIALS_DESC }} </p>
+                </div>
 
-            <div class="contact-box-content">
-                <div v-for="social in SOCIALS" :id="social.id" class="social-tab" :style="{ color: social.altColor }">
-                    <div class="social-tab-top">
-                        <h3 class="social-tab-header">
-                            {{ social.name }}
-                            <font-awesome-icon :icon="social.linkIcon" />
-                        </h3>
+                <div class="contact-box-content">
+                    <div v-for="social in SOCIALS" :id="social.id" class="social-tab" :style="{ color: social.altColor }">
+                        <div class="social-tab-top">
+                            <h3 class="social-tab-header">
+                                {{ social.name }}
+                                <font-awesome-icon :icon="social.linkIcon" />
+                            </h3>
+                        </div>
+                        <a :href="social.link" class="social-tab-link"> {{ social.displayLink }} </a>
+
+                        <div class="social-tab-options">
+                            <button v-if="webData.copyTextSupported" @click="copyLink(social.displayLink)" :title="social.copyBtn" v-pulse-loop>
+                                <font-awesome-icon icon="fa-copy" />
+                            </button>
+                            <button @click="openSocialQrcode(social.link)" :title="social.shareBtn" v-pulse-loop>
+                                <font-awesome-icon icon="fa-share-from-square" />
+                            </button>
+                            <a :href="social.link" target="_blank" :title="social.linkBtn" v-pulse-loop>
+                                <font-awesome-icon icon="fa-up-right-from-square" />
+                            </a>
+                            <button v-if="(social.showCopyUsername && webData.copyTextSupported)"
+                                title="Copy Username" v-pulse-loop
+                                @click="copyUsername(social.username)">
+
+                                <font-awesome-icon icon="fa-signature" />
+                            </button>
+                        </div>
+
+                        <AnimatedIconButton class="social-tab-qrcodeBtn" title="See QR Code" :faIcon="'fa-qrcode'"
+                            :handleClick="() => { openSocialQrcode(social.link); }"
+                        />
                     </div>
-                    <a :href="social.link" class="social-tab-link"> {{ social.displayLink }} </a>
-
-                    <div class="social-tab-options">
-                        <button v-if="webData.copyTextSupported" @click="copyLink(social.displayLink)" :title="social.copyBtn" v-pulse-loop>
-                            <font-awesome-icon icon="fa-copy" />
-                        </button>
-                        <button @click="openSocialQrcode(social.link)" :title="social.shareBtn" v-pulse-loop>
-                            <font-awesome-icon icon="fa-share-from-square" />
-                        </button>
-                        <a :href="social.link" target="_blank" :title="social.linkBtn" v-pulse-loop>
-                            <font-awesome-icon icon="fa-up-right-from-square" />
-                        </a>
-                        <button v-if="(social.showCopyUsername && webData.copyTextSupported)"
-                            title="Copy Username" v-pulse-loop
-                            @click="copyUsername(social.username)">
-
-                            <font-awesome-icon icon="fa-signature" />
-                        </button>
-                    </div>
-
-                    <AnimatedIconButton class="social-tab-qrcodeBtn" title="See QR Code" :faIcon="'fa-qrcode'"
-                        :handleClick="() => { openSocialQrcode(social.link); }"
-                    />
                 </div>
             </div>
         </div>

@@ -354,10 +354,17 @@ const MAIN_BTNS = [
 </script>
 
 <style scoped lang="scss">
-$width-start-scale: 1280;
-$height-start-scale: 775; 
-
 .start-section {
+    --homepage-start-width: 640px;
+    --homepage-start-height: 388px;
+    --homepage-start-zoom-multipler: 1.875;
+    --homepage-start-zoom: max(1.0,
+        min(
+            calc(var(--true-100vw-safe) / (var(--homepage-start-width) * var(--homepage-start-zoom-multipler))),
+            calc(var(--true-100vh-safe) / (var(--homepage-start-height) * var(--homepage-start-zoom-multipler)))
+        )
+    );
+
     position: relative;
     height: 640px;
     min-height: var(--true-100vh-safe);
@@ -370,8 +377,8 @@ $height-start-scale: 775;
     font-family: 'Lexend', 'sans-serif';
 }
 #start-innerContainer {
-    height: fit-content;
-    width: fit-content;
+    height: var(--homepage-start-height);
+    width: var(--homepage-start-width);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -379,14 +386,7 @@ $height-start-scale: 775;
     font-family: inherit;
     color: inherit;
     --animate-duration: 1.2s;
-
-    --custom-scale-var: max(1.0,
-        min(
-            calc(var(--true-100vw-safe) / (#{$width-start-scale} * 1px)),
-            calc(var(--true-100vh-safe) / (#{$height-start-scale} * 1px))
-        )
-    );
-    scale: var(--custom-scale-var, 1.0);
+    zoom: var(--homepage-start-zoom, 1.0);
 }
 
 .start-section-title {
@@ -506,23 +506,26 @@ $height-start-scale: 775;
     border-radius: 10px;
     transition: opacity 0.5s, color 0.2s !important;
     --filter-drop-shadow: drop-shadow(0 -2px 0 white);
+    z-index: 10;
 }
 .start-contactBtn-dropdown::before {
     content: '';
     position: absolute;
-    top: -16px;
+    top: -15px;
     left: calc(50% - 7.5px);
     border-width: 9px;
     border-style: solid;
     border-color: transparent transparent black transparent;
     filter: var(--filter-drop-shadow);
     transition: border 0.2s;
+    z-index: -1;
 }
 
 .start-contactBtn-dropdown.share-hover::before {
     border-color: transparent transparent var(--dark-background) transparent;
 }
-.start-contactBtn-dropdown.share-hover .start-contactBtn-dropdown-button#start-contact-dropdown-share {
+.start-contactBtn-dropdown.share-hover .start-contactBtn-dropdown-button#start-contact-dropdown-share,
+.start-contactBtn-dropdown-button#start-contact-dropdown-share:hover {
     background-color: var(--dark-background);
     text-shadow: 0px 0px 8px;
 }
@@ -551,6 +554,8 @@ $height-start-scale: 775;
     border-top-right-radius: 10px;
     font-size: 16px;
     gap: 4px;
+    background: #000000;
+    z-index: 10;
 }
 .start-contactBtn-dropdown-button.bottom {
     border-bottom-left-radius: 10px;

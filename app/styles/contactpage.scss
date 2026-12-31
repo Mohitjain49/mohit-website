@@ -3,15 +3,35 @@
 #contact-page {
     background: transparent;
 }
-.contact-boxes-container {
+.contact-page-content {
     width: 100%;
     height: fit-content;
-    min-height: calc(var(--true-100vh-safe) - 90px);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 30px 0px 60px 0px;
+    min-height: calc(var(--true-100vh-safe) - 120px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 32px 0px 64px 0px;
 }
 
+.contact-boxes-container {
+    --cb-container-width: 1080px;
+    --cb-container-height: 820px;
+    --cb-container-zoom-multipler: 1.2;
+    --cb-container-zoom: max(1.0,
+        min(
+            calc(var(--true-100vw-safe) / (var(--cb-container-width) * var(--cb-container-zoom-multipler))),
+            calc(var(--true-100vh-safe) / (var(--cb-container-height) * var(--cb-container-zoom-multipler)))
+        )
+    );
+
+    width: var(--cb-container-width);
+    height: var(--cb-container-height);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin: 0px;
+    padding: 0px;
+    zoom: var(--cb-container-zoom, 1.0);
+}
 .contact-me-box {
     position: relative;
     width: 450px;
@@ -21,14 +41,11 @@
     border: 2px solid var(--website-text);
     border-radius: 20px;
     overflow: hidden;
-    margin: auto 0px;
+    margin: auto;
     background: var(--webpage-static-background);
     box-shadow: 0px 0px 10px 10px rgba(0, 0, 0, 0.25);
     scroll-margin-top: 70px;
 }
-
-.contact-me-box.web-service { left: calc(100% - 525px); }
-.contact-me-box.socials { left: 50px; }
 
 .contact-box-line {
     position: relative;
@@ -459,18 +476,25 @@
 @include dynamic-greater-equal-width-rule-scopedBlock(750) {
     .contact-alert-box { left: calc(50% - 300px); }
 }
-@include dynamic-less-equal-width-rule-scopedBlock(1100) {
-    .contact-boxes-container { grid-template-columns: 1fr; }
-    .contact-me-box { left: calc(50% - 237px) !important; }
-    .contact-me-box.web-service { margin-bottom: 75px; }
+@include dynamic-less-equal-width-rule-scopedBlock(1080) {
+    .contact-boxes-container {
+        grid-template-columns: 1fr;
+        height: fit-content;
+        width: fit-content;
+    }
+    .contact-me-box.web-service {
+        margin-bottom: 64px;
+    }
 }
 @include dynamic-less-equal-width-rule-scopedBlock(525) {
     #contact-page { padding-top: 50px; }
     .contact-share-btn { display: none; }
 
-    .contact-boxes-container {
+    .contact-page-content {
         margin: 0px;
         padding: 0px;
+    }
+    .contact-boxes-container {
         grid-template-columns: 1fr;
     }
 
