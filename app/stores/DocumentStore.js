@@ -11,7 +11,9 @@ import prettyBytes from "pretty-bytes";
 const ERROR_CURSOR = "var(--not-allowed-cursor)";
 const DOCUMENT_ACTION_CURSORS = ["pointer", "wait", "var(--checkmark-cursor)", ERROR_CURSOR, ERROR_CURSOR, ERROR_CURSOR];
 const PRINT_IFRAME_ID = "mohit-doc-customPrint";
-const USE_CLIENT_RECT_RESIZE_FALLBACK = false;
+
+const SAVE_FIRST_CUSTOM_PRINT_RENDER = true; // Default Value Is "true".
+const USE_CLIENT_RECT_RESIZE_FALLBACK = false; // Default Value Is "false".
 
 export const RENDERED_PDF_CLASS_NAME = "mohit-rendered-pdf";
 export const DOCUMENT_DOWNLOAD_BASE_ICON = "fa-file-download";
@@ -27,7 +29,7 @@ const DOCUMENT_PRINT_ACTION_TITLES = ["Print Document", "Printing Document...", 
 export const DOCUMENT_ACTION_PENDING = 1;
 export const DOCUMENT_RENDER_TASK_PARTITION_SIZE = 10;
 
-export const DEFAULT_PDF_MAX_WIDTH = 850;
+export const DEFAULT_PDF_MAX_WIDTH = 840;
 export const DEFAULT_PDF_MIN_WIDTH = 320;
 export const PDF_LETTER_SCALE = 1.295;
 
@@ -328,7 +330,8 @@ export const useDocumentStore = defineStore("document-store", () => {
             if(!documentFile || currentDocumentRouteNumber == -1) { throw new Error("Document Does Not Exist."); }
 
             await exitDocumentFullScreen();
-            await removePrintIFrame();
+            removePrintIFrame();
+            await nextTick();
 
             if(printActionString === "standard") {
                 printIFrame = await createIFrameForPrint({ id: PRINT_IFRAME_ID, attribute: "src", value: documentFile.url });
@@ -374,10 +377,13 @@ export const useDocumentStore = defineStore("document-store", () => {
                 });
 
                 if(printIFrame != null) {
-                    await sleep(250);
-                    const printIFrameDocument = (printIFrame.contentDocument || printIFrame.contentWindow.document);
-                    hostedDocuments[currentDocumentRouteNumber].setPrintHtml(printIFrameDocument.documentElement.outerHTML);
+                    await sleep(320);
                     setRenderIFrameController(false);
+
+                    if(SAVE_FIRST_CUSTOM_PRINT_RENDER) {
+                        const printIFrameDocument = (printIFrame.contentDocument || printIFrame.contentWindow.document);
+                        hostedDocuments[currentDocumentRouteNumber].setPrintHtml(printIFrameDocument.documentElement.outerHTML);
+                    }
                 }
             }
 
@@ -398,7 +404,7 @@ export const useDocumentStore = defineStore("document-store", () => {
             } else {
                 // This removes the print IFrame if the user performs an action that aborts the print functionality.
                 cancelTimeout = true;
-                await removePrintIFrame();
+                removePrintIFrame();
                 setPrintActionNumbers("both", 0);
             }
         } catch(e) {
@@ -467,7 +473,7 @@ export const useDocumentStore = defineStore("document-store", () => {
      * This function removes the print iframe from the DOM.
      * @returns A boolean indicating whether deleting the iframe was successful or not.
      */
-    async function removePrintIFrame() {
+    function removePrintIFrame() {
         try {
             if(printIFrame != null) { document.body.removeChild(printIFrame); }
             printIFrame = null;

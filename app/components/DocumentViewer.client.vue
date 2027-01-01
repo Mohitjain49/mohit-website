@@ -360,7 +360,7 @@ async function renderPDF() {
     documentStore.setCurrentObservedPage(1);
     await sleep(5);
 
-    sleep(250).then(() => { documentStore.setDocumentLoadedPercent(0); });
+    sleep(320).then(() => { documentStore.setDocumentLoadedPercent(0); });
     scrollStore.waitForMounted(7000).then(() => { scrollToCurrentPdfDest(); });
 
     if(renderAborted()) { return; }

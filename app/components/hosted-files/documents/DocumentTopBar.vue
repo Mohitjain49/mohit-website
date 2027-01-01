@@ -1,5 +1,5 @@
 <template>
-<div ref="doc-top-bar" :class="['mohit-document-topBar', (documentStore.firstCustomPrintRender ? 'custom-print-loading' : '')]">
+<div ref="doc-top-bar" class="mohit-document-topBar" :style="topBarStyle">
     <div class="mohit-document-topBar-sideSection">
         <button class="doc-save-opt" @click="documentStore.downloadDoc()"
             :title="documentStore.downloadTitle"
@@ -51,10 +51,6 @@
             <FontAwesomeIcon :icon="fullScreenStore.faIcon" />
         </button>
     </div>
-
-    <div v-if="documentStore.firstCustomPrintRender" class="mohit-document-topBar-loadingBar">
-        <div class="inner" :style="{ 'width': (String(documentStore.customPrintRenderProgress) + '%') }"></div>
-    </div>
 </div>
 </template>
 
@@ -66,6 +62,11 @@ const { iframeSupported } = storeToRefs(documentStore);
 
 const topBarRef = useTemplateRef('doc-top-bar');
 const topBarVisible = useElementVisibility(topBarRef);
+
+const topBarStyle = computed(() => {
+    const loadPercent = (documentStore.firstCustomPrintRender ? documentStore.customPrintRenderProgress : 0);
+    return { "--action-progress-pct": (String(loadPercent) + "%"), boxShadow: ((loadPercent == 0) ? "" : "0px 0px 10px 2px black") }
+});
 
 onAfterMounted(() => { documentStore.documentTopBarVisible = topBarVisible.value; });
 onBeforeUnmount(() => { documentStore.documentTopBarVisible = false; });
