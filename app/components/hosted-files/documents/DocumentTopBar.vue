@@ -64,7 +64,7 @@ const topBarRef = useTemplateRef('doc-top-bar');
 const topBarVisible = useElementVisibility(topBarRef);
 
 const topBarStyle = computed(() => {
-    const loadPercent = (documentStore.firstCustomPrintRender ? documentStore.customPrintRenderProgress : 0);
+    const loadPercent = (documentStore.customPrintRenderInProgress ? documentStore.customPrintRenderProgress : 0);
     return { "--action-progress-pct": (String(loadPercent) + "%"), boxShadow: ((loadPercent == 0) ? "" : "0px 0px 10px 2px black") }
 });
 

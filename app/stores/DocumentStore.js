@@ -10,7 +10,6 @@ import prettyBytes from "pretty-bytes";
 
 const ERROR_CURSOR = "var(--not-allowed-cursor)";
 const DOCUMENT_ACTION_CURSORS = ["pointer", "wait", "var(--checkmark-cursor)", ERROR_CURSOR, ERROR_CURSOR, ERROR_CURSOR];
-const PRINT_IFRAME_ID = "mohit-doc-customPrint";
 
 const SAVE_FIRST_CUSTOM_PRINT_RENDER = true; // Default Value Is "true".
 const USE_CLIENT_RECT_RESIZE_FALLBACK = false; // Default Value Is "false".
@@ -123,7 +122,7 @@ export const useDocumentStore = defineStore("document-store", () => {
     const documentShareStatus = ref(0);
 
     const customPrintRenderProgress = ref(0);
-    const firstCustomPrintRender = ref(false);
+    const customPrintRenderInProgress = ref(false);
 
     const documentUploadToGoogleDriveStatus = ref(0);
     const documentUploadToGoogleDriveCanceled = ref(false);
@@ -334,37 +333,80 @@ export const useDocumentStore = defineStore("document-store", () => {
             await nextTick();
 
             if(printActionString === "standard") {
-                printIFrame = await createIFrameForPrint({ id: PRINT_IFRAME_ID, attribute: "src", value: documentFile.url });
+                printIFrame = await createIFrameForPrint({ id: HOSTED_DOCUMENT_PRINT_IFRAME_ID, attribute: "src", value: documentFile.url });
             } else if(hostedDocuments[currentDocumentRouteNumber].printHtmlCreated.value) {
                 setRenderIFrameController(true);
-                const htmlBlob = hostedDocuments[currentDocumentRouteNumber].printHtml.value;
-                const signal = renderIFrameController.signal;
+                customPrintRenderInProgress.value = true;
 
-                printIFrame = await renderCustomPrintIframeWithReusedCode(htmlBlob, signal);
-                setRenderIFrameController(false);
-            } else {
-                setRenderIFrameController(true);
-                firstCustomPrintRender.value = true;
-
-                // Creates the custom HTML and saves it if the print function has not been called before.
-                // This setup also records the progress of the render to display to the user.
-                printIFrame = await new Promise(async(resolve) => {
+                printIFrame = await new Promise(async(resolve, reject) => {
                     var msPassed = 0;
                     var renderComplete = false;
 
-                    renderCustomPrintIframe(documentFile.url,
+                    renderCustomPrintIframeWithReusedCode(
+                        hostedDocuments[currentDocumentRouteNumber].printHtml.value,
                         renderIFrameController.signal,
                         (item) => {
-                            renderComplete = false;
+                            renderComplete = true;
+                            msPassed = 0;
                             resolve(item);
                         },
                         (item = 0) => {
                             customPrintRenderProgress.value = roundNumber(item, 2);
                             msPassed = 0;
+                        },
+                        (item) => {
+                            renderComplete = true;
+                            msPassed = 0;
+                            reject(item);
                         }
                     );
 
-                    while(msPassed < 25000 && !renderComplete) {
+                    while(msPassed < 15000 && !renderComplete) {
+                        await sleep(50);
+                        msPassed += 50;
+                    }
+
+                    // This resolves the Print IFrame as null if no pregress was made in rendering it over the last 25 seconds.
+                    if(!renderComplete) {
+                        setRenderIFrameController(false);
+                        resolve(null);
+                    }
+                });
+
+                if(printIFrame != null) {
+                    await sleep(320);
+                    setRenderIFrameController(false);
+                }
+            } else {
+                setRenderIFrameController(true);
+                customPrintRenderInProgress.value = true;
+
+                // Creates the custom HTML and saves it if the print function has not been called before.
+                // This setup also records the progress of the render to display to the user.
+                printIFrame = await new Promise(async(resolve, reject) => {
+                    var msPassed = 0;
+                    var renderComplete = false;
+
+                    renderCustomPrintIframe(
+                        documentFile.url,
+                        renderIFrameController.signal,
+                        (item) => {
+                            renderComplete = true;
+                            msPassed = 0;
+                            resolve(item);
+                        },
+                        (item = 0) => {
+                            customPrintRenderProgress.value = roundNumber(item, 2);
+                            msPassed = 0;
+                        },
+                        (item) => {
+                            renderComplete = true;
+                            msPassed = 0;
+                            reject(item);
+                        }
+                    );
+
+                    while(msPassed < 15000 && !renderComplete) {
                         await sleep(50);
                         msPassed += 50;
                     }
@@ -409,6 +451,7 @@ export const useDocumentStore = defineStore("document-store", () => {
             }
         } catch(e) {
             if(import.meta.dev) { console.error(e); }
+            setRenderIFrameController(false);
             setPrintActionNumbers(printActionString, ((e.message === "Timeout Error") ? 4 : 3));
         } finally {
             if(!cancelTimeout) { setTimeout(() => { setPrintActionNumbers("both", 0); }, 3000); }
@@ -461,7 +504,7 @@ export const useDocumentStore = defineStore("document-store", () => {
         if(status) {
             renderIFrameController = new AbortController();
             renderIFrameController.signal.addEventListener("abort", () => {
-                firstCustomPrintRender.value = false;
+                customPrintRenderInProgress.value = false;
                 customPrintRenderProgress.value = 0;
             }, { once: true });
         } else {
@@ -1038,7 +1081,7 @@ export const useDocumentStore = defineStore("document-store", () => {
         currentDocumentObjectUrl, currentDocumentFileSize, documentLink, currentDocumentMetadataParsed, showDocumentViewer, showPrintCover,
         downloadTitle, saveDocTitle, shareTitle, printTitle, customPrintTitle, printCursor, customPrintCursor, fsStateChanging,
         documentDownloadStatus, documentSaveStatus, documentShareStatus, documentPrintStatus, documentCustomPrintStatus,
-        uploadToGoogleDriveIconNumber, documentUploadToGoogleDriveCanceled, customPrintRenderProgress, firstCustomPrintRender,
+        uploadToGoogleDriveIconNumber, documentUploadToGoogleDriveCanceled, customPrintRenderProgress, customPrintRenderInProgress,
         customPdfWidth, customPdfHeight, customPdfMaxWidth, customPdfMinWidth, onDocumentRoute, onResumeRoute, onCreateGithubRepoRoute, onResearchPaperRoute,
         downloadDoc, saveDoc, shareDoc, callCustomPrint, callBrowserPrint, requestGoogleToUploadDoc, onHostedDocumentPageKeydown, openMetadataMenuOnKeydown,
         awaitDocLoaded, toggleDocumentFullScreen, setPdfSize, scrollToPage, setCurrentObservedPage, setContextMenuPageNumber, setDocumentLoadedPercent,

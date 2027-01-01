@@ -1239,12 +1239,15 @@ html {
 }
 
 #mohit-qrcode-customPrint, .mohit-qrcode-customPrint {
-    position: absolute;
+    position: fixed;
+    left: -9999px;
+    top: 0px;
     width: 0px;
     height: 0px;
     border: none;
     margin: 0px;
     padding: 0px;
+    visibility: hidden;
     page-break-after: avoid;
     page-break-inside: avoid;
     break-after: avoid;

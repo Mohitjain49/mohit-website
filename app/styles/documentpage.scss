@@ -52,6 +52,7 @@
 #mohit-doc-customPrint, .mohit-doc-customPrint {
     position: fixed;
     left: -9999px;
+    top: 0px;
     width: 0px;
     height: 0px;
     border: none;
@@ -86,7 +87,7 @@
 }
 
 .mohit-pdf-linkAnnotation {
-    @at-root #{chain-selector(&, 4)} {
+    @at-root #{chain-selector(&, 5)} {
         position: absolute;
         cursor: pointer;
         opacity: 0.25;
@@ -97,7 +98,7 @@
     }
 }
 .mohit-pdf-linkAnnotation:hover {
-    @at-root #{chain-selector(&, 4)} {
+    @at-root #{chain-selector(&, 5)} {
         background-color: rgb(0, 110, 255);
     }
 }
@@ -107,9 +108,7 @@
     width: var(--mohit-custom-pdf-width);
     height: var(--mohit-custom-pdf-height);
     margin: 0px auto;
-}
-.mohit-rendered-pdf.multi-page {
-    margin-bottom: 20px;
+    &.multi-page { margin-bottom: 20px; }
 }
 
 .mohit-rendered-pdf .annotationLayer {
@@ -134,11 +133,11 @@
     --min-font-size: 1;
     --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
     --min-font-size-inv: calc(1 / var(--min-font-size));
-}
 
-.mohit-rendered-pdf .textLayer ::selection {
-    background: #0000ff40 !important;
-    color: transparent !important;
+    &::selection, & ::selection {
+        background: #0000ff40 !important;
+        color: transparent !important;
+    }
 }
 
 .mohit-document-topBar {

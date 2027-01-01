@@ -165,6 +165,19 @@ export async function createIFrameForPrint(params = { id: "", attribute: "none",
     if(!params.signal || !(params.signal instanceof AbortSignal)) { params.signal = null; }
 
     const printIFrame = document.createElement("iframe");
+    await waitTwoFrames();
+
+    printIFrame.style.setProperty("position", "fixed", "important");
+    printIFrame.style.setProperty("left", "-9999px", "important");
+    printIFrame.style.setProperty("top", "0px", "important");
+    printIFrame.style.setProperty("width", "0px", "important");
+    printIFrame.style.setProperty("height", "0px", "important");
+    printIFrame.style.setProperty("margin", "0px", "important");
+    printIFrame.style.setProperty("padding", "0px", "important");
+    printIFrame.style.setProperty("border", "none", "important");
+    printIFrame.style.setProperty("visibility", "hidden", "important");
+    await waitTwoFrames();
+
     if(params.id !== "") {
         printIFrame.id = params.id;
         printIFrame.classList.add(params.id);
