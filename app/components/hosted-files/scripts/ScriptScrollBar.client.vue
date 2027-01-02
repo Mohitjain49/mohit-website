@@ -123,10 +123,11 @@ async function mountScriptScrollbar() {
         // This starts a Raf Loop that sets certain elements in this component given the Pre Element's Properties.
         onPreElementDimensionsChange(true);
         preElementDimensionsRaf.resume();
-
         signal.addEventListener("abort", () => { preElementDimensionsRaf.pause(); }, { once: true });
+
         codePreElement.value.addEventListener("scroll", () => { onScriptScroll(); }, { signal });
         document.addEventListener("visibilitychange", () => { onPreElementDimensionsChange(true); }, { signal });
+        window.addEventListener("mohit-hosted-script-body-scrollLeft", () => { scrollToLeftEdge(); }, { signal });
 
         if(webData.pointerEventsSupported) {
             if(scrollbarRef.value) {
@@ -375,6 +376,12 @@ function onScriptScroll() {
  */
 function onScrollBarContextMenu(event) {
     if(event && !webData.checkActionCtrlOrMeta(event, false)) { event.preventDefault(); }
+}
+
+/** This scrolls the hosted script webpage bodyto its left edge. */
+function scrollToLeftEdge() {
+    if(checkPreElementNotRecorded()) { return; }
+    codePreElement.value.scrollTo({ left: 0, behavior: "smooth" });
 }
 </script>
 

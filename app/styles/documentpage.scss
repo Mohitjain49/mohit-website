@@ -154,7 +154,7 @@
     background-position: calc(100% - var(--action-progress-pct, 0%)) 0px;
     border-radius: 5px;
     margin: 0px auto 10px auto;
-    transition: box-shadow 0.24s, background-position 0.16s linear;
+    transition: box-shadow 0.16s, background-position 0.16s linear;
 }
 .mohit-document-topBar-sideSection {
     width: fit-content;

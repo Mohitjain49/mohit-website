@@ -3,6 +3,8 @@
 </template>
 
 <script setup>
+import { codeToHtml } from "shiki";
+
 /**
  * This function returns a string consisting of HTML that can be displayed to a user.
  * @param {String} code This is the actual code that should be rendered into HTML.
@@ -13,29 +15,16 @@ async function renderCodeScript(code = "", suffix = "", path) {
     try {
         var numLines = 0;
         var highlightLang = "";
-        var highlightLangBuild = null
 
         if(suffix.endsWith("js")) {
             highlightLang = "javascript";
-            highlightLangBuild = await import("shiki/dist/langs/javascript.mjs");
         } else if(suffix.endsWith("c")) {
             highlightLang = "c";
-            highlightLangBuild = await import("shiki/dist/langs/c.mjs");
         } else {
             throw new Error("Internal Error: File Suffix Not Recognized.");
         }
 
-        const createHighlighterCore = (await import("shiki/dist/core.mjs")).createHighlighterCore;
-        const createOnigurumaEngine = (await import("shiki/dist/engine-oniguruma.mjs")).createOnigurumaEngine;
-
-        const themeMaterialOcean = (await import("shiki/dist/themes/material-theme-ocean.mjs"));
-        const mainShikiHightlighterCore = await createHighlighterCore({
-            themes: [themeMaterialOcean],
-            langs: [highlightLangBuild],
-            engine: createOnigurumaEngine(await import('shiki/wasm')) 
-        });
-
-        const html = mainShikiHightlighterCore.codeToHtml(code, {
+        const html = await codeToHtml(code, {
             theme: "material-theme-ocean",
             lang: highlightLang,
             transformers: [{
@@ -48,7 +37,6 @@ async function renderCodeScript(code = "", suffix = "", path) {
             }]
         });
 
-        mainShikiHightlighterCore.dispose();
         const numLinesElement = `<script id=\"${LINE_COUNT_ID}\" type=\"application\/json\">${JSON.stringify({ lineCount: numLines })}<\/script>`;
         return { success: true, html: (html + numLinesElement), numLines }
     } catch(e) {

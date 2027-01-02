@@ -214,38 +214,21 @@ export const useScriptsStore = defineStore("scripts-store", () => {
                 if(Boolean(activeElement) && activeElement.closest("." + SCRIPT_LINE_BUTTON_CLASS)) { return; }
                 if(selection && selection.toString().trim().length > 0) { return; }
 
+                if(!checkLineNumber(lineOptions.value.num)) { return; }
                 event.preventDefault();
-                if(checkLineNumber(lineOptions.value.num)) {
-                    copyLineAttribute(event.altKey ? "link" : "text");
-                } else {
-                    copyScript();
-                    openScriptsMenuOnKeydown(false);
-                }
+                copyLineAttribute(event.altKey ? "link" : "text");
             } else if(keyLetter === "s") {
                 if(webData.saveAsSupported && (event.shiftKey || event.altKey)) {
                     event.preventDefault();
                     saveScript();
-                    openScriptsMenuOnKeydown(true);
                 } else {
                     event.preventDefault();
                     downloadScript();
-                    openScriptsMenuOnKeydown(false);
                 }
             }
         } catch(e) {
             if(import.meta.dev) { console.error(e); }
         }
-    }
-
-    /**
-     * This function opens the scripts menu on a keydown file command like "CTRL + S".
-     * @param {Boolean} checkFullScreen If true, the menu will not open if if the website is in full screen mode.
-     */
-    function openScriptsMenuOnKeydown(checkFullScreen = false) {
-        scrollStore.waitForAutoScroll().then(() => {
-            if(scriptTopBarVisible.value || (checkFullScreen && fullScreenStore.fullScreenSet)) { return; }
-            webData.setMenuOpen(SCRIPTS_MENU, false);
-        }).catch((e) => {  });
     }
 
     /** This function returns the script the website is currently using. */
@@ -519,8 +502,9 @@ export const useScriptsStore = defineStore("scripts-store", () => {
             if(element == null) { throw new Error("Element Not Found"); }
 
             const attributeToCopy = element.getAttribute("data-mohit-code-as-" + attribute);
-            if(!Boolean(attributeToCopy)) { throw new Error("Attribute Not Found or Not Properly Set."); }
+            if(!Boolean(attributeToCopy) && attributeToCopy !== "") { throw new Error("Attribute Not Found or Not Properly Set."); }
 
+            window.dispatchEvent(new CustomEvent("mohit-hosted-script-body-scrollLeft", { cancelable: false }));
             await navigator.clipboard.writeText(attributeToCopy);
             lineOptions.value.copyStatus = 2;
         } catch(e) {

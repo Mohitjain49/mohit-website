@@ -401,9 +401,6 @@ export const useScrollStore = defineStore("scroll-store", () => {
         lenis.start();
     }
 
-    /** This function returns a promise that resolves when the auto scroll is finished. */
-    async function waitForAutoScroll() { await waitForBoolean(() => { return !(isAutoScrolling.value); }, 50, 3000); }
-
     /**
      * This function sets the scroll calculation interval.
      * @param {0 | 1} start If 1, this function should start the interval, else if 0, it should stop it.
@@ -473,7 +470,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
 
     return { mounted, scrollProgress, isAutoScrolling, isScrolling, scrollKeyPressed, lockScroll,
         mountScrollStore, unmountScrollStore, cancelAutoscroll, setScrollLockArray,
-        waitForAutoScroll, waitForMounted, onScrollStoreFullScreenChange, resizeLenisInstance,
+        waitForMounted, onScrollStoreFullScreenChange, resizeLenisInstance,
         scrollToId, scrollToTop, scrollToTarget, scrollByIncrement, triggerRawLenisScroll
     }
 });

@@ -269,32 +269,18 @@ export const useDocumentStore = defineStore("document-store", () => {
             if(keyLetter === "p" && !event.shiftKey) {
                 event.preventDefault();
                 printDoc(!event.altKey, true);
-                openHostedDocumentMenuOnKeydown(true);
             } else if(keyLetter === "s") {
                 if(webData.saveAsSupported && (event.shiftKey || event.altKey)) {
                     event.preventDefault();
                     saveDoc();
-                    openHostedDocumentMenuOnKeydown(true);
                 } else {
                     event.preventDefault();
                     downloadDoc();
-                    openHostedDocumentMenuOnKeydown(false);
                 }
             }
         } catch(e) {
             if(import.meta.dev) { console.error(e); }
         }
-    }
-
-    /**
-     * This function opens the hosted document menu on a keydown file command like "CTRL + S".
-     * @param {Boolean} checkFullScreen If true, the menu will not open if if the website is in full screen mode.
-     */
-    function openHostedDocumentMenuOnKeydown(checkFullScreen = false) {
-        scrollStore.waitForAutoScroll().then(() => {
-            if(documentTopBarVisible.value || (checkFullScreen && fullScreenStore.fullScreenSet)) { return; }
-            webData.setMenuOpen(DOCUMENT_MENU, false);
-        }).catch((e) => {  });
     }
 
     /** This function returns the PDF Object the website is currently using. */

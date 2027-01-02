@@ -14,6 +14,7 @@ import editGeneratedPrerenderContent from "./prerender-generate.config";
 const VERSION_NUMBER: string = (JSON.parse(readFileSync("./package.json", "utf8")).version || "4.0.0");
 const PERSONAL_MAIN_WEBSITE = "https://www.mohit-jain.com";
 const DEV_SERVER_PORT_NUMBER = 5700;
+const ASSETS_INLINE_KB_LIMIT = 20;
 
 const RUNNING_DOCKER_ENV = (process.env.DOCKER_SCRIPT === "true");
 const USING_MOBILE_EMULATOR = (process.env.MOBILE_EMULATOR === "true");
@@ -231,9 +232,9 @@ export default defineNuxtConfig({
         },
         optimizeDeps: {
             entries: ['./app/**/*.vue', './app/**/*.ts', './app/**/*.js'],
-            include: ['validator/es/lib/isEmail']
+            include: ['validator/es/lib/isEmail', 'shiki']
         },
-        build: { cssMinify: "lightningcss", minify: "terser" }
+        build: { cssMinify: "lightningcss", minify: "terser", assetsInlineLimit: (ASSETS_INLINE_KB_LIMIT * 1024) }
     },
 
     alias: { '@scripts': fileURLToPath(new URL('./scripts', import.meta.url)) },
