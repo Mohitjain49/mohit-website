@@ -48,8 +48,9 @@ const scriptsStore = useScriptsStore();
 const webData = useWebsiteDataStore();
 const fullScreenStore = useFullScreenStore();
 
+const visibilityRootMargin = computed(() => { return (fullScreenStore.fullScreenSet ? "0px 0px 0px 0px" : "-64px 0px 0px 0px"); });
 const topBarRef = useTemplateRef('script-top-bar');
-const topBarVisible = useElementVisibility(topBarRef);
+const topBarVisible = useElementVisibility(topBarRef, { rootMargin: visibilityRootMargin });
 
 onAfterMounted(() => { scriptsStore.scriptTopBarVisible = topBarVisible.value; });
 onBeforeUnmount(() => { scriptsStore.scriptTopBarVisible = false; });

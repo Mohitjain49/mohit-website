@@ -402,7 +402,7 @@ export const useScrollStore = defineStore("scroll-store", () => {
     }
 
     /** This function returns a promise that resolves when the auto scroll is finished. */
-    async function waitForAutoScroll() { await waitForBoolean(() => { return !(isAutoScrolling.value); }, 50, 6000); }
+    async function waitForAutoScroll() { await waitForBoolean(() => { return !(isAutoScrolling.value); }, 50, 3000); }
 
     /**
      * This function sets the scroll calculation interval.

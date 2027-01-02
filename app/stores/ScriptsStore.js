@@ -414,17 +414,13 @@ export const useScriptsStore = defineStore("scripts-store", () => {
             event.preventDefault();
             focusOnLineNumberButton(lineNum + 1);
         } else if(key === "c" && ctrlKey && noRepeat) {
+            if(scrollStore.isAutoScrolling) { return; }
             const selection = window.getSelection();
             if(selection && selection.toString().trim().length > 0) { return; }
             
             event.preventDefault();
-            closeLineOptions();
-
-            scrollStore.waitForAutoScroll().then(() => {
-                setLineOptions(lineNum);
-                copyLineAttribute(event.altKey ? "link" : "text");
-                triggerClickSound();
-            }).catch((e) => {  });
+            if(lineOptions.value.num != lineNum) { setLineOptions(lineNum); }
+            copyLineAttribute(event.altKey ? "link" : "text");
         }
     }
 
@@ -522,9 +518,13 @@ export const useScriptsStore = defineStore("scripts-store", () => {
             const element = getLineElement(lineOptions.value.num);
             if(element == null) { throw new Error("Element Not Found"); }
 
-            await navigator.clipboard.writeText(element.getAttribute("data-mohit-code-as-" + attribute));
+            const attributeToCopy = element.getAttribute("data-mohit-code-as-" + attribute);
+            if(!Boolean(attributeToCopy)) { throw new Error("Attribute Not Found or Not Properly Set."); }
+
+            await navigator.clipboard.writeText(attributeToCopy);
             lineOptions.value.copyStatus = 2;
         } catch(e) {
+            if(import.meta.dev) { console.error(e); }
             lineOptions.value.copyStatus = 3;
         } finally {
             if(codeLineCopyTimeout != null) { clearTimeout(codeLineCopyTimeout); }

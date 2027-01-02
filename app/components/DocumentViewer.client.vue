@@ -1,5 +1,11 @@
 <template>
 <main id="mohit-hosted-document-page" ref="document-viewer-webpage">
+    <Transition name="fade-exit-transition" fade>
+        <div class="mohit-document-print-progressBar" v-if="showPrintProgressBar">
+            <div class="inner" :style="('width:' + documentStore.customPrintRenderProgress + '%')"></div>
+        </div>
+    </Transition>
+
     <div class="pdf-doc-mohit-container">
         <DocumentTopBar />
         <div class="pdf-page-innerContainer" v-for="page in docPages" :id="('page_' + page.num)" :[CUSTOM_PARENT_PAGE_NUMBER_ATTRIBUTE]="page.num" ref="pageRefs">
@@ -100,8 +106,15 @@ const pdfDoc = shallowRef(null);
 const pages = ref(0);
 const docPages = ref([{ loaded: false, num: 0, showAnnotations: true }]);
 
+/** This determines whether to show the share widgets at the top right of each rendered page. */
 const showDocumentShareWidgets = computed(() => {
     return (props.addShare && documentStore.docLoaded && (props.shareMinWidth <= styleStore.cssViewportWidth));
+});
+
+/** This determines whether to show the custom print progress bar. */
+const showPrintProgressBar = computed(() => {
+    if(fullScreenSet.value || scrollStore.isAutoScrolling || documentStore.documentTopBarVisible) { return false; }
+    return documentStore.customPrintRenderInProgress;
 });
 
 // This activates the components event listeners and renders the PDF into HTML.

@@ -881,11 +881,9 @@ async function printQRCode(usePrintCover = true) {
                 await waitTwoFrames();
             }
 
-            const printIframeWin = printIframe.contentWindow;
-            printIframeWin.focus();
-            printIframeWin.print();
-
+            callIFramePrintAction(printIframe);
             actions.value.printImage = 2;
+
             closePrintCoverTimeout = setTimeout(() => {
                 showPrintCover.value = false;
                 closePrintCoverTimeout = null;
@@ -1248,10 +1246,6 @@ html {
     margin: 0px;
     padding: 0px;
     visibility: hidden;
-    page-break-after: avoid;
-    page-break-inside: avoid;
-    break-after: avoid;
-    break-inside: avoid;
 }
 .share-popup-initial-loadingBox {
     position: absolute;

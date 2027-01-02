@@ -340,6 +340,27 @@
     width: calc(100% - 14px);
 }
 
+.mohit-document-print-progressBar {
+    position: fixed;
+    z-index: 1000;
+    top: 0px;
+    left: 0px;
+    width: 100%;
+    height: 2px;
+    background-color: black;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    flex-direction: row;
+    overflow: hidden;
+}
+.mohit-document-print-progressBar > .inner {
+    height: 100%;
+    width: 100%;
+    transition: width 0.16s;
+    background: var(--blue-three);
+}
+
 @include dynamic-less-equal-width-rule-noScopedBlock(600) {
     .pdf-doc-linkBtn {
         width: 25px;

@@ -22,14 +22,14 @@
             <FontAwesomeActionIcon :baseIcon="DOCUMENT_SHARE_BASE_ICON" :status="documentStore.documentShareStatus" />
         </button>
 
-        <button class="doc-save-opt" v-if="iframeSupported"
+        <button class="doc-save-opt" v-if="documentStore.iframeSupported"
             @click="(event) => { documentStore.callCustomPrint(event); }"
             :style="documentStore.customPrintCursor"
             :title="documentStore.customPrintTitle" v-pulse-loop>
 
             <FontAwesomeActionIcon :baseIcon="DOCUMENT_PRINT_BASE_ICON" :status="documentStore.documentCustomPrintStatus" />
         </button>
-        <button class="doc-save-opt" v-if="(iframeSupported && documentStore.browserPdfViewerPresent)"
+        <button class="doc-save-opt" v-if="(documentStore.iframeSupported && documentStore.browserPdfViewerPresent)"
             :title="documentStore.printTitle"
             @click="(event) => { documentStore.callBrowserPrint(event); }"
             :style="documentStore.printCursor" v-pulse-loop>
@@ -58,10 +58,10 @@
 const webData = useWebsiteDataStore();
 const fullScreenStore = useFullScreenStore();
 const documentStore = useDocumentStore();
-const { iframeSupported } = storeToRefs(documentStore);
 
+const visibilityRootMargin = computed(() => { return (fullScreenStore.fullScreenSet ? "0px 0px 0px 0px" : "-64px 0px 0px 0px"); });
 const topBarRef = useTemplateRef('doc-top-bar');
-const topBarVisible = useElementVisibility(topBarRef);
+const topBarVisible = useElementVisibility(topBarRef, { rootMargin: visibilityRootMargin });
 
 const topBarStyle = computed(() => {
     const loadPercent = (documentStore.customPrintRenderInProgress ? documentStore.customPrintRenderProgress : 0);

@@ -437,10 +437,7 @@ export const useDocumentStore = defineStore("document-store", () => {
                     await waitTwoFrames();
                 }
 
-                const printIFrameWin = printIFrame.contentWindow;
-                printIFrameWin.focus();
-                printIFrameWin.print();
-
+                callIFramePrintAction(printIFrame);
                 if(printActionString === "standard") { await sleep(500 + (docTotalPages.value * 25)); }
                 setPrintActionNumbers(printActionString, 2);
             } else {

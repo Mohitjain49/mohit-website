@@ -234,6 +234,31 @@ export async function createIFrameForPrint(params = { id: "", attribute: "none",
 }
 
 /**
+ * This function calls an IFrame's print function properly.
+ * @param {HTMLIFrameElement} printIFrame The IFrame Element itself.
+ */
+export function callIFramePrintAction(printIFrame = null) {
+    if(!import.meta.client || !printIFrame || !printIFrame.contentWindow) { return; }
+    const iframeWindow = printIFrame.contentWindow;
+
+    const restoreFocusController = new AbortController();
+    const signal = restoreFocusController.signal;
+
+    /**
+     * This function restores focus from the iframe to the window.
+     * @param {Event} event The event to restore focus.
+     */
+    function restoreWindowFocus(event = null) {
+        window.focus();
+        event.preventDefault();
+    }
+
+    iframeWindow.addEventListener("keydown", (event) => { restoreWindowFocus(event); }, { signal, capture: true });
+    iframeWindow.focus();
+    iframeWindow.print();
+}
+
+/**
  * This function can be used to wait for an image to be loaded into the DOM before continuing with other tasks.
  * @param {HTMLImageElement} imageEl The Image Element to be loaded into the DOM.
  * @param {Number} timeout The amount of time in milliseconds to wait before passing in a timeout error (Default is 7000).
